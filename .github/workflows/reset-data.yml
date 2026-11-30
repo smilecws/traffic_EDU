@@ -1,0 +1,119 @@
+name: reset-data
+
+# 문제 세트를 교체했을 때 **문제번호에 매여 의미를 잃은 서버 데이터**를 비운다.
+# 사람이 Actions 화면에서 직접 실행한다(예약 실행 없음).
+#
+# 왜 워크플로인가: 초기화 스크립트는 서비스 계정 키를 필요로 하고, 그 키는 이미
+# 리포지토리 시크릿(FIREBASE_SERVICE_ACCOUNT)으로만 존재한다. 키를 사람 기기로
+# 내려받지 않고 실행하는 방법이 이것이다.
+#
+# **되돌릴 수 없다.** 그래서 confirm 입력에 정확히 RESET 을 적어야 움직인다.
+#
+# 비운 뒤 aggregates.json을 **같은 실행 안에서** 다시 발행한다. 그러지 않으면
+# 다음 예약 집계(KST 06:00)까지 화면이 옛 Top 50을 계속 보여준다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "되돌릴 수 없습니다. 실행하려면 RESET 을 그대로 입력하세요."
+        required: true
+        type: string
+      answer_logs:
+        description: "answer_logs 비우기 (오답률 집계 원본)"
+        required: true
+        type: boolean
+        default: true
+      registry:
+        description: "question_sets · sessions · survey_responses 비우기 (출제 세트와 발급된 회차)"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check confirmation
+        # 실수 클릭 방지 — 기본값 없는 자유 입력이라 그냥 Run 을 누르면 여기서 멈춘다.
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.confirm }}" != "RESET" ]; then
+            echo "confirm 입력이 RESET 이 아닙니다 — 아무것도 지우지 않고 멈춥니다."
+            exit 1
+          fi
+          if [ "${{ inputs.answer_logs }}" != "true" ] && [ "${{ inputs.registry }}" != "true" ]; then
+            echo "지울 대상이 하나도 선택되지 않았습니다."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install tool dependencies
+        run: npm install
+        working-directory: tool
+
+      - name: Reset question_sets / sessions / survey_responses
+        if: ${{ inputs.registry }}
+        run: node reset-registry.mjs --confirm
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Reset answer_logs
+        if: ${{ inputs.answer_logs }}
+        run: node reset-answer-logs.mjs --confirm
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      # 집계 원본을 비웠으면 공개 집계도 같은 실행에서 비운 상태로 맞춘다.
+      # aggregate.yml의 발행 단계와 같은 방식(orphan 브랜치 재작성)이다.
+      - name: Re-run aggregation
+        if: ${{ inputs.answer_logs }}
+        run: node aggregate.mjs
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Publish aggregates.json to data-aggregates branch
+        if: ${{ inputs.answer_logs }}
+        run: |
+          set -euo pipefail
+          test -f aggregates.json
+
+          mkdir -p /tmp/publish
+          cp aggregates.json /tmp/publish/aggregates.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git switch --orphan data-aggregates
+          git rm -rfq --cached . || true
+          cp /tmp/publish/aggregates.json aggregates.json
+          git add aggregates.json
+          git commit -m "chore(data): reset aggregates.json (문제 세트 교체)"
+          git push --force origin data-aggregates
+
+      - name: Summary
+        run: |
+          {
+            echo "### 초기화 완료"
+            echo ""
+            echo "- answer_logs: ${{ inputs.answer_logs }}"
+            echo "- question_sets / sessions / survey_responses: ${{ inputs.registry }}"
+            echo ""
+            if [ "${{ inputs.answer_logs }}" = "true" ]; then
+              echo "aggregates.json을 다시 발행했습니다 — 학습통계 Top 50이 빈 상태로 시작합니다."
+              echo "기기별 개인 기록은 dataVersionService가 다음 접속 때 1회 비웁니다."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
