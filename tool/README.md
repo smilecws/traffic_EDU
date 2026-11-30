@@ -79,6 +79,21 @@ FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" node reset-registry.mjs --confirm
 `--confirm`이 필요합니다. 인증·세기·비우기는 `firestore-admin.mjs`에 모여
 있고 두 초기화 도구가 같은 로직을 씁니다.
 
+## 키 없이 실행하기 (reset-data 워크플로)
+
+서비스 계정 키는 리포지토리 시크릿 `FIREBASE_SERVICE_ACCOUNT`로만 존재합니다.
+키를 기기로 내려받지 않고 초기화하려면 **Actions → reset-data → Run workflow**를
+씁니다(예약 실행 없음, 수동 전용).
+
+- `confirm`에 정확히 `RESET`을 입력해야 움직입니다. 그냥 Run을 누르면 멈춥니다.
+- `answer_logs` / `registry`를 따로 켜고 끌 수 있습니다.
+- `answer_logs`를 비우면 **같은 실행 안에서** `aggregate`를 다시 돌려
+  `aggregates.json`을 재발행합니다. 그러지 않으면 다음 예약 집계(KST 06:00)까지
+  학습통계가 옛 Top 50을 계속 보여줍니다.
+
+기기별 개인 기록(통계·오답노트·즐겨찾기·푼 문제)은 이 워크플로와 무관하게
+`lib/services/dataVersionService.ts`가 다음 접속 때 1회 비웁니다.
+
 ---
 
 # 관리자 화면(/admin) 설정
