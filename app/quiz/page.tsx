@@ -4,17 +4,28 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Accessibility,
+  Bike,
   ClipboardList,
   Flag,
+  Gauge,
+  HeartPulse,
   History,
   FileText,
+  IdCard,
   Image as ImageIcon,
+  Leaf,
   ListOrdered,
+  Route,
   Shuffle,
+  Signpost,
   Star,
+  TrafficCone,
   Trophy,
   TrendingUp,
   Video,
+  Wine,
+  Wrench,
   XCircle,
 } from "lucide-react";
 import { useStats } from "@/lib/hooks/useStats";
@@ -22,7 +33,7 @@ import { useWrongNotes } from "@/lib/hooks/useWrongNotes";
 import { useQuestions } from "@/lib/hooks/useQuestions";
 import { useSolved } from "@/lib/hooks/useSolved";
 import { LICENSE_TYPES } from "@/lib/data/licenses";
-import { QUESTION_TYPES } from "@/lib/data/questionTypes";
+import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 import type { TileColor } from "@/components/shared/IconTile";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { MenuCard } from "@/components/shared/MenuCard";
@@ -30,19 +41,75 @@ import { BottomSheet } from "@/components/shared/BottomSheet";
 import { OptionRow } from "@/components/shared/OptionRow";
 import { Button } from "@/components/shared/Button";
 
-/** 전체 문제 수 — 순서대로 풀기 입력 범위. */
-const TOTAL_QUESTIONS = 1000;
+/** 전체 문제 수 — 순서대로 풀기 입력 범위, 진도 분모. */
+const TOTAL_QUESTIONS = 1136;
 
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
-/** 유형 선택 시트의 행 스타일(색/부제/아이콘). 키는 question_types.json 값. */
-const TYPE_STYLE: Record<string, { color: TileColor; subtitle: string; icon: ReactNode }> = {
-  "도로교통법규 문제": {
-    color: "blue",
-    subtitle: "법규·표지 문장형 문제",
-    icon: <FileText {...iconProps} />,
+/**
+ * 분야 선택 시트의 행 스타일(색/부제/아이콘).
+ * 키는 questions_kor.json의 `category` 값 = QUESTION_CATEGORIES의 value.
+ */
+const CATEGORY_STYLE: Record<
+  string,
+  { color: TileColor; subtitle: string; icon: ReactNode }
+> = {
+  "신호/교차로": {
+    color: "amber",
+    subtitle: "신호기·교차로 통행",
+    icon: <TrafficCone {...iconProps} />,
   },
-  "사진 및 상황 문제": {
+  "안전표지/노면표시": {
+    color: "blue",
+    subtitle: "표지판·노면 표시 읽기",
+    icon: <Signpost {...iconProps} />,
+  },
+  "차로/통행방법": {
+    color: "indigo",
+    subtitle: "차로 선택·앞지르기·진로변경",
+    icon: <Route {...iconProps} />,
+  },
+  "속도/과속": {
+    color: "rose",
+    subtitle: "제한속도·안전거리",
+    icon: <Gauge {...iconProps} />,
+  },
+  "보행자/교통약자": {
+    color: "green",
+    subtitle: "횡단보도·어린이·노인 보호",
+    icon: <Accessibility {...iconProps} />,
+  },
+  "이륜차/자전거/PM": {
+    color: "teal",
+    subtitle: "이륜차·자전거·개인형 이동장치",
+    icon: <Bike {...iconProps} />,
+  },
+  "음주/약물/과로": {
+    color: "violet",
+    subtitle: "음주·약물·과로 운전",
+    icon: <Wine {...iconProps} />,
+  },
+  "사고/응급조치/보험": {
+    color: "rose",
+    subtitle: "사고 처리·응급조치·보험",
+    icon: <HeartPulse {...iconProps} />,
+  },
+  "면허/행정처분/처벌": {
+    color: "blue",
+    subtitle: "면허 종류·벌점·처벌",
+    icon: <IdCard {...iconProps} />,
+  },
+  "자동차 구조/장치": {
+    color: "indigo",
+    subtitle: "구조·장치·점검",
+    icon: <Wrench {...iconProps} />,
+  },
+  "친환경/전기수소차": {
+    color: "green",
+    subtitle: "전기·수소차·경제운전",
+    icon: <Leaf {...iconProps} />,
+  },
+  "사진 및 상황문제": {
     color: "teal",
     subtitle: "사진·일러스트 문제",
     icon: <ImageIcon {...iconProps} />,
@@ -58,7 +125,7 @@ const TYPE_STYLE: Record<string, { color: TileColor; subtitle: string; icon: Rea
 export default function QuizHubPage() {
   const router = useRouter();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [typeSheetOpen, setTypeSheetOpen] = useState(false);
+  const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const [seqSheetOpen, setSeqSheetOpen] = useState(false);
   const [startInput, setStartInput] = useState("1");
   const { data: stats } = useStats();
@@ -67,24 +134,24 @@ export default function QuizHubPage() {
   const { data: solved, resetSolved } = useSolved();
 
   /**
-   * 유형별 "안 푼 문제" 수. 키 ""는 전체.
+   * 분야별 "안 푼 문제" 수. 키 ""는 전체.
    * 문제 데이터가 아직 없으면 null — 시트는 기본 문구로 보여 준다.
    */
-  const unsolvedByType = useMemo(() => {
+  const unsolvedByCategory = useMemo(() => {
     if (!questions || !solved) return null;
     const counts = new Map<string, number>([["", 0]]);
     for (const q of questions) {
       if (solved.has(q.id)) continue;
       counts.set("", (counts.get("") ?? 0) + 1);
-      if (q.type) counts.set(q.type, (counts.get(q.type) ?? 0) + 1);
+      counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
     }
     return counts;
   }, [questions, solved]);
 
   /** 시트 행의 부제 — 안 푼 문제가 남았는지, 다 풀었는지 알려 준다. */
-  const unsolvedLabel = (type: string, fallback?: string) => {
-    if (!unsolvedByType) return fallback;
-    const n = unsolvedByType.get(type) ?? 0;
+  const unsolvedLabel = (category: string, fallback?: string) => {
+    if (!unsolvedByCategory) return fallback;
+    const n = unsolvedByCategory.get(category) ?? 0;
     return n === 0 ? "모두 풀었어요 · 전체에서 랜덤 40문제" : `안 푼 문제 ${n}개`;
   };
   const solvedCount = solved?.size ?? 0;
@@ -162,8 +229,8 @@ export default function QuizHubPage() {
           icon={<FileText {...iconProps} />}
           color="violet"
           title="문제 풀기"
-          subtitle="유형별 · 랜덤 40문제"
-          onClick={() => setTypeSheetOpen(true)}
+          subtitle="분야별 · 랜덤 40문제"
+          onClick={() => setCategorySheetOpen(true)}
         />
         <MenuCard
           icon={<ListOrdered {...iconProps} />}
@@ -219,36 +286,36 @@ export default function QuizHubPage() {
       </BottomSheet>
 
       <BottomSheet
-        open={typeSheetOpen}
-        onClose={() => setTypeSheetOpen(false)}
-        title="문제 유형 선택"
-        subtitle="아직 안 푼 문제 중에서 랜덤 40문제가 출제됩니다. 안 푼 문제가 모자라면 푼 문제로 채웁니다."
+        open={categorySheetOpen}
+        onClose={() => setCategorySheetOpen(false)}
+        title="문제 분야 선택"
+        subtitle="고른 분야에서 아직 안 푼 문제로 랜덤 40문제가 출제됩니다. 안 푼 문제가 모자라면 푼 문제로 채웁니다."
       >
         <div className="space-y-2.5">
-          {/* 전체 — 유형 무관, 안 푼 문제 우선 랜덤 */}
+          {/* 전체 — 분야 무관, 안 푼 문제 우선 랜덤 */}
           <OptionRow
             icon={<Shuffle {...iconProps} />}
             color="violet"
             title="전체"
-            subtitle={unsolvedLabel("", "모든 유형 랜덤 40문제")}
+            subtitle={unsolvedLabel("", "모든 분야 랜덤 40문제")}
             onClick={() => {
-              setTypeSheetOpen(false);
+              setCategorySheetOpen(false);
               router.push("/quiz/play?mode=random");
             }}
           />
-          {QUESTION_TYPES.map((t) => {
-            const style = TYPE_STYLE[t.value];
+          {QUESTION_CATEGORIES.map((c) => {
+            const style = CATEGORY_STYLE[c.value];
             return (
               <OptionRow
-                key={t.value}
+                key={c.value}
                 icon={style?.icon ?? <FileText {...iconProps} />}
                 color={style?.color ?? "violet"}
-                title={t.label}
-                subtitle={unsolvedLabel(t.value, style?.subtitle)}
+                title={c.label}
+                subtitle={unsolvedLabel(c.value, style?.subtitle)}
                 onClick={() => {
-                  setTypeSheetOpen(false);
+                  setCategorySheetOpen(false);
                   router.push(
-                    `/quiz/play?mode=random&type=${encodeURIComponent(t.value)}`,
+                    `/quiz/play?mode=random&category=${encodeURIComponent(c.value)}`,
                   );
                 }}
               />

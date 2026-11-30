@@ -1,10 +1,10 @@
 import type { Question } from "@/lib/types";
-import { QUESTION_TYPES } from "@/lib/data/questionTypes";
+import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 
 /**
  * 문항 분류기 — 그룹 오답률을 "어떤 묶음"으로 볼지 결정한다.
  *
- * 지금은 question_types.json 기반 3분류(법규/사진·상황/동영상)뿐이다.
+ * 지금은 원본 데이터의 분야(category) 기반 13분류뿐이다.
  * 추후 학습자료의 16개 주제(public/data/study/index.json)로 올리려면
  * 문항→주제 매핑 파일을 읽는 Classifier를 하나 더 추가해 CLASSIFIERS에 등록하면 된다.
  * 집계·화면 코드는 Classifier 인터페이스만 보므로 수정이 필요 없다.
@@ -26,26 +26,26 @@ export interface Classifier {
   buckets(): Bucket[];
 }
 
-/** 유형 정보가 없는 문항이 모이는 묶음. */
+/** 분야 정보가 없는 문항이 모이는 묶음. */
 export const UNCLASSIFIED: Bucket = { key: "__none__", label: "미분류" };
 
-/** 문제 유형(3분류) 기준 분류기. */
-export const TYPE_CLASSIFIER: Classifier = {
-  id: "type",
-  label: "문제 유형(3분류)",
+/** 문제 분야(13분류) 기준 분류기. */
+export const CATEGORY_CLASSIFIER: Classifier = {
+  id: "category",
+  label: "문제 분야(13분류)",
   classify(question) {
-    const type = question.type;
-    if (!type) return UNCLASSIFIED;
-    const option = QUESTION_TYPES.find((t) => t.value === type);
-    return { key: type, label: option?.label ?? type };
+    const category = question.category;
+    if (!category) return UNCLASSIFIED;
+    const option = QUESTION_CATEGORIES.find((c) => c.value === category);
+    return { key: category, label: option?.label ?? category };
   },
   buckets() {
-    return QUESTION_TYPES.map((t) => ({ key: t.value, label: t.label }));
+    return QUESTION_CATEGORIES.map((c) => ({ key: c.value, label: c.label }));
   },
 };
 
 /** 사용 가능한 분류기 목록. 새 기준을 추가하면 여기에 등록한다. */
-export const CLASSIFIERS: Classifier[] = [TYPE_CLASSIFIER];
+export const CLASSIFIERS: Classifier[] = [CATEGORY_CLASSIFIER];
 
 /** 기본 분류기. */
-export const DEFAULT_CLASSIFIER = TYPE_CLASSIFIER;
+export const DEFAULT_CLASSIFIER = CATEGORY_CLASSIFIER;

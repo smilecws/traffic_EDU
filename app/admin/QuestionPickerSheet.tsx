@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Check, ListChecks, Save, Search, TrendingUp } from "lucide-react";
 import type { Question } from "@/lib/types";
-import { QUESTION_TYPES } from "@/lib/data/questionTypes";
+import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 import { MAX_PICKS } from "@/lib/utils/questionPicks";
 import {
   AdminSessionExpiredError,
@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils/cn";
 /**
  * 한 번에 그리는 문항 수 상한.
  *
- * 1000개를 전부 DOM에 올리면 시트를 열 때마다 눈에 보이게 멈춘다. 교수자는
- * 어차피 검색·유형으로 좁혀서 고르므로, 앞에서 자르고 "더 좁혀 보세요"를
+ * 1136개를 전부 DOM에 올리면 시트를 열 때마다 눈에 보이게 멈춘다. 교수자는
+ * 어차피 검색·분야로 좁혀서 고르므로, 앞에서 자르고 "더 좁혀 보세요"를
  * 안내하는 쪽이 가볍고 솔직하다.
  */
 const VISIBLE_LIMIT = 80;
@@ -57,7 +57,7 @@ export interface QuestionPickerSheetProps {
 /**
  * 출제할 문제를 고르는 시트.
  *
- * 1000문제에서 손으로 번호를 떠올려 적는 것은 사실상 불가능하므로, **문제를
+ * 1136문제에서 손으로 번호를 떠올려 적는 것은 사실상 불가능하므로, **문제를
  * 보면서 체크하는 것**이 기본 방식이다. 번호를 이미 추려 온 경우를 위한 직접
  * 입력은 발급 화면에 따로 있다.
  *
@@ -65,7 +65,7 @@ export interface QuestionPickerSheetProps {
  *
  * 선택 상태는 마운트할 때 `initialPicks`로 시작한다. 호출부가 **열릴 때만
  * 마운트**하므로(닫으면 언마운트), 취소하고 다시 열면 바깥의 현재 선택으로
- * 돌아간다 — 이펙트로 state를 되돌리는 것보다 단순하고, 1000문항 목록을
+ * 돌아간다 — 이펙트로 state를 되돌리는 것보다 단순하고, 1136문항 목록을
  * 닫혀 있는 동안 계산하지도 않는다.
  */
 export function QuestionPickerSheet({
@@ -79,7 +79,7 @@ export function QuestionPickerSheet({
 }: QuestionPickerSheetProps) {
   const [selected, setSelected] = useState<string[]>(initialPicks);
   const [query, setQuery] = useState("");
-  const [typeValue, setTypeValue] = useState<string | null>(null);
+  const [categoryValue, setCategoryValue] = useState<string | null>(null);
   const [onlySelected, setOnlySelected] = useState(false);
 
   // 오답률 상위 채우기
@@ -108,19 +108,19 @@ export function QuestionPickerSheet({
     [onSessionExpired],
   );
 
-  /** 검색·유형·선택만 보기를 적용한 목록(번호 오름차순). */
+  /** 검색·분야·선택만 보기를 적용한 목록(번호 오름차순). */
   const filtered = useMemo(() => {
     const q = query.trim();
     const numeric = /^[0-9]+$/.test(q);
     return questions.filter((item) => {
       if (onlySelected && !selectedSet.has(item.id)) return false;
-      if (typeValue && item.type !== typeValue) return false;
+      if (categoryValue && item.category !== categoryValue) return false;
       if (!q) return true;
       return numeric
         ? String(item.number).startsWith(q)
         : item.question.includes(q);
     });
-  }, [questions, query, typeValue, onlySelected, selectedSet]);
+  }, [questions, query, categoryValue, onlySelected, selectedSet]);
 
   const visible = filtered.slice(0, VISIBLE_LIMIT);
   const hidden = filtered.length - visible.length;
@@ -214,7 +214,7 @@ export function QuestionPickerSheet({
       subtitle={`체크한 순서대로 출제됩니다. 최대 ${MAX_PICKS}문제.`}
     >
       <div className="space-y-3">
-        {/* 검색 + 유형 필터 */}
+        {/* 검색 + 분야 필터 */}
         <div className="relative">
           <Search
             size={16}
@@ -230,20 +230,26 @@ export function QuestionPickerSheet({
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          <FilterChip
-            label="전체 유형"
-            active={typeValue === null}
-            onClick={() => setTypeValue(null)}
-          />
-          {QUESTION_TYPES.map((t) => (
+        {/*
+          분야 칩이 13개여서 flex-wrap으로 쌓으면 목록이 화면 밖으로 밀린다.
+          분야 줄만 가로 스크롤로 빼고, 항상 보여야 하는 '선택만'은 아래 줄에 고정한다.
+        */}
+        <div className="space-y-1.5">
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterChip
-              key={t.value}
-              label={t.label}
-              active={typeValue === t.value}
-              onClick={() => setTypeValue(t.value)}
+              label="전체 분야"
+              active={categoryValue === null}
+              onClick={() => setCategoryValue(null)}
             />
-          ))}
+            {QUESTION_CATEGORIES.map((c) => (
+              <FilterChip
+                key={c.value}
+                label={c.label}
+                active={categoryValue === c.value}
+                onClick={() => setCategoryValue(c.value)}
+              />
+            ))}
+          </div>
           <FilterChip
             label={`선택만 ${selected.length}`}
             active={onlySelected}
@@ -319,7 +325,7 @@ export function QuestionPickerSheet({
 
           {hidden > 0 && (
             <p className="py-2 text-center text-xs text-slate-400">
-              {hidden}문제가 더 있습니다 — 검색이나 유형으로 좁혀 보세요.
+              {hidden}문제가 더 있습니다 — 검색이나 분야로 좁혀 보세요.
             </p>
           )}
         </div>
@@ -389,7 +395,7 @@ export function QuestionPickerSheet({
   );
 }
 
-/** 필터 칩 — 유형·선택만 보기 토글. */
+/** 필터 칩 — 분야·선택만 보기 토글. */
 function FilterChip({
   label,
   active,
@@ -405,7 +411,8 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+        // shrink-0/nowrap — 가로 스크롤 줄에서 칩이 찌그러지거나 라벨이 꺾이지 않게.
+        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors",
         active
           ? "border-violet-400 bg-violet-50 text-violet-700"
           : "border-[#ebe9f5] text-slate-500 hover:bg-[#f5f4fb]",

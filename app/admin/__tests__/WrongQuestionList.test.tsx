@@ -8,7 +8,7 @@ import { WrongQuestionList } from "@/app/admin/WrongQuestionList";
 const question: Question = {
   id: "q342",
   number: 342,
-  type: "text",
+  category: "신호/교차로",
   question: "신호기 없는 교차로에서의 통행 우선순위는?",
   choices: [
     { id: 1, text: "새로 진입한 차" },
@@ -24,7 +24,7 @@ function stat(overrides: Partial<GroupQuestionStat> = {}): GroupQuestionStat {
     questionId: "q342",
     number: 342,
     text: question.question,
-    bucketLabel: "법규",
+    bucketLabel: "신호·교차로",
     question,
     attempts: 15,
     wrong: 13,
@@ -94,7 +94,7 @@ describe("WrongQuestionList", () => {
     ).toBeInTheDocument();
   });
 
-  it("이미지가 있는 문항은 이미지를 띄운다(사진·상황 유형)", () => {
+  it("이미지가 있는 문항은 이미지를 띄운다(사진·상황 분야)", () => {
     render(
       <WrongQuestionList
         questions={[

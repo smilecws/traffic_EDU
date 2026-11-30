@@ -56,8 +56,8 @@ function QuizPlayInner() {
   const modeParam = searchParams.get("mode");
   const mode: QuizMode = isQuizMode(modeParam) ? modeParam : "random";
   const license = searchParams.get("license") ?? undefined;
-  // 유형 필터 — '문제 풀기'에서 선택한 유형. 없으면 전체 대상.
-  const type = searchParams.get("type") ?? undefined;
+  // 분야 필터 — '문제 풀기'에서 선택한 분야. 없으면 전체 대상.
+  const category = searchParams.get("category") ?? undefined;
   // 순서대로 풀기 — 시작 문제 번호. sequential 모드에서만 사용.
   const startParam = searchParams.get("start");
   const startNumber = startParam ? Number(startParam) : undefined;
@@ -175,14 +175,20 @@ function QuizPlayInner() {
     setQuizInProgress(true);
     const ids =
       questionIds ?? (mode === "assigned" ? getAssignmentPicks() : undefined);
-    void startSession({ mode, license, type, startNumber, questionIds: ids });
+    void startSession({
+      mode,
+      license,
+      category,
+      startNumber,
+      questionIds: ids,
+    });
     return () => setQuizInProgress(false);
   }, [
     startSession,
     setQuizInProgress,
     mode,
     license,
-    type,
+    category,
     startNumber,
     questionIds,
   ]);

@@ -35,6 +35,27 @@ FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" npm run aggregate
 
 ---
 
+# 답안 로그 초기화 (reset-answer-logs)
+
+문제 세트를 교체해 **같은 `questionId`가 다른 문제를 가리키게 됐을 때**,
+`answer_logs`를 비워 오답률을 처음부터 다시 쌓는 도구입니다. 되돌릴 수 없으므로
+기본 동작은 세어 보기만 하는 예행연습이고, 실제 삭제는 `--confirm`이 필요합니다.
+
+```bash
+cd tool
+FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" npm run reset-answer-logs
+# 건수를 확인한 뒤
+FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" node reset-answer-logs.mjs --confirm
+```
+
+삭제 후 **반드시** `npm run aggregate`를 이어서 실행해 `aggregates.json`을
+갱신하세요. 그러지 않으면 통계 화면이 옛 Top 50을 계속 보여줍니다.
+
+클라이언트 쪽 개인 기록(통계·오답노트·즐겨찾기)은 이 도구와 무관하게
+`lib/services/dataVersionService.ts`가 기기별로 1회 비웁니다.
+
+---
+
 # 관리자 화면(/admin) 설정
 
 회차별 통계 화면은 **공유 비밀번호 1개**로 들어갑니다. 비밀번호 검증과 Firestore

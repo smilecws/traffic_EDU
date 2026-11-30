@@ -67,7 +67,7 @@ export interface GroupStats {
 
 /** 범위와 무관하게 필요한 조인 재료. */
 export interface LoadStatsOptions {
-  /** 문제 텍스트·유형 조인용 (useQuestions 결과) */
+  /** 문제 텍스트·분야 조인용 (useQuestions 결과) */
   questions: Question[];
   classifier: Classifier;
 }
@@ -187,7 +187,7 @@ export async function loadAllStats({
   return buildStats(body, "all", { questions, classifier });
 }
 
-/** 원시 카운트에 문제 전문·유형을 조인하고 오답률순으로 정렬한다. */
+/** 원시 카운트에 문제 전문·분야를 조인하고 오답률순으로 정렬한다. */
 function buildStats(
   body: StatsResponse,
   scope: StatsScope,
@@ -253,7 +253,7 @@ function buildStats(
 export function toCsv(stats: GroupStats, minAttempts: number): string {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [
-    ["문제번호", "유형", "응답수", "오답수", "오답률(%)", "문제"].map(esc).join(","),
+    ["문제번호", "분야", "응답수", "오답수", "오답률(%)", "문제"].map(esc).join(","),
     ...stats.questions
       .filter((q) => q.wrong > 0 && q.attempts >= minAttempts)
       .map((q) =>

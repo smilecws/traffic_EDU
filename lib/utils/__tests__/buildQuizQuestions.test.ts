@@ -13,6 +13,7 @@ function makeQuestion(id: string): Question {
     ],
     answerIds: [0],
     explanation: "",
+    category: "차로/통행방법",
   };
 }
 
@@ -162,37 +163,37 @@ describe("buildQuizQuestions", () => {
     });
   });
 
-  describe("유형 필터 (opts.type)", () => {
-    const typed: Question[] = [
-      { ...makeQuestion("q0"), type: "동영상문제" },
-      { ...makeQuestion("q1"), type: "사진 및 상황 문제" },
-      { ...makeQuestion("q2"), type: "동영상문제" },
-      { ...makeQuestion("q3"), type: "도로교통법규 문제" },
+  describe("분야 필터 (opts.category)", () => {
+    const categorized: Question[] = [
+      { ...makeQuestion("q0"), category: "동영상문제" },
+      { ...makeQuestion("q1"), category: "사진 및 상황문제" },
+      { ...makeQuestion("q2"), category: "동영상문제" },
+      { ...makeQuestion("q3"), category: "면허/행정처분/처벌" },
     ];
 
-    it("random 모드에서 지정 유형만 출제한다", () => {
+    it("random 모드에서 지정 분야만 출제한다", () => {
       const result = buildQuizQuestions(
         "random",
-        { all: typed, wrongIds: [], favoriteIds: [] },
-        { type: "동영상문제" },
+        { all: categorized, wrongIds: [], favoriteIds: [] },
+        { category: "동영상문제" },
       );
       expect(result.map((q) => q.id).sort()).toEqual(["q0", "q2"]);
     });
 
-    it("type 미지정이면 전체에서 출제한다", () => {
+    it("category 미지정이면 전체에서 출제한다", () => {
       const result = buildQuizQuestions("random", {
-        all: typed,
+        all: categorized,
         wrongIds: [],
         favoriteIds: [],
       });
       expect(result).toHaveLength(4);
     });
 
-    it("해당 유형이 없으면 빈 배열", () => {
+    it("해당 분야가 없으면 빈 배열", () => {
       const result = buildQuizQuestions(
         "random",
-        { all: typed, wrongIds: [], favoriteIds: [] },
-        { type: "없는유형" },
+        { all: categorized, wrongIds: [], favoriteIds: [] },
+        { category: "없는분야" },
       );
       expect(result).toEqual([]);
     });
@@ -268,16 +269,24 @@ describe("buildQuizQuestions", () => {
       expect(result).toHaveLength(40);
     });
 
-    it("유형 필터 안에서 안 푼 문제를 고른다", () => {
-      const typed = all.map((q, i) => ({ ...q, type: i < 10 ? "A" : "B" }));
+    it("분야 필터 안에서 안 푼 문제를 고른다", () => {
+      const categorized = all.map((q, i) => ({
+        ...q,
+        category: i < 10 ? "A" : "B",
+      }));
       const result = buildQuizQuestions(
         "random",
-        { all: typed, wrongIds: [], favoriteIds: [], solvedIds: ["q0", "q1"] },
-        { type: "A" },
+        {
+          all: categorized,
+          wrongIds: [],
+          favoriteIds: [],
+          solvedIds: ["q0", "q1"],
+        },
+        { category: "A" },
       );
-      // 유형 A는 10문제뿐 — 안 푼 8개를 모두 넣고 푼 2개로 채운다.
+      // 분야 A는 10문제뿐 — 안 푼 8개를 모두 넣고 푼 2개로 채운다.
       expect(result).toHaveLength(10);
-      expect(result.every((q) => q.type === "A")).toBe(true);
+      expect(result.every((q) => q.category === "A")).toBe(true);
       for (let i = 2; i < 10; i += 1) expect(ids(result)).toContain(`q${i}`);
     });
 
