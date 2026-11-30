@@ -112,6 +112,11 @@ test.describe("교육반 발급", () => {
     await signIn(page);
     await page.getByText("지정한 문제만 출제하기").click();
 
+    // 번호를 문제로 바꾸려면 문제 데이터(1136문항)가 먼저 와 있어야 한다.
+    // 로딩 중에 누르면 앱이 "잠시 후 다시" 로 거절한다 — 그 상태를 기다린다.
+    // ("문제 고르기"가 활성이면 questions 로드가 끝났다는 뜻이다.)
+    await expect(page.getByRole("button", { name: "문제 고르기" })).toBeEnabled();
+
     // 범위 표기(101-103)까지 풀어서 받아야 한다.
     await page.getByLabel("지정 문제 번호").fill("12, 45, 101-103");
     await page.getByRole("button", { name: "적용" }).click();
