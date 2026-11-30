@@ -51,8 +51,33 @@ FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" node reset-answer-logs.mjs --confirm
 삭제 후 **반드시** `npm run aggregate`를 이어서 실행해 `aggregates.json`을
 갱신하세요. 그러지 않으면 통계 화면이 옛 Top 50을 계속 보여줍니다.
 
-클라이언트 쪽 개인 기록(통계·오답노트·즐겨찾기)은 이 도구와 무관하게
+클라이언트 쪽 개인 기록(통계·오답노트·즐겨찾기·푼 문제)은 이 도구와 무관하게
 `lib/services/dataVersionService.ts`가 기기별로 1회 비웁니다.
+
+---
+
+# 출제 세트·회차 초기화 (reset-registry)
+
+`question_sets`(출제 세트 보관함) · `sessions`(발급된 회차/QR) ·
+`survey_responses`(만족도 응답)를 전부 삭제합니다.
+
+세트와 회차는 출제 문제를 **문제번호 값으로** 박아 둡니다(`picks`). 문제 세트를
+교체하면 같은 번호가 다른 문제를 가리키므로, 예전에 고른 목록은 엉뚱한 문제를
+출제합니다. 회차 문서를 지우면 그 회차의 만족도 응답은 어디에도 묶이지 않는
+고아 문서가 되므로 함께 지웁니다(앱의 `deleteSession`도 같이 지웁니다).
+
+`reset-answer-logs`와 **둘 다** 돌리면 앱의 회차 연쇄 삭제와 같은 결과가 됩니다.
+
+```bash
+cd tool
+FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" npm run reset-registry
+# 컬렉션별 건수를 확인한 뒤
+FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" node reset-registry.mjs --confirm
+```
+
+되돌릴 수 없습니다. 기본 동작은 건수만 세는 예행연습이고, 실제 삭제는
+`--confirm`이 필요합니다. 인증·세기·비우기는 `firestore-admin.mjs`에 모여
+있고 두 초기화 도구가 같은 로직을 씁니다.
 
 ---
 

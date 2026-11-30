@@ -6,7 +6,8 @@
   "description": "wrong_answer_logs를 읽어 '많이 틀린 문제 Top 50'(aggregates.json)을 산출하는 독립 집계 도구",
   "scripts": {
     "aggregate": "node aggregate.mjs",
-    "reset-answer-logs": "node reset-answer-logs.mjs"
+    "reset-answer-logs": "node reset-answer-logs.mjs",
+    "reset-registry": "node reset-registry.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.0.2"

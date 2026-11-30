@@ -13,66 +13,23 @@
 // 삭제 후에는 aggregate.mjs를 다시 돌려 aggregates.json을 비운 상태로
 // 갱신해야 한다(그러지 않으면 화면이 옛 Top 50을 계속 보여준다).
 //
+// 출제 세트·회차 등록부는 reset-registry.mjs가 맡는다.
+//
 // 인증은 환경변수 FIREBASE_SERVICE_ACCOUNT(서비스 계정 JSON 문자열)로만 한다.
 
-import admin from "firebase-admin";
-
-/** 한 배치에 지울 문서 수. Firestore 배치 쓰기 상한(500)을 넘지 않는다. */
-const BATCH_SIZE = 400;
+import {
+  countDocs,
+  deleteCollection,
+  initFirestore,
+} from "./firestore-admin.mjs";
 
 const COLLECTION = "answer_logs";
 
-function loadCredential() {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) {
-    console.error(
-      "FIREBASE_SERVICE_ACCOUNT 환경변수가 없습니다. 서비스 계정 JSON 문자열을 설정하세요.",
-    );
-    process.exit(1);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    console.error("FIREBASE_SERVICE_ACCOUNT 값이 올바른 JSON이 아닙니다.");
-    process.exit(1);
-  }
-  return parsed;
-}
-
-/**
- * 컬렉션을 배치로 나눠 비운다.
- * 한 번에 전부 받아 두지 않고 매번 앞에서 BATCH_SIZE개만 집어 삭제하므로,
- * 문서가 많아도 메모리가 늘지 않는다.
- */
-async function deleteAll(db) {
-  let deleted = 0;
-  for (;;) {
-    const snapshot = await db.collection(COLLECTION).limit(BATCH_SIZE).get();
-    if (snapshot.empty) break;
-
-    const batch = db.batch();
-    snapshot.docs.forEach((doc) => batch.delete(doc.ref));
-    await batch.commit();
-
-    deleted += snapshot.size;
-    console.log(`  ${deleted}건 삭제...`);
-  }
-  return deleted;
-}
-
 async function main() {
   const confirmed = process.argv.includes("--confirm");
-  const serviceAccount = loadCredential();
+  const { db, projectId } = initFirestore();
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
-  const db = admin.firestore();
-
-  const projectId = serviceAccount.project_id ?? "(알 수 없음)";
-  const { count } = (await db.collection(COLLECTION).count().get()).data();
+  const count = await countDocs(db, COLLECTION);
 
   console.log(`프로젝트: ${projectId}`);
   console.log(`컬렉션: ${COLLECTION} — 현재 ${count}건`);
@@ -91,7 +48,9 @@ async function main() {
 
   console.log("");
   console.log(`${count}건을 삭제합니다...`);
-  const deleted = await deleteAll(db);
+  const deleted = await deleteCollection(db, COLLECTION, (n) =>
+    console.log(`  ${n}건 삭제...`),
+  );
   console.log(`삭제 완료: ${deleted}건`);
   console.log("");
   console.log("이어서 `npm run aggregate`를 실행해 aggregates.json을 갱신하세요.");
