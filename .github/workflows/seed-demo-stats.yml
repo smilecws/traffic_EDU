@@ -1,0 +1,189 @@
+name: seed-demo-stats
+
+# 발표용 시연 데이터를 운영 Firestore에 넣거나 되돌린다.
+# 사람이 Actions 화면에서 직접 실행한다(예약 실행 없음).
+#
+# 왜 워크플로인가: 시드 스크립트는 서비스 계정 키를 필요로 하고, 그 키는 이미
+# 리포지토리 시크릿(FIREBASE_SERVICE_ACCOUNT)으로만 존재한다. 키를 사람 기기로
+# 내려받지 않고 실행하는 방법이 이것이다(reset-data.yml과 같은 이유).
+#
+# ──────────────────────────────────────────────────────────────────────────
+# 이 워크플로가 넣는 숫자는 합성된 값이다.
+#
+# aggregate.yml이 매일 KST 06:00에 answer_logs **전체**를 집계해 aggregates.json을
+# 발행하고, 그 파일은 교육생 화면의 "전체 사용자 오답률"로 그대로 나간다.
+# 시연 데이터를 넣은 채 aggregate가 돌면 합성된 숫자가 실제 교육생의 통계가 된다.
+#
+# 그래서 seed 는 **aggregate 워크플로가 꺼져 있을 때만** 진행한다(아래 확인 단계).
+# 끄는 곳: Actions → aggregate → ⋯ → Disable workflow
+#
+# remove 를 돌리면 집계를 실제 데이터 기준으로 다시 발행할 수 있다
+# (republish_aggregates). 발표가 끝나면 remove → aggregate 다시 켜기 순으로 정리한다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "seed = 넣기 / remove = 되돌리기"
+        required: true
+        type: choice
+        default: seed
+        options:
+          - seed
+          - remove
+      confirm:
+        description: "실행하려면 DEMO-DATA 를 그대로 입력하세요."
+        required: true
+        type: string
+      seed:
+        description: "시드(정수). 비우면 기본 시드. **넣을 때와 지울 때 같은 값을 써야 합니다.**"
+        required: false
+        type: string
+      republish_aggregates:
+        description: "remove 후 aggregates.json을 실제 데이터 기준으로 다시 발행 (remove 전용)"
+        required: false
+        type: boolean
+        default: false
+      allow_active_aggregate:
+        description: "aggregate 워크플로가 켜져 있어도 seed 를 강행 (권장하지 않음)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check confirmation
+        # 실수 클릭 방지 — 기본값 없는 자유 입력이라 그냥 Run 을 누르면 여기서 멈춘다.
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.confirm }}" != "DEMO-DATA" ]; then
+            echo "confirm 입력이 DEMO-DATA 가 아닙니다 — 아무것도 하지 않고 멈춥니다."
+            exit 1
+          fi
+
+      - name: Require aggregate workflow to be disabled
+        # seed 일 때만 본다. 합성 데이터가 공개 집계로 새어 나가는 경로를 막는
+        # 단계이므로, 끄지 않았으면 여기서 멈춘다.
+        if: ${{ inputs.action == 'seed' && !inputs.allow_active_aggregate }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/aggregate.yml" \
+            --jq .state 2>/dev/null || echo "unknown")
+          echo "aggregate 워크플로 상태: ${state}"
+
+          if [ "${state}" = "active" ]; then
+            echo ""
+            echo "aggregate 워크플로가 켜져 있습니다 — 시연 데이터를 넣지 않고 멈춥니다."
+            echo ""
+            echo "켜진 채로 두면 다음 KST 06:00 집계가 합성된 숫자를 aggregates.json으로"
+            echo "발행하고, 그 값이 교육생 화면의 '전체 사용자 오답률'에 그대로 뜹니다."
+            echo ""
+            echo "  Actions → aggregate → ⋯ → Disable workflow"
+            echo ""
+            echo "로 끈 뒤 다시 실행하세요. 그래도 강행하려면"
+            echo "allow_active_aggregate 를 켜고 실행하세요."
+            exit 1
+          fi
+
+          if [ "${state}" = "unknown" ]; then
+            echo "상태를 확인하지 못했습니다 — 안전한 쪽으로 멈춥니다."
+            echo "allow_active_aggregate 를 켜면 확인을 건너뛸 수 있습니다."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install tool dependencies
+        run: npm install
+        working-directory: tool
+
+      - name: Seed demo stats
+        if: ${{ inputs.action == 'seed' }}
+        run: |
+          set -euo pipefail
+          args="--confirm"
+          if [ -n "${{ inputs.seed }}" ]; then
+            args="${args} --seed=${{ inputs.seed }}"
+          fi
+          node seed-demo-stats.mjs ${args}
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Remove demo stats
+        if: ${{ inputs.action == 'remove' }}
+        run: |
+          set -euo pipefail
+          args="--remove --confirm"
+          if [ -n "${{ inputs.seed }}" ]; then
+            args="${args} --seed=${{ inputs.seed }}"
+          fi
+          node seed-demo-stats.mjs ${args}
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      # 되돌린 뒤에는 공개 집계도 실제 데이터 기준으로 맞춘다.
+      # aggregate.yml·reset-data.yml의 발행 단계와 같은 방식(orphan 브랜치 재작성)이다.
+      - name: Re-run aggregation
+        if: ${{ inputs.action == 'remove' && inputs.republish_aggregates }}
+        run: node aggregate.mjs
+        working-directory: tool
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Publish aggregates.json to data-aggregates branch
+        if: ${{ inputs.action == 'remove' && inputs.republish_aggregates }}
+        run: |
+          set -euo pipefail
+          test -f aggregates.json
+
+          mkdir -p /tmp/publish
+          cp aggregates.json /tmp/publish/aggregates.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git switch --orphan data-aggregates
+          git rm -rfq --cached . || true
+          cp /tmp/publish/aggregates.json aggregates.json
+          git add aggregates.json
+          git commit -m "chore(data): republish aggregates.json (시연 데이터 제거 후)"
+          git push --force origin data-aggregates
+
+      - name: Summary
+        run: |
+          {
+            if [ "${{ inputs.action }}" = "seed" ]; then
+              echo "### 시연 데이터 투입 완료"
+              echo ""
+              echo "2026년 11월치 회차·답안 로그·만족도 응답을 넣었습니다."
+              echo "**합성된 값입니다 — 실제 교육 기록이 아닙니다.**"
+              echo ""
+              echo "회차 코드는 위 로그에 있습니다. /admin 에서 날짜로 조회하세요."
+              echo ""
+              echo "발표가 끝나면 이 워크플로를 action=remove 로 다시 실행하고,"
+              echo "aggregate 워크플로를 다시 켜세요."
+            else
+              echo "### 시연 데이터 제거 완료"
+              echo ""
+              echo "- aggregates.json 재발행: ${{ inputs.republish_aggregates }}"
+              echo ""
+              echo "aggregate 워크플로를 다시 켜는 것을 잊지 마세요"
+              echo "(Actions → aggregate → ⋯ → Enable workflow)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
