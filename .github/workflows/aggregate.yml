@@ -8,7 +8,14 @@ on:
   schedule:
     # 매일 1회 (UTC 21:00 = KST 06:00)
     - cron: "0 21 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      category_min_attempts:
+        # 데이터가 얇을 때 기본 기준(3)으로는 분야 차트가 통째로 빈다 —
+        # 그게 "집계가 고장났다"와 구별되지 않아서, 수동 실행에서 낮춰 볼 수 있게 둔다.
+        description: "분야 차트에 올릴 최소 응답 수 (비우면 기본값 3)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -34,6 +41,7 @@ jobs:
         working-directory: tool
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CATEGORY_MIN_ATTEMPTS: ${{ inputs.category_min_attempts }}
 
       - name: Publish aggregates.json to data-aggregates branch
         run: |

@@ -10,6 +10,7 @@ import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Spinner } from "@/components/shared/Spinner";
+import { CategoryWrongRateChart } from "@/components/stats/CategoryWrongRateChart";
 import type { Question } from "@/lib/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -31,8 +32,39 @@ export default function GlobalStatsPage() {
         확인해 보세요.
       </p>
 
+      <CategoryWrongRates />
+
       <GlobalTop50 />
     </main>
+  );
+}
+
+/**
+ * 분야별 오답률 섹션.
+ *
+ * Top 50보다 **위에** 둔다. "어느 분야가 약한가"가 먼저 읽히고, 그다음에
+ * "구체적으로 어떤 문제인가"로 내려가는 순서가 자연스럽다.
+ */
+function CategoryWrongRates() {
+  const { data: aggregate, isLoading } = useGlobalStats();
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-base font-semibold text-slate-900">
+        분야별 오답률
+      </h2>
+
+      {isLoading ? (
+        <Card className="flex items-center justify-center py-12">
+          <Spinner label="분야별 오답률을 불러오는 중" />
+        </Card>
+      ) : (
+        <CategoryWrongRateChart
+          categories={aggregate?.categories ?? []}
+          minAttempts={aggregate?.categoryMinAttempts}
+        />
+      )}
+    </section>
   );
 }
 

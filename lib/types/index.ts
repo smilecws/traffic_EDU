@@ -104,6 +104,14 @@ export interface GlobalTopEntry {
   wrongRate: number; // 0..1
 }
 
+/** 분야 1건의 전체 사용자 오답 집계. */
+export interface GlobalCategoryEntry {
+  category: string;
+  attempts: number;
+  wrong: number;
+  wrongRate: number; // 0..1
+}
+
 /**
  * 전체 사용자 오답 집계 (사전 집계 정적 JSON: aggregates.json).
  * 클라이언트는 Firestore를 직접 읽지 않고 이 형태만 fetch한다.
@@ -112,6 +120,16 @@ export interface GlobalAggregate {
   updatedAt: string; // ISO8601
   totalSessions?: number;
   minAttempts?: number;
+  /**
+   * 분야별 오답률, 내림차순. 집계 도구가 전체 로그를 분야별로 합산한 값이다
+   * (Top 50을 합산한 것이 아니다 — 그건 편향된 표본이다).
+   *
+   * **옵셔널인 이유**: 분야 집계를 넣기 전에 발행된 aggregates.json에는 이
+   * 필드가 없다. 새 집계가 한 번 돌기 전까지는 없는 채로 들어온다.
+   */
+  categories?: GlobalCategoryEntry[];
+  /** 분야를 올리는 데 쓴 최소 응답 수 — 화면이 기준을 그대로 안내한다. */
+  categoryMinAttempts?: number;
   top: GlobalTopEntry[]; // 최대 50
 }
 
