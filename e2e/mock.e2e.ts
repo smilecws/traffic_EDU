@@ -199,11 +199,17 @@ test("남은 시간이 1분 이하가 되면 타이머를 붉게 표시한다", 
   await page.goto(mockPath("type2-normal"));
   const timer = page.locator("main").getByText(/^\d{2}:\d{2}$/);
   await expect(timer).toBeVisible();
-  await expect(timer).not.toHaveClass(/text-red-500/);
+  // 특정 색 토큰 이름에 묶지 않는다 — 디자인이 바뀌면 이름이 바뀐다.
+  // 보는 것은 "평소 색이 아니라 경고 색으로 변한다"는 사실이다.
+  const calmClass = await timer.getAttribute("class");
+  await expect(timer).not.toHaveClass(/text-(danger|red)/);
 
   await page.clock.fastForward("39:05");
-  await expect(timer).toHaveText("00:55");
-  await expect(timer).toHaveClass(/text-red-500/);
+  // 시계를 돌린 뒤에도 시간은 계속 흐르므로 정확한 잔여값을 못 박지 않는다.
+  // 1분 미만(00:xx)이라는 사실과 경고 색으로 바뀌었다는 사실만 본다.
+  await expect(timer).toHaveText(/^00:\d{2}$/);
+  await expect(timer).toHaveClass(/text-(danger|red)/);
+  await expect(timer).not.toHaveClass(calmClass!);
 });
 
 test("제한 시간이 끝나면 자동으로 채점되고 미응답은 오답이 된다", async ({ page }) => {
