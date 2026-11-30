@@ -60,6 +60,35 @@ export default function StatsPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-6">
       <PageHeader title="내 학습 통계" />
 
+      {/*
+        전체 사용자 집계로 넘어가는 입구.
+        내 성적 위에 둔다 — 두 화면을 오가는 길을 스크롤 끝까지 내려가지 않아도
+        보이게 하는 쪽이, 들어올 때마다 어디로 갈지 바로 고를 수 있다.
+      */}
+      <button
+        type="button"
+        onClick={() => router.push("/stats/global")}
+        className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left shadow-sm transition-colors hover:bg-[#f5f4fb]"
+      >
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-500 text-white">
+          <Users size={22} strokeWidth={1.5} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-slate-900">
+            전체 학습 통계
+          </span>
+          <span className="block text-xs text-slate-400">
+            모든 사용자가 많이 틀리는 문제 Top 50
+          </span>
+        </span>
+        <ChevronRight
+          size={18}
+          strokeWidth={1.5}
+          aria-hidden
+          className="shrink-0 text-slate-400"
+        />
+      </button>
+
       {statsLoading ? (
         <Card className="flex items-center justify-center py-12">
           <Spinner label="학습 통계를 불러오는 중" />
@@ -104,31 +133,6 @@ export default function StatsPage() {
           {notes && notes.length > 0 ? ` (${notes.length})` : ""}
         </Button>
       </section>
-
-      {/* 전체 사용자 집계로 넘어가는 입구 */}
-      <button
-        type="button"
-        onClick={() => router.push("/stats/global")}
-        className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left shadow-sm transition-colors hover:bg-[#f5f4fb]"
-      >
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-500 text-white">
-          <Users size={22} strokeWidth={1.5} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-slate-900">
-            전체 학습 통계
-          </span>
-          <span className="block text-xs text-slate-400">
-            모든 사용자가 많이 틀리는 문제 Top 50
-          </span>
-        </span>
-        <ChevronRight
-          size={18}
-          strokeWidth={1.5}
-          aria-hidden
-          className="shrink-0 text-slate-400"
-        />
-      </button>
     </main>
   );
 }
