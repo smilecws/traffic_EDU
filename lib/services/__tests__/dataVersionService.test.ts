@@ -15,6 +15,7 @@ const SCOPED = [
   "quiz:globalAggregate",
   "quiz:solved",
   "quiz:solved:seeded",
+  "quiz:questionHistory",
 ];
 
 /** 문제 내용과 무관해 보존돼야 하는 키들. */

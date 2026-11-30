@@ -23,6 +23,7 @@ import { saveSessionResult } from "@/lib/services/sessionResultService";
 import { getAssignmentPicks } from "@/lib/services/assignmentService";
 import { beaconAnswers, logAnswers } from "@/lib/services/answerLogService";
 import { markSolved } from "@/lib/services/solvedService";
+import { recordQuestionAttempt } from "@/lib/services/questionHistoryService";
 import { getLicense, MOCK_DURATION_MS } from "@/lib/data/licenses";
 import type { QuestionResult, QuizMode, SessionMeta } from "@/lib/types";
 import { QuizCard } from "@/components/quiz/QuizCard";
@@ -311,6 +312,8 @@ function QuizPlayInner() {
     recordAnswer(correct);
     // 문제별 "푼 적 있음" — 랜덤 출제가 안 푼 문제를 먼저 고르는 데 쓴다.
     markSolved(currentQuestion.id);
+    // 문제별 시도/정답 누적 — 분야별 정답률을 시도 기준으로 내는 근거.
+    recordQuestionAttempt(currentQuestion.id, correct);
     if (!correct) {
       addWrongNote({
         questionId: currentQuestion.id,
