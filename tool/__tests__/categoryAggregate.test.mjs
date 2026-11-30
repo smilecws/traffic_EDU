@@ -5,6 +5,7 @@ import {
   CATEGORY_MIN_ATTEMPTS,
   buildCategoryMap,
   buildCategoryStats,
+  resolveCategoryMinAttempts,
 } from "../categoryAggregate.mjs";
 
 const SIGNAL = "신호/교차로";
@@ -146,5 +147,28 @@ describe("실제 문제 데이터와의 결합", () => {
 
   it("기본 기준은 내 통계의 약한 분야와 같은 3이다", () => {
     expect(CATEGORY_MIN_ATTEMPTS).toBe(3);
+  });
+});
+
+describe("resolveCategoryMinAttempts", () => {
+  it("값이 없으면 기본값", () => {
+    expect(resolveCategoryMinAttempts(undefined)).toBe(CATEGORY_MIN_ATTEMPTS);
+    expect(resolveCategoryMinAttempts(null)).toBe(CATEGORY_MIN_ATTEMPTS);
+    expect(resolveCategoryMinAttempts("")).toBe(CATEGORY_MIN_ATTEMPTS);
+  });
+
+  it("정수 문자열을 숫자로 받는다", () => {
+    expect(resolveCategoryMinAttempts("1")).toBe(1);
+    expect(resolveCategoryMinAttempts("10")).toBe(10);
+  });
+
+  it("0이나 음수는 기본값 — 분모가 0인 분야가 들어오면 안 된다", () => {
+    expect(resolveCategoryMinAttempts("0")).toBe(CATEGORY_MIN_ATTEMPTS);
+    expect(resolveCategoryMinAttempts("-3")).toBe(CATEGORY_MIN_ATTEMPTS);
+  });
+
+  it("숫자가 아니거나 소수면 기본값", () => {
+    expect(resolveCategoryMinAttempts("많이")).toBe(CATEGORY_MIN_ATTEMPTS);
+    expect(resolveCategoryMinAttempts("2.5")).toBe(CATEGORY_MIN_ATTEMPTS);
   });
 });

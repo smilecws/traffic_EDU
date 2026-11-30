@@ -20,9 +20,9 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CATEGORY_MIN_ATTEMPTS,
   buildCategoryStats,
   loadCategoryMap,
+  resolveCategoryMinAttempts,
 } from "./categoryAggregate.mjs";
 
 const TOP_N = 50;
@@ -118,17 +118,20 @@ async function main() {
   const rootDir = join(__dirname, "..");
   const outPath = join(rootDir, "aggregates.json");
 
+  const categoryMinAttempts = resolveCategoryMinAttempts(
+    process.env.CATEGORY_MIN_ATTEMPTS,
+  );
   const categoryMap = loadCategoryMap(rootDir);
   if (!categoryMap) console.warn("분야별 집계를 건너뜁니다.");
   const categories = categoryMap
-    ? buildCategoryStats(attempts, wrong, categoryMap)
+    ? buildCategoryStats(attempts, wrong, categoryMap, categoryMinAttempts)
     : [];
 
   const output = {
     updatedAt: new Date().toISOString(),
     totalSessions: snapshot.size,
     minAttempts: MIN_ATTEMPTS,
-    categoryMinAttempts: CATEGORY_MIN_ATTEMPTS,
+    categoryMinAttempts,
     categories,
     top,
   };
@@ -143,7 +146,7 @@ async function main() {
     );
   }
   console.log(
-    `분야별 집계: ${categories.length}개 (응답 >= ${CATEGORY_MIN_ATTEMPTS})`,
+    `분야별 집계: ${categories.length}개 (응답 >= ${categoryMinAttempts})`,
   );
   if (categories.length > 0) {
     const c = categories[0];

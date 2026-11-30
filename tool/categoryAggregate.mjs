@@ -16,6 +16,27 @@ import { join } from "node:path";
 export const CATEGORY_MIN_ATTEMPTS = 3;
 
 /**
+ * 이번 실행에 쓸 분야 최소 응답 수를 정한다.
+ *
+ * 환경변수 CATEGORY_MIN_ATTEMPTS로 덮어쓸 수 있다. 데이터가 얇을 때 기준 3을
+ * 그대로 두면 차트가 통째로 비는데, 그게 "집계가 고장났다"와 구별되지 않는다.
+ * 실행마다 넘길 수 있게 둬서, 쌓이기 전에도 낮춰 확인할 수 있게 한다.
+ *
+ * 1 미만이거나 숫자가 아니면 기본값을 쓴다 — 0이면 분모가 0인 분야가 들어온다.
+ */
+export function resolveCategoryMinAttempts(raw) {
+  if (raw == null || raw === "") return CATEGORY_MIN_ATTEMPTS;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1) {
+    console.warn(
+      `CATEGORY_MIN_ATTEMPTS 값이 올바르지 않습니다(${raw}) — 기본값 ${CATEGORY_MIN_ATTEMPTS}을 씁니다.`,
+    );
+    return CATEGORY_MIN_ATTEMPTS;
+  }
+  return parsed;
+}
+
+/**
  * questionId → 분야 맵을 문제 데이터에서 읽는다.
  *
  * 분야 정보가 없으면(파일이 없거나 깨졌으면) null을 돌려준다. 호출측은 분야
