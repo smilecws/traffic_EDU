@@ -10,20 +10,20 @@ interface StudyCardProps {
 
 // badge.code 자유 태그 → pill 색 매핑. 매핑에 없으면 기본 slate.
 const codeStyles: Record<string, string> = {
-  법: "bg-blue-500/15 text-blue-500",
-  법규: "bg-blue-500/15 text-blue-500",
-  규칙: "bg-blue-500/15 text-blue-500",
-  RULE: "bg-blue-500/15 text-blue-500",
-  처벌: "bg-red-500/15 text-red-500",
-  PENALTY: "bg-red-500/15 text-red-500",
-  범칙금: "bg-red-500/15 text-red-500",
-  안전: "bg-emerald-500/15 text-emerald-500",
-  안전운전: "bg-emerald-500/15 text-emerald-500",
-  사고예방: "bg-emerald-500/15 text-emerald-500",
-  개념: "bg-violet-500/15 text-violet-500",
-  정의: "bg-violet-500/15 text-violet-500",
-  범위: "bg-violet-500/15 text-violet-500",
-  SCOPE: "bg-violet-500/15 text-violet-500",
+  법: "bg-blue-500/15 text-blue-700",
+  법규: "bg-blue-500/15 text-blue-700",
+  규칙: "bg-blue-500/15 text-blue-700",
+  RULE: "bg-blue-500/15 text-blue-700",
+  처벌: "bg-red-500/15 text-red-700",
+  PENALTY: "bg-red-500/15 text-red-700",
+  범칙금: "bg-red-500/15 text-red-700",
+  안전: "bg-emerald-500/15 text-emerald-700",
+  안전운전: "bg-emerald-500/15 text-emerald-700",
+  사고예방: "bg-emerald-500/15 text-emerald-700",
+  개념: "bg-violet-500/15 text-violet-700",
+  정의: "bg-violet-500/15 text-violet-700",
+  범위: "bg-violet-500/15 text-violet-700",
+  SCOPE: "bg-violet-500/15 text-violet-700",
 };
 
 const DEFAULT_CODE_STYLE = "bg-slate-100 text-slate-600";

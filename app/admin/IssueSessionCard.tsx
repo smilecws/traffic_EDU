@@ -420,7 +420,7 @@ export function IssueSessionCard({
                   </div>
                 )}
                 {setsLoaded && setsError && (
-                  <p className="text-xs text-red-500">{setsError}</p>
+                  <p className="text-xs text-red-700">{setsError}</p>
                 )}
                 {setsLoaded && !setsError && sets.length === 0 && (
                   <p className="text-xs text-subtle">
@@ -512,7 +512,7 @@ export function IssueSessionCard({
           </p>
         )}
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
       </Card>
 
       <GroupLinkCard
@@ -535,7 +535,7 @@ export function IssueSessionCard({
         )}
 
         {!listLoading && listError && (
-          <p className="text-sm text-red-500">{listError}</p>
+          <p className="text-sm text-red-700">{listError}</p>
         )}
 
         {!listLoading && !listError && sessions.length === 0 && (
@@ -595,7 +595,7 @@ export function IssueSessionCard({
             role="status"
             className={cn(
               "text-xs",
-              deleteNotice.tone === "ok" ? "text-muted" : "text-red-500",
+              deleteNotice.tone === "ok" ? "text-muted" : "text-red-700",
             )}
           >
             {deleteNotice.text}

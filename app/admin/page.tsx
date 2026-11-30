@@ -528,7 +528,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                 </Button>
 
                 {allFrom > allTo && (
-                  <p className="text-xs text-red-500">
+                  <p className="text-xs text-red-700">
                     시작일이 종료일보다 늦습니다.
                   </p>
                 )}
@@ -598,7 +598,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               </Button>
 
               {!normalized && code.length > 0 && (
-                <p className="text-xs text-red-500">
+                <p className="text-xs text-red-700">
                   코드는 소문자·숫자·하이픈 1~24자여야 합니다.
                 </p>
               )}
@@ -613,7 +613,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
           {error && (
             <Card>
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-sm text-red-700">{error}</p>
             </Card>
           )}
 
@@ -664,7 +664,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   <span className="text-sm text-slate-600">
                     {stats.scope === "all" ? "전체 오답률" : "회차 전체 오답률"}
                   </span>
-                  <span className="font-mono text-4xl font-bold tabular-nums text-red-500">
+                  <span className="font-mono text-4xl font-bold tabular-nums text-red-700">
                     {Math.round(stats.wrongRate * 100)}%
                   </span>
                 </div>

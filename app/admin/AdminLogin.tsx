@@ -68,7 +68,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
           />
         </label>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
 
         <Button type="submit" size="lg" disabled={busy} className="w-full">
           {busy ? "확인 중…" : "확인"}
