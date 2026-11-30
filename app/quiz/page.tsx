@@ -249,7 +249,7 @@ export default function QuizHubPage() {
           icon={<TrendingUp {...iconProps} />}
           color="violet"
           title="통계 보기"
-          subtitle="내 성적 · 분야별 약점"
+          subtitle="나의 통계 · 주제별 약점"
           onClick={() => router.push("/stats")}
         />
         <OptionRow
@@ -288,7 +288,7 @@ export default function QuizHubPage() {
         open={categorySheetOpen}
         onClose={() => setCategorySheetOpen(false)}
         title="문제 분야 선택"
-        subtitle="고른 분야에서 아직 안 푼 문제로 랜덤 40문제가 출제됩니다. 안 푼 문제가 모자라면 푼 문제로 채웁니다."
+        subtitle="고른 주제에서 아직 안 푼 문제로 랜덤 40문제가 출제됩니다."
       >
         <div className="space-y-2.5">
           {/* 전체 — 분야 무관, 안 푼 문제 우선 랜덤 */}
@@ -336,7 +336,7 @@ export default function QuizHubPage() {
         open={seqSheetOpen}
         onClose={() => setSeqSheetOpen(false)}
         title="순서대로 풀기"
-        subtitle={`시작할 문제 번호를 입력하세요 (1~${TOTAL_QUESTIONS}). 그 번호부터 차례대로 출제됩니다.`}
+        subtitle={`문제 번호(1~${TOTAL_QUESTIONS})를 입력하면 그 번호부터 차례대로 출제됩니다.`}
       >
         <form
           onSubmit={(e) => {

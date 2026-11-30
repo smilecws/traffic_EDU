@@ -56,11 +56,11 @@ test.describe("접근 통제", () => {
   });
 });
 
-test.describe("교육반 발급", () => {
+test.describe("교육반 생성", () => {
   test("발급하면 QR과 최근 발급 목록에 올라온다", async ({ page, request }) => {
     await signIn(page);
     await page.getByPlaceholder("예: 음주반 / 홍길동 교수자").fill("E2E 발급반");
-    await page.getByRole("button", { name: /교육반 발급/ }).click();
+    await page.getByRole("button", { name: /교육반 생성/ }).click();
 
     // QR 캔버스의 aria-label에 발급된 코드가 들어 있다.
     const qr = page.locator("canvas[aria-label$='회차 참여 QR']");
@@ -84,7 +84,7 @@ test.describe("교육반 발급", () => {
     await signIn(page);
     await page.getByPlaceholder("예: 음주반 / 홍길동 교수자").fill("E2E 설문켜기");
     await page.getByText("만족도 조사 함께 받기").click();
-    await page.getByRole("button", { name: /교육반 발급/ }).click();
+    await page.getByRole("button", { name: /교육반 생성/ }).click();
 
     const qr = page.locator("canvas[aria-label$='회차 참여 QR']");
     await expect(qr).toBeVisible();
@@ -102,7 +102,7 @@ test.describe("교육반 발급", () => {
     await page.getByText("지정한 문제만 출제하기").click();
 
     await expect(page.getByText("고른 문제가 없습니다")).toBeVisible();
-    await expect(page.getByRole("button", { name: /교육반 발급/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /교육반 생성/ })).toBeDisabled();
     await expect(
       page.getByText("지정 출제를 켰습니다 — 출제할 문제를 고른 뒤 발급해 주세요."),
     ).toBeVisible();
@@ -122,7 +122,7 @@ test.describe("교육반 발급", () => {
     await page.getByRole("button", { name: "적용" }).click();
     await expect(page.getByText("5문제 선택")).toBeVisible();
 
-    await page.getByRole("button", { name: /교육반 발급/ }).click();
+    await page.getByRole("button", { name: /교육반 생성/ }).click();
     const qr = page.locator("canvas[aria-label$='회차 참여 QR']");
     await expect(qr).toBeVisible();
     const code = ((await qr.getAttribute("aria-label")) ?? "").replace(" 회차 참여 QR", "");
@@ -146,7 +146,7 @@ test.describe("교육반 발급", () => {
 
     for (const branch of ["춘천 오전", "서울 오후"]) {
       await page.getByPlaceholder("예: 음주반 / 홍길동 교수자").fill(branch);
-      await page.getByRole("button", { name: /교육반 발급/ }).click();
+      await page.getByRole("button", { name: /교육반 생성/ }).click();
       // 발급은 왕복이다 — QR 라벨이 **새 코드로** 바뀔 때까지 기다려야
       // 직전 회차의 코드를 두 번 읽는다.
       await expect(qr).toBeVisible();

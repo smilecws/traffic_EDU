@@ -5,6 +5,7 @@ import { Copy, Check } from "lucide-react";
 import { buildGroupLink, normalizeGroupCode } from "@/lib/services/groupCodeService";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
+import { issueGroupCode } from "@/lib/utils/groupCode";
 
 export interface GroupLinkCardProps {
   code: string;
@@ -75,10 +76,10 @@ export function GroupLinkCard({
     return (
       <Card>
         <p className="text-sm text-muted">
-          회차를 발급하면 교육생 배포용 링크와 QR이 여기에 표시됩니다.
+          교육반 생성하면 교육생 배포용 링크와 QR이 여기에 표시됩니다.
           <br />
           <span className="text-xs text-subtle">
-            발급 코드 형식: <code>MMDD-랜덤6자</code> (예: 1124-7k2m9p)
+            교육반 코드 형식: <code>MMDD-랜덤6자</code> (예: {issueGroupCode().slice(0, 4)}-7k2m9p)
           </span>
         </p>
       </Card>

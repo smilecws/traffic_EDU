@@ -47,7 +47,7 @@ export default function FavoritesPage() {
         </div>
         <Card className="space-y-4">
           <p className="text-sm text-muted leading-relaxed">
-            아직 즐겨찾기한 문제가 없습니다. 퀴즈를 풀면서 중요하거나 약한
+            아직 즐겨찾기한 문제가 없습니다. 퀴즈를 풀면서 중요하거나 어려운
             문제를 즐겨찾기에 담아 복습하세요.
           </p>
           <div>
