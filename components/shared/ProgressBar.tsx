@@ -16,7 +16,7 @@ export function ProgressBar({ value, max = 100, className }: ProgressBarProps) {
 
   return (
     <div
-      className={cn("h-2 overflow-hidden rounded-full bg-[#ebe9f5]", className)}
+      className={cn("h-2 overflow-hidden rounded-full bg-border", className)}
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}

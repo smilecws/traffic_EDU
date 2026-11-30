@@ -64,7 +64,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             autoComplete="current-password"
             autoFocus
             required
-            className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
           />
         </label>
 
@@ -74,7 +74,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
           {busy ? "확인 중…" : "확인"}
         </Button>
 
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-subtle">
           확인 후 12시간 동안 유지됩니다.
         </p>
       </form>

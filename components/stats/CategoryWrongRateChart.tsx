@@ -76,17 +76,17 @@ export function CategoryWrongRateChart({
                 길이를 읽는 기준이므로 흐리면 안 된다.
               */}
               <div
-                className="h-2.5 overflow-hidden rounded-[4px] bg-[#f1eefc]"
+                className="h-2.5 overflow-hidden rounded-[4px] bg-border"
                 role="img"
                 aria-label={`${label} 오답률 ${percent}퍼센트`}
               >
                 <div
-                  className="h-full rounded-r-[4px] bg-[#8b5cf6]"
+                  className="h-full rounded-r-[4px] bg-brand"
                   style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
                 />
               </div>
 
-              <p className="text-xs text-slate-400 tabular-nums">
+              <p className="text-xs text-subtle tabular-nums">
                 응답 {entry.attempts}회 중 {entry.wrong}회 오답
               </p>
             </li>
@@ -95,7 +95,7 @@ export function CategoryWrongRateChart({
       </ul>
 
       {minAttempts != null && (
-        <p className="border-t border-[#ebe9f5] pt-3 text-xs text-slate-400 leading-relaxed">
+        <p className="border-t border-border pt-3 text-xs text-subtle leading-relaxed">
           응답 {minAttempts}회 이상인 분야만 표시합니다. 적은 응답으로 0%·100%가
           나오면 순위가 통째로 뒤집히기 때문입니다.
         </p>

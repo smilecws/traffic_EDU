@@ -44,7 +44,7 @@ export function QuizCard({
           onClick={onToggleFavorite}
           aria-pressed={isFavorite}
           aria-label={isFavorite ? "즐겨찾기 해제" : "즐겨찾기 추가"}
-          className="rounded-md p-1 text-slate-400 transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="rounded-md p-1 text-subtle transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
           <Star
             strokeWidth={1.5}
@@ -59,7 +59,7 @@ export function QuizCard({
 
       {/* 상황 설명 (이미지 보조 텍스트) */}
       {question.imageNotes && question.imageNotes.length > 0 && (
-        <ul className="space-y-1 rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-4 text-sm text-slate-600">
+        <ul className="space-y-1 rounded-lg border border-border bg-surface-alt p-4 text-sm text-slate-600">
           {question.imageNotes.map((note, i) => (
             <li key={i} className="leading-relaxed">
               · {note}
@@ -85,7 +85,7 @@ export function QuizCard({
         <video
           src={question.video}
           controls
-          className="w-full rounded-lg border border-[#ebe9f5]"
+          className="w-full rounded-lg border border-border"
         />
       )}
 
@@ -103,9 +103,9 @@ export function QuizCard({
       </div>
 
       {submitted && (
-        <div className="space-y-3 rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-4">
+        <div className="space-y-3 rounded-lg border border-border bg-surface-alt p-4">
           <div>
-            <p className="text-xs font-medium text-slate-400">해설</p>
+            <p className="text-xs font-medium text-subtle">해설</p>
             <p className="mt-1 text-sm text-slate-600 leading-relaxed">
               {question.explanation}
             </p>

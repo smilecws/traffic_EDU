@@ -9,14 +9,14 @@ interface ComparisonTableProps {
  */
 export function ComparisonTable({ headers, rows }: ComparisonTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#ebe9f5]">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[28rem] border-collapse text-left">
         <thead>
-          <tr className="bg-[#f5f4fb]">
+          <tr className="bg-surface-alt">
             {headers.map((h, i) => (
               <th
                 key={i}
-                className="border-b border-[#ebe9f5] px-3 py-2 text-xs font-medium text-slate-700"
+                className="border-b border-border px-3 py-2 text-xs font-medium text-slate-700"
               >
                 {h}
               </th>
@@ -25,7 +25,7 @@ export function ComparisonTable({ headers, rows }: ComparisonTableProps) {
         </thead>
         <tbody>
           {rows.map((row, ri) => (
-            <tr key={ri} className="border-b border-[#ebe9f5] last:border-b-0">
+            <tr key={ri} className="border-b border-border last:border-b-0">
               {row.map((cell, ci) => (
                 <td
                   key={ci}

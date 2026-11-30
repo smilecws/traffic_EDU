@@ -19,7 +19,8 @@
 
 ## 2. 색
 
-`app/globals.css`의 `@theme` 토큰.
+`app/globals.css`의 `@theme` 토큰. 컴포넌트에서는 `border-[#ebe9f5]`처럼 값을 직접 쓰지 않고
+토큰 클래스를 쓴다: `border-border`, `divide-border`, `bg-border`, `bg-surface-alt`, `bg-brand`, `text-muted`, `text-subtle`.
 
 ### 바탕과 면
 
@@ -41,10 +42,13 @@ background-attachment: fixed;
 
 | 토큰 | 값 | Tailwind | 쓰임 |
 |---|---|---|---|
-| `foreground` | `#0f172a` | `slate-900` | 제목, 본문 강조, 카드 제목 |
-| `muted` | `#64748b` | `slate-500` | 부제, 본문 설명 |
-| `subtle` | `#94a3b8` | `slate-400` | 보조 라벨, 아이콘, 비활성 |
-| — | `#334155` | `slate-700` | 뒤로가기 등 헤더 아이콘 버튼 |
+| `foreground` | `#0f172a` | `text-slate-900` | 제목, 본문 강조, 카드 제목 |
+| `muted` | `#475569` | `text-muted` | 부제, 본문 설명 |
+| `subtle` | `#606b7e` | `text-subtle` | 보조 라벨, 아이콘, 비활성 |
+| — | `#334155` | `text-slate-700` | 뒤로가기 등 헤더 아이콘 버튼 |
+
+`muted`·`subtle`은 흰 바탕과 라벤더 바탕(`#f3f2fb`) 모두에서 4.5:1 이상이다.
+회색 글자는 `text-slate-400`/`text-slate-500`을 직접 쓰지 말고 이 토큰을 쓴다.
 
 ### 브랜드
 
@@ -67,8 +71,10 @@ background-attachment: fixed;
 
 ## 3. 글자
 
-- 글꼴: **Geist** (`next/font/google`, `--font-geist-sans`), 숫자 고정폭이 필요하면 **Geist Mono**.
-  Geist는 라틴 전용이라 한글은 `Arial, Helvetica, sans-serif` 대체 → 시스템 한글 글꼴로 나온다.
+- 글꼴: 라틴은 **Geist**, 한글은 **Noto Sans KR** (둘 다 `next/font/google`, `app/layout.tsx`).
+  `--font-sans: var(--font-geist-sans), var(--font-noto-sans-kr)` — Geist에 없는 한글 글자는 Noto Sans KR로 나온다.
+  Noto Sans KR은 `preload: false`로, 화면에 쓰인 글자 범위만 받는다.
+- 숫자 고정폭이 필요하면 **Geist Mono**.
 - 숫자(진도·정답률·카운트·타이머)에는 `tabular-nums`.
 
 | 쓰임 | 클래스 |
@@ -96,7 +102,7 @@ background-attachment: fixed;
 | `rounded-md` (6px) | 뱃지 |
 | `rounded-full` | 카운트 뱃지, 진행 막대, 원형 버튼 |
 
-그림자: 카드는 `shadow-sm`, 누를 수 있으면 hover에 `shadow-md`. 그 외 그림자는 쓰지 않는다.
+그림자: 흰 카드·행은 모두 `shadow-sm`, 누를 수 있으면 hover에 `shadow-md`. 그 외 그림자는 쓰지 않는다.
 
 ## 5. 아이콘
 
@@ -107,7 +113,7 @@ background-attachment: fixed;
 ## 6. 컴포넌트 (`components/shared/`)
 
 ### Card
-`rounded-2xl border border-[#ebe9f5] bg-white p-5 shadow-sm`
+`rounded-2xl border border-border bg-white p-5 shadow-sm`
 
 ### IconTile
 아이콘이나 숫자를 담는 그라데이션 타일. 흰 글자.
@@ -129,7 +135,7 @@ background-attachment: fixed;
 
 ### 목록형 카드·행 — 같은 뼈대
 
-아이콘 타일 + 제목(`text-base font-semibold`) + 부제(`text-xs`/`text-sm text-slate-500`).
+아이콘 타일 + 제목(`text-base font-semibold`) + 부제(`text-xs`/`text-sm text-muted`). 모두 `shadow-sm`.
 
 | 컴포넌트 | 모양 | 오른쪽 끝 | 쓰임 |
 |---|---|---|---|
@@ -146,7 +152,7 @@ background-attachment: fixed;
 | variant | 모양 |
 |---|---|
 | `primary` (기본) | `rounded-xl bg-violet-600 text-white`, hover `violet-700` |
-| `secondary` | `rounded-xl border bg-white text-slate-700`, hover `#f5f4fb` |
+| `secondary` | `rounded-xl border bg-white text-slate-700`, hover `surface-alt` |
 | `ghost` | 장식 없는 텍스트, `text-violet-600` |
 
 | size | 클래스 |
@@ -156,17 +162,24 @@ background-attachment: fixed;
 | `lg` | `px-5 py-3 text-base` |
 
 ### Badge
-`rounded-md px-2 py-0.5 text-xs font-medium`. 색 15% 바탕 + 같은 색 글자.
-`neutral`(slate-100 / slate-600), `success`, `danger`, `warning`, `info`.
+`rounded-md px-2 py-0.5 text-xs font-medium`. 색 500을 15%로 깐 바탕 + 같은 계열의 진한 글자(4.5:1 이상).
+
+| variant | 바탕 | 글자 |
+|---|---|---|
+| `neutral` | slate-100 | slate-600 |
+| `success` | emerald-500/15 | emerald-700 |
+| `danger` | red-500/15 | red-700 |
+| `warning` | amber-500/15 | amber-800 |
+| `info` | blue-500/15 | blue-700 |
 
 ### ProgressBar
-`h-2 rounded-full`, 바탕 `#ebe9f5`, 채움 `bg-gradient-to-r from-violet-500 to-indigo-500`,
+`h-2 rounded-full`, 바탕 `bg-border`, 채움 `bg-gradient-to-r from-violet-500 to-indigo-500`,
 너비 변화 300ms. `role="progressbar"`와 `aria-value*` 필수.
 
 ### BottomSheet
 - 막: `fixed inset-0 bg-black/40`, fade in 0.3s
 - 패널: `max-w-md rounded-t-2xl bg-white`, 최대 높이 `90dvh`, slide up 0.4s
-- 손잡이 `h-1.5 w-10 bg-slate-300`, 제목 `text-lg font-bold`, 부제 `text-sm text-slate-500`
+- 손잡이 `h-1.5 w-10 bg-slate-300`, 제목 `text-lg font-bold`, 부제 `text-sm text-muted`
 - 닫기(X)는 스크롤과 상관없이 항상 위에 보인다. 내용만 안에서 스크롤.
 - 막 클릭·ESC로 닫힌다.
 
@@ -175,7 +188,7 @@ background-attachment: fixed;
 앱 안에서 왔으면 뒤로, 링크·QR로 바로 들어왔으면 `parentHref`로 간다.
 
 ### Spinner
-lucide `Loader2`, 20px, `animate-spin text-slate-400`, `role="status"`. 유일한 회전 애니메이션.
+lucide `Loader2`, 20px, `animate-spin text-subtle`, `role="status"`. 유일한 회전 애니메이션.
 
 ## 7. 퀴즈 선택지 상태 (`components/quiz/AnswerButton.tsx`)
 
@@ -183,11 +196,11 @@ lucide `Loader2`, 20px, `animate-spin text-slate-400`, `role="status"`. 유일�
 
 | 상태 | 테두리 | 바탕 | 글자 | 아이콘 |
 |---|---|---|---|---|
-| 기본 | `#ebe9f5` | white | slate-900 | — |
+| 기본 | `border` | white | slate-900 | — |
 | 선택 (제출 전) | violet-400 | violet-50 | violet-700 | ✓ |
 | 정답 (제출 후) | emerald-400 | emerald-50 | emerald-700 | ✓ |
 | 내가 고른 오답 | red-400 | red-50 | red-700 | ✕ |
-| 나머지 (제출 후) | `#ebe9f5` | `#f5f4fb` | slate-400 | — |
+| 나머지 (제출 후) | `border` | `surface-alt` | `subtle` | — |
 
 색만으로 구분하지 않도록 ✓/✕ 아이콘을 함께 쓴다.
 
@@ -205,18 +218,19 @@ lucide `Loader2`, 20px, `animate-spin text-slate-400`, `role="status"`. 유일�
 - 누르는 곳은 44px 이상 (헤더 버튼 `h-11 w-11`).
 - 아이콘만 있는 버튼에는 `aria-label` ("뒤로 가기", "더보기", "닫기", "즐겨찾기 추가").
 - 토글에는 `aria-pressed` (선택지, 즐겨찾기 별).
+- 포커스 표시는 모두 `focus-visible:ring-2 ring-violet-500` (사진 위 닫기 버튼만 흰색).
 - 진행 막대 `role="progressbar"`, 시트 `role="dialog" aria-modal`, 로딩 `role="status"`.
 
 ---
 
-## 부록: 코드에서 발견한 어긋남
+## 부록: 정리 기록
 
-기준을 정리하면서 보인 것들. 아직 고치지 않았다.
+처음 문서를 쓸 때 코드와 어긋났던 5가지는 고쳤다.
 
-1. **색 토큰을 안 쓰고 값을 직접 쓴다.** `@theme`에 `border`, `surface-alt`가 있는데 컴포넌트는
-   `border-[#ebe9f5]`, `bg-[#f5f4fb]`를 직접 쓴다. 바꿀 때 한 곳만 고치면 되도록 토큰으로 옮기는 게 좋다.
-2. **포커스 링 색이 다르다.** `QuizCard`의 즐겨찾기 버튼만 `ring-emerald-500`, 나머지는 `ring-violet-500`.
-3. **그림자가 다르다.** `Card`·`MenuCard`는 `shadow-sm`, `ExternalLinkRow`·`OptionRow`·`TopicRow`는 그림자 없음.
-4. **대비가 낮은 글자.** `slate-400`(`#94a3b8`) 라벨은 흰 바탕에서 약 2.6:1로 본문 기준(4.5:1)에 못 미친다.
-   `Badge`의 `success`/`warning` 글자(500 단계 on 15% 바탕)도 낮다.
-5. **한글 글꼴이 정해져 있지 않다.** Geist에 한글이 없어 기기마다 다른 한글 글꼴로 보인다.
+1. 컴포넌트에 직접 쓰던 색 값(`#ebe9f5`, `#f5f4fb` 등)을 토큰 클래스로 바꿨다.
+2. 초록이던 포커스 테두리(즐겨찾기 버튼, 사진 확대, 전체 통계 별)를 보라로 맞췄다.
+3. 행 컴포넌트(`OptionRow`, `ExternalLinkRow`, `TopicRow`)에도 `shadow-sm`을 넣었다.
+4. 회색 글자 토큰을 진하게 바꿨다(`muted` `#64748b`→`#475569`, `subtle` `#94a3b8`→`#606b7e`). Badge 글자도 진한 단계로 바꿨다.
+5. 한글 글꼴을 Noto Sans KR로 정했다.
+
+남은 것: 통계·결과 화면의 큰 정답률 숫자 등 `text-emerald-500`(흰 바탕 약 2.5:1)은 아직 그대로다.

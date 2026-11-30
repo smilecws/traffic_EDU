@@ -109,7 +109,7 @@ export default function SurveyPage() {
           <p className="text-base font-semibold text-slate-900">
             응답이 제출되었습니다
           </p>
-          <p className="text-sm leading-relaxed text-slate-500">
+          <p className="text-sm leading-relaxed text-muted">
             참여해 주셔서 감사합니다. 의견은 다음 교육을 준비하는 데 쓰입니다.
           </p>
           <Button size="lg" className="w-full" onClick={() => router.push("/")}>
@@ -123,7 +123,7 @@ export default function SurveyPage() {
           <p className="text-sm leading-relaxed text-slate-600">
             지금은 참여할 수 있는 만족도 조사가 없습니다.
           </p>
-          <p className="text-xs leading-relaxed text-slate-400">
+          <p className="text-xs leading-relaxed text-subtle">
             교육장에서 받은 QR이나 링크로 들어오면 조사가 열립니다. 조사는 교육
             당일에만 열려 있습니다.
           </p>
@@ -154,7 +154,7 @@ export default function SurveyPage() {
 
       {mounted && !submitted && code && !done && (
         <>
-          <p className="text-xs leading-relaxed text-slate-400">
+          <p className="text-xs leading-relaxed text-subtle">
             응답은 익명으로 처리되며, 누가 답했는지는 기록되지 않습니다.
           </p>
 
@@ -181,9 +181,9 @@ export default function SurveyPage() {
                       />
                       <span
                         className={cn(
-                          "block cursor-pointer rounded-xl border border-[#ebe9f5] py-3 text-center",
-                          "font-mono text-base tabular-nums text-slate-500 transition-colors",
-                          "hover:bg-[#f5f4fb]",
+                          "block cursor-pointer rounded-xl border border-border py-3 text-center",
+                          "font-mono text-base tabular-nums text-muted transition-colors",
+                          "hover:bg-surface-alt",
                           "peer-checked:border-violet-500 peer-checked:bg-violet-50 peer-checked:font-semibold peer-checked:text-violet-700",
                           "peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500",
                         )}
@@ -194,7 +194,7 @@ export default function SurveyPage() {
                   ))}
                 </div>
 
-                <div className="mt-1.5 flex justify-between text-xs text-slate-400">
+                <div className="mt-1.5 flex justify-between text-xs text-subtle">
                   <span>{SCALE_ENDS[0]}</span>
                   <span>{SCALE_ENDS[1]}</span>
                 </div>
@@ -206,7 +206,7 @@ export default function SurveyPage() {
             <label className="block space-y-2">
               <span className="text-sm font-medium text-slate-900">
                 개선할 점이 있다면 적어 주세요{" "}
-                <span className="font-normal text-slate-400">(선택)</span>
+                <span className="font-normal text-subtle">(선택)</span>
               </span>
               <textarea
                 value={comment}
@@ -214,7 +214,7 @@ export default function SurveyPage() {
                 rows={4}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="예: 실습 시간이 조금 더 길면 좋겠습니다"
-                className="w-full resize-none rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                className="w-full resize-none rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
               />
             </label>
 
@@ -231,7 +231,7 @@ export default function SurveyPage() {
               </span>
             </p>
 
-            <p className="text-right text-xs tabular-nums text-slate-400">
+            <p className="text-right text-xs tabular-nums text-subtle">
               {normalizeComment(comment).length}/{COMMENT_MAX_LENGTH}
             </p>
           </Card>
@@ -247,7 +247,7 @@ export default function SurveyPage() {
           </Button>
 
           {!allAnswered && (
-            <p className="text-center text-xs text-slate-400">
+            <p className="text-center text-xs text-subtle">
               세 문항 모두 답하면 제출할 수 있습니다.
             </p>
           )}

@@ -287,7 +287,7 @@ function QuizPlayInner() {
                 ? "지정된 문제를 찾을 수 없습니다"
                 : "풀 수 있는 문제가 없습니다"}
         </p>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           {mode === "assigned"
             ? "교육 회차가 끝났거나(당일 자정) 지정이 해제되었습니다. 교육장 QR을 다시 찍어 주세요."
             : "문제를 풀면 여기에 모입니다."}
@@ -376,13 +376,13 @@ function QuizPlayInner() {
           type="button"
           onClick={handleExit}
           aria-label="나가기"
-          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-[#f5f4fb]"
+          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
         >
           <ArrowLeft size={24} strokeWidth={1.5} />
         </button>
         {isMock && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-400">모의고사</span>
+            <span className="text-xs font-medium text-subtle">모의고사</span>
             <span
               className={cn(
                 "font-mono text-lg font-semibold tabular-nums",

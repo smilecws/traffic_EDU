@@ -50,7 +50,7 @@ export function SurveyResultCard({
         <p className="text-sm leading-relaxed text-slate-600">
           이 조건에서는 만족도 응답이 없습니다.
         </p>
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-subtle">
           교육반 발급 때 &ldquo;만족도 조사 함께 받기&rdquo;를 체크한 QR로 들어온
           교육생만 응답할 수 있습니다.
         </p>
@@ -74,10 +74,10 @@ export function SurveyResultCard({
           <span className="text-sm text-slate-600">전체 평균</span>
           <span className="font-mono text-4xl font-bold tabular-nums text-violet-600">
             {survey.overallAverage?.toFixed(2) ?? "–"}
-            <span className="text-base font-medium text-slate-400"> / 5</span>
+            <span className="text-base font-medium text-subtle"> / 5</span>
           </span>
         </div>
-        <p className="text-xs tabular-nums text-slate-400">
+        <p className="text-xs tabular-nums text-subtle">
           응답 {survey.responses}건 · {SCALE_HINT}
         </p>
       </Card>
@@ -101,9 +101,9 @@ export function SurveyResultCard({
             {item.distribution.map((count, i) => (
               <li
                 key={i}
-                className="flex-1 rounded-lg bg-[#f5f4fb] py-1 text-slate-500"
+                className="flex-1 rounded-lg bg-surface-alt py-1 text-muted"
               >
-                <span className="block text-[10px] text-slate-400">
+                <span className="block text-[10px] text-subtle">
                   {i + 1}점
                 </span>
                 {count}
@@ -117,7 +117,7 @@ export function SurveyResultCard({
       <Card className="space-y-2">
         <div className="flex items-baseline justify-between">
           <h3 className="text-sm font-semibold text-slate-900">주관식 의견</h3>
-          <span className="text-xs tabular-nums text-slate-400">
+          <span className="text-xs tabular-nums text-subtle">
             {survey.comments.length}건
           </span>
         </div>
@@ -129,7 +129,7 @@ export function SurveyResultCard({
             {survey.comments.map((comment, i) => (
               <li
                 key={i}
-                className="rounded-xl bg-[#f5f4fb] px-3 py-2 text-sm leading-relaxed text-slate-700"
+                className="rounded-xl bg-surface-alt px-3 py-2 text-sm leading-relaxed text-slate-700"
               >
                 {comment}
               </li>

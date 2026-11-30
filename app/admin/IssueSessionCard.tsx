@@ -307,7 +307,7 @@ export function IssueSessionCard({
       <Card className="space-y-3">
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-slate-900">교육반 관리</h2>
-          <p className="text-xs leading-relaxed text-slate-400">
+          <p className="text-xs leading-relaxed text-subtle">
             교육 시작 전에 발급하고 QR을 띄우세요. 코드는 서버가 만듭니다 — 같은
             날 다른 회차와 겹치거나 오타로 통계가 쪼개지지 않습니다.
           </p>
@@ -316,7 +316,7 @@ export function IssueSessionCard({
         <label className="block space-y-1">
           <span className="text-xs font-medium text-slate-600">
             교육반 · 교수자{" "}
-            <span className="font-normal text-slate-400">(선택)</span>
+            <span className="font-normal text-subtle">(선택)</span>
           </span>
           <input
             value={branch}
@@ -325,17 +325,17 @@ export function IssueSessionCard({
               setError(null);
             }}
             placeholder="예: 음주반 / 홍길동 교수자"
-            className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
           />
         </label>
 
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-subtle">
           나중에 목록에서 알아보기 위한 메모입니다. 비워도 발급됩니다 — 회차를
           구분하는 것은 코드입니다.
         </p>
 
         {/* 설문 여부는 발급 시점에 고정된다 — 서버 회차 기록에 함께 적힌다. */}
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#ebe9f5] p-3 transition-colors hover:bg-[#f5f4fb]">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3 transition-colors hover:bg-surface-alt">
           <input
             type="checkbox"
             checked={survey}
@@ -347,7 +347,7 @@ export function IssueSessionCard({
               <MessageSquareHeart size={15} strokeWidth={1.5} />
               만족도 조사 함께 받기
             </span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
+            <span className="mt-0.5 block text-xs leading-relaxed text-subtle">
               이 QR로 들어온 교육생 화면에 만족도 조사 버튼이 생깁니다. 응답하면
               버튼이 &ldquo;이미 응답하셨습니다&rdquo;로 바뀝니다.
             </span>
@@ -358,7 +358,7 @@ export function IssueSessionCard({
         <div
           className={cn(
             "rounded-xl border transition-colors",
-            assign ? "border-violet-300 bg-violet-50/40" : "border-[#ebe9f5]",
+            assign ? "border-violet-300 bg-violet-50/40" : "border-border",
           )}
         >
           <label className="flex cursor-pointer items-start gap-2.5 p-3">
@@ -376,7 +376,7 @@ export function IssueSessionCard({
                 <ListChecks size={15} strokeWidth={1.5} />
                 지정한 문제만 출제하기
               </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
+              <span className="mt-0.5 block text-xs leading-relaxed text-subtle">
                 이 QR로 들어온 교육생 홈 맨 위에 &ldquo;이번 교육 문제&rdquo;
                 카드가 생깁니다. 다른 메뉴는 그대로 보입니다.
               </span>
@@ -403,7 +403,7 @@ export function IssueSessionCard({
                   </Button>
                 </div>
                 {picks.length > 0 && (
-                  <p className="break-words text-xs leading-relaxed text-slate-400">
+                  <p className="break-words text-xs leading-relaxed text-subtle">
                     {formatPicks(picks)}번
                   </p>
                 )}
@@ -423,7 +423,7 @@ export function IssueSessionCard({
                   <p className="text-xs text-red-500">{setsError}</p>
                 )}
                 {setsLoaded && !setsError && sets.length === 0 && (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-subtle">
                     아직 저장한 세트가 없습니다. 문제를 고른 뒤 이름을 붙여
                     저장하면, 다음 교육에서는 여기서 바로 고를 수 있습니다.
                   </p>
@@ -438,12 +438,12 @@ export function IssueSessionCard({
                             setPicks(item.picks);
                             setManualNotice(null);
                           }}
-                          className="min-w-0 flex-1 rounded-xl border border-[#ebe9f5] bg-white px-3 py-2 text-left transition-colors hover:bg-[#f5f4fb]"
+                          className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-left transition-colors hover:bg-surface-alt"
                         >
                           <span className="block truncate text-sm text-slate-900">
                             {item.name}
                           </span>
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-subtle">
                             {item.picks.length}문제
                           </span>
                         </button>
@@ -451,7 +451,7 @@ export function IssueSessionCard({
                           type="button"
                           aria-label={`${item.name} 세트 지우기`}
                           onClick={() => void handleDeleteSet(item.id)}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#ebe9f5] bg-white text-slate-400 transition-colors hover:bg-[#f5f4fb] hover:text-red-500"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-subtle transition-colors hover:bg-surface-alt hover:text-red-500"
                         >
                           <Trash2 size={15} strokeWidth={1.5} />
                         </button>
@@ -465,7 +465,7 @@ export function IssueSessionCard({
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-slate-600">
                   번호로 입력{" "}
-                  <span className="font-normal text-slate-400">
+                  <span className="font-normal text-subtle">
                     (종이에 추려 왔을 때)
                   </span>
                 </span>
@@ -475,7 +475,7 @@ export function IssueSessionCard({
                     onChange={(e) => setManual(e.target.value)}
                     placeholder="예: 12, 45, 101-110"
                     aria-label="지정 문제 번호"
-                    className="min-w-0 flex-1 rounded-xl border border-[#ebe9f5] bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                   />
                   <Button
                     variant="secondary"
@@ -487,7 +487,7 @@ export function IssueSessionCard({
                   </Button>
                 </div>
                 {manualNotice && (
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-muted">
                     {manualNotice}
                   </p>
                 )}
@@ -523,7 +523,7 @@ export function IssueSessionCard({
 
       <Card className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-900">최근 발급</h2>
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-subtle">
           서버에 등록된 회차입니다. 기기를 바꿔도 그대로 보이고, 누르면 QR을 다시
           띄웁니다.
         </p>
@@ -539,7 +539,7 @@ export function IssueSessionCard({
         )}
 
         {!listLoading && !listError && sessions.length === 0 && (
-          <p className="text-xs text-slate-400">아직 발급한 회차가 없습니다.</p>
+          <p className="text-xs text-subtle">아직 발급한 회차가 없습니다.</p>
         )}
 
         {sessions.length > 0 && (
@@ -553,14 +553,14 @@ export function IssueSessionCard({
                     "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
                     entry.code === code
                       ? "border-violet-400 bg-violet-50"
-                      : "border-[#ebe9f5] hover:bg-[#f5f4fb]",
+                      : "border-border hover:bg-surface-alt",
                   )}
                 >
                   <span className="min-w-0 flex-1">
                     <code className="block truncate text-sm text-slate-900">
                       {entry.code}
                     </code>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-subtle">
                       {entry.branch ? `${entry.branch} · ` : ""}
                       {formatIssuedAt(entry.issuedAt)}
                       {entry.survey
@@ -577,7 +577,7 @@ export function IssueSessionCard({
                   aria-label={`${entry.code} 회차 삭제`}
                   disabled={deletingCode !== null}
                   onClick={() => void handleDeleteSession(entry)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#ebe9f5] bg-white text-slate-400 transition-colors hover:bg-[#f5f4fb] hover:text-red-500 disabled:opacity-50"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-subtle transition-colors hover:bg-surface-alt hover:text-red-500 disabled:opacity-50"
                 >
                   {deletingCode === entry.code ? (
                     <Spinner label="삭제 중" className="h-4 w-4" />
@@ -595,7 +595,7 @@ export function IssueSessionCard({
             role="status"
             className={cn(
               "text-xs",
-              deleteNotice.tone === "ok" ? "text-slate-500" : "text-red-500",
+              deleteNotice.tone === "ok" ? "text-muted" : "text-red-500",
             )}
           >
             {deleteNotice.text}

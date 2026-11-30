@@ -135,7 +135,7 @@ export default function ResultPage() {
           type="button"
           onClick={() => router.back()}
           aria-label="뒤로"
-          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-[#f5f4fb]"
+          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
         >
           <ArrowLeft size={24} strokeWidth={1.5} />
         </button>
@@ -173,7 +173,7 @@ export default function ResultPage() {
         <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
           퀴즈 결과
         </h1>
-        <Card className="space-y-4 border-[#ebe9f5] bg-white">
+        <Card className="space-y-4 border-border bg-white">
           <div className="flex items-end justify-between">
             <span className="text-sm text-slate-600">정답률</span>
             <span className="tabular-nums font-mono text-3xl font-bold text-emerald-500">
@@ -183,9 +183,9 @@ export default function ResultPage() {
           <ProgressBar
             value={result.scorePercent}
             max={100}
-            className="bg-[#ebe9f5]"
+            className="bg-border"
           />
-          <p className="text-xs text-slate-400 tabular-nums">
+          <p className="text-xs text-subtle tabular-nums">
             총 {result.total}문제 중 {result.correctCount}문제 정답
           </p>
         </Card>
@@ -223,7 +223,7 @@ export default function ResultPage() {
             오답 {wrongs.length}문제
           </h2>
           {wrongs.length === 0 ? (
-          <Card className="border-[#ebe9f5] bg-white">
+          <Card className="border-border bg-white">
             <p className="text-sm text-slate-600 leading-relaxed">
               틀린 문제가 없습니다. 완벽합니다!
             </p>
@@ -244,7 +244,7 @@ export default function ResultPage() {
               return (
                 <Card
                   key={w.questionId}
-                  className="space-y-4 border-[#ebe9f5] bg-white"
+                  className="space-y-4 border-border bg-white"
                 >
                   <Badge variant="info">{q.number}번</Badge>
                   <p className="text-base font-medium text-slate-900 leading-relaxed">
@@ -266,8 +266,8 @@ export default function ResultPage() {
                       <span className="text-slate-600">{correct || "-"}</span>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-4">
-                    <p className="text-xs font-medium text-slate-400">해설</p>
+                  <div className="rounded-lg border border-border bg-surface-alt p-4">
+                    <p className="text-xs font-medium text-subtle">해설</p>
                     <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                       {q.explanation}
                     </p>

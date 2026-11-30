@@ -46,7 +46,7 @@ export function PageHeader({ title, onBack, parentHref = "/" }: PageHeaderProps)
         type="button"
         onClick={handleBack}
         aria-label="뒤로 가기"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-[#f5f4fb]"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
       >
         <ArrowLeft size={24} strokeWidth={1.5} />
       </button>

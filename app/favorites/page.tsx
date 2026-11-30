@@ -90,7 +90,7 @@ export default function FavoritesPage() {
                   type="button"
                   onClick={() => toggleFavorite(fav.questionId)}
                   aria-label="즐겨찾기 해제"
-                  className="rounded-md p-1 text-amber-500 transition-colors hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="rounded-md p-1 text-amber-500 transition-colors hover:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 >
                   <Star strokeWidth={1.5} className="h-5 w-5 fill-amber-500" />
                 </button>
@@ -107,8 +107,8 @@ export default function FavoritesPage() {
                 <span className="text-slate-600">{correct || "-"}</span>
               </div>
 
-              <div className="rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-4">
-                <p className="text-xs font-medium text-slate-400">해설</p>
+              <div className="rounded-lg border border-border bg-surface-alt p-4">
+                <p className="text-xs font-medium text-subtle">해설</p>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                   {q.explanation}
                 </p>

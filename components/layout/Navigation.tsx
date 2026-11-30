@@ -40,7 +40,7 @@ export function Navigation({ className }: { className?: string }) {
               "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
               active
                 ? "bg-violet-50 text-violet-600"
-                : "text-slate-400 hover:bg-[#f5f4fb] hover:text-slate-900",
+                : "text-subtle hover:bg-surface-alt hover:text-slate-900",
             )}
           >
             <Icon strokeWidth={1.5} className="h-5 w-5" />

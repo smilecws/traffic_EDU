@@ -60,14 +60,14 @@ export function BottomSheet({
                 <h2 className="text-lg font-bold text-slate-900">{title}</h2>
               )}
               {subtitle && (
-                <p className="text-sm text-slate-500">{subtitle}</p>
+                <p className="text-sm text-muted">{subtitle}</p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="닫기"
-              className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-[#f5f4fb] hover:text-slate-700"
+              className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-surface-alt hover:text-slate-700"
             >
               <X size={22} strokeWidth={1.5} />
             </button>

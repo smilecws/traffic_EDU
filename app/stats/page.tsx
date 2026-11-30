@@ -68,7 +68,7 @@ export default function StatsPage() {
       <button
         type="button"
         onClick={() => router.push("/stats/global")}
-        className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left shadow-sm transition-colors hover:bg-[#f5f4fb]"
+        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm transition-colors hover:bg-surface-alt"
       >
         <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-500 text-white">
           <Users size={22} strokeWidth={1.5} aria-hidden />
@@ -77,7 +77,7 @@ export default function StatsPage() {
           <span className="block text-sm font-semibold text-slate-900">
             전체 학습 통계
           </span>
-          <span className="block text-xs text-slate-400">
+          <span className="block text-xs text-subtle">
             모든 사용자가 많이 틀리는 문제 Top 50
           </span>
         </span>
@@ -85,7 +85,7 @@ export default function StatsPage() {
           size={18}
           strokeWidth={1.5}
           aria-hidden
-          className="shrink-0 text-slate-400"
+          className="shrink-0 text-subtle"
         />
       </button>
 
@@ -177,14 +177,14 @@ function PersonalSummary({
         </span>
       </div>
       <ProgressBar value={accuracy} max={100} />
-      <p className="text-xs text-slate-400 tabular-nums">
+      <p className="text-xs text-subtle tabular-nums">
         총 {totalAnswered}문제 중 {stats.totalCorrect}문제 정답 · 세션{" "}
         {stats.totalSessions}회
       </p>
 
       {/* 진도는 문제 데이터가 와야 분모를 안다 — 오기 전엔 줄 자체를 내지 않는다. */}
       {totalQuestions > 0 && (
-        <div className="space-y-1.5 border-t border-[#ebe9f5] pt-4">
+        <div className="space-y-1.5 border-t border-border pt-4">
           <div className="flex items-baseline justify-between">
             <span className="text-sm text-slate-600">진도</span>
             <span className="text-sm font-semibold text-slate-900 tabular-nums">
@@ -234,7 +234,7 @@ function WeakCategories({
                 max={100}
                 className="flex-1"
               />
-              <span className="shrink-0 text-xs text-slate-400 tabular-nums">
+              <span className="shrink-0 text-xs text-subtle tabular-nums">
                 {stat.correct}/{stat.attempts}
               </span>
             </div>
@@ -264,7 +264,7 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
     <section className="space-y-3">
       <h2 className="text-base font-semibold text-slate-900">분야별 성적</h2>
       <Card className="p-2">
-        <ul className="divide-y divide-[#ebe9f5]">
+        <ul className="divide-y divide-border">
           {stats.map((stat) => {
             const percent =
               stat.accuracy === null ? null : Math.round(stat.accuracy * 100);
@@ -277,7 +277,7 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
                   <span className="block truncate text-sm text-slate-900">
                     {stat.label}
                   </span>
-                  <span className="block text-xs text-slate-400 tabular-nums">
+                  <span className="block text-xs text-subtle tabular-nums">
                     {stat.solved}/{stat.total}문제 풀이
                     {stat.attempts > stat.solved
                       ? ` · 시도 ${stat.attempts}회`
@@ -303,7 +303,7 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
           })}
         </ul>
       </Card>
-      <p className="text-xs text-slate-400 leading-relaxed">
+      <p className="text-xs text-subtle leading-relaxed">
         정답률은 시도 기준입니다 — 같은 문제를 다시 풀면 그 결과까지 반영됩니다.
         한 분야를 3번 이상 풀면 &lsquo;약한 분야&rsquo;에 올라옵니다.
       </p>

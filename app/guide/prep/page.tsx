@@ -86,9 +86,9 @@ interface InfoRowProps {
 function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
     <div className="flex gap-2.5">
-      <span className="mt-0.5 text-slate-400">{icon}</span>
+      <span className="mt-0.5 text-subtle">{icon}</span>
       <div className="flex-1">
-        <p className="text-xs font-medium text-slate-400">{label}</p>
+        <p className="text-xs font-medium text-subtle">{label}</p>
         <p className="text-sm text-slate-700 leading-relaxed">{value}</p>
       </div>
     </div>
@@ -100,7 +100,7 @@ export default function PrepGuidePage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-5">
       <PageHeader title="준비물 가이드" />
 
-      <p className="text-sm text-slate-500 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         운전면허 시험·발급 단계별로 챙겨야 할 지참물과 수수료, 접수 방법을
         정리했습니다.
       </p>
@@ -109,7 +109,7 @@ export default function PrepGuidePage() {
         {SECTIONS.map((s) => (
           <article
             key={s.title}
-            className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3"
+            className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3"
           >
             <h2 className="text-base font-semibold text-slate-900">{s.title}</h2>
             <div className="space-y-2.5">
@@ -135,7 +135,7 @@ export default function PrepGuidePage() {
               />
             </div>
             {s.note && (
-              <div className="rounded-lg bg-[#f5f4fb] border border-[#ebe9f5] p-3">
+              <div className="rounded-lg bg-surface-alt border border-border p-3">
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {s.note}
                 </p>
@@ -146,19 +146,19 @@ export default function PrepGuidePage() {
       </section>
 
       {/* 기타 정보 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm">
         <div className="flex gap-2.5">
-          <Info size={16} strokeWidth={1.5} className="mt-0.5 text-slate-400" />
+          <Info size={16} strokeWidth={1.5} className="mt-0.5 text-subtle" />
           <div className="space-y-1 text-sm text-slate-700 leading-relaxed">
             <p>고객센터: 1577-1120 (수화상담 107)</p>
-            <p className="text-slate-500">담당: 한국도로교통공단 면허시험처</p>
+            <p className="text-muted">담당: 한국도로교통공단 면허시험처</p>
           </div>
         </div>
       </section>
 
       {/* 출처 */}
       <section className="space-y-2">
-        <p className="text-xs font-medium text-slate-400">출처</p>
+        <p className="text-xs font-medium text-subtle">출처</p>
         <ExternalLinkRow
           icon={<Globe size={24} strokeWidth={1.5} />}
           color="blue"

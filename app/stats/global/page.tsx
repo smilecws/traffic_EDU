@@ -115,7 +115,7 @@ function GlobalTop50() {
         </Card>
       ) : (
         <Card className="space-y-1 p-2">
-          <ol className="divide-y divide-[#ebe9f5]">
+          <ol className="divide-y divide-border">
             {aggregate.top.map((entry, index) => {
               const question = questionById.get(entry.questionId);
               // 데이터 불일치(집계에만 있는 questionId) — 안전하게 건너뜀.
@@ -140,7 +140,7 @@ function GlobalTop50() {
               );
             })}
           </ol>
-          <p className="px-3 pt-1 text-xs text-slate-400">
+          <p className="px-3 pt-1 text-xs text-subtle">
             업데이트: {formatUpdatedAt(aggregate.updatedAt)}
           </p>
         </Card>
@@ -205,9 +205,9 @@ function TopQuestionItem({
           onClick={handleToggleOpen}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[#f5f4fb]"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-surface-alt"
         >
-          <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-400">
+          <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-subtle">
             {rank}
           </span>
           <span className="min-w-0 flex-1">
@@ -219,7 +219,7 @@ function TopQuestionItem({
             >
               {question.question}
             </span>
-            <span className="text-xs text-slate-400 tabular-nums">
+            <span className="text-xs text-subtle tabular-nums">
               {question.number}번 · 오답 {wrong}/{attempts}
             </span>
           </span>
@@ -231,7 +231,7 @@ function TopQuestionItem({
             strokeWidth={1.5}
             aria-hidden
             className={cn(
-              "shrink-0 text-slate-400 transition-transform",
+              "shrink-0 text-subtle transition-transform",
               open && "rotate-180",
             )}
           />
@@ -245,7 +245,7 @@ function TopQuestionItem({
               ? `${question.number}번 즐겨찾기 해제`
               : `${question.number}번 즐겨찾기 추가`
           }
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
           <Star
             strokeWidth={1.5}

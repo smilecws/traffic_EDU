@@ -219,14 +219,14 @@ export function QuestionPickerSheet({
           <Search
             size={16}
             strokeWidth={1.5}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle"
           />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="문제 번호 또는 내용 검색 (예: 음주, 112)"
             aria-label="문제 검색"
-            className="w-full rounded-xl border border-[#ebe9f5] py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
           />
         </div>
 
@@ -258,7 +258,7 @@ export function QuestionPickerSheet({
         </div>
 
         {/* 오답률 상위 자동 선택 */}
-        <div className="space-y-1.5 rounded-xl border border-[#ebe9f5] p-3">
+        <div className="space-y-1.5 rounded-xl border border-border p-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
             <TrendingUp size={14} strokeWidth={1.5} />
             오답률 높은 문제로 채우기
@@ -278,14 +278,14 @@ export function QuestionPickerSheet({
             {topBusy && <Spinner label="집계를 읽는 중" />}
           </div>
           {topNotice && (
-            <p className="text-xs leading-relaxed text-slate-500">{topNotice}</p>
+            <p className="text-xs leading-relaxed text-muted">{topNotice}</p>
           )}
         </div>
 
         {/* 문항 목록 */}
         <div className="max-h-[42vh] space-y-1 overflow-y-auto">
           {visible.length === 0 && (
-            <p className="py-6 text-center text-xs text-slate-400">
+            <p className="py-6 text-center text-xs text-subtle">
               조건에 맞는 문제가 없습니다.
             </p>
           )}
@@ -299,7 +299,7 @@ export function QuestionPickerSheet({
                   "flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 transition-colors",
                   checked
                     ? "border-violet-400 bg-violet-50"
-                    : "border-[#ebe9f5] hover:bg-[#f5f4fb]",
+                    : "border-border hover:bg-surface-alt",
                 )}
               >
                 <input
@@ -311,7 +311,7 @@ export function QuestionPickerSheet({
                   className="mt-0.5 h-4 w-4 shrink-0 accent-violet-600"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-medium text-slate-400 tabular-nums">
+                  <span className="block text-xs font-medium text-subtle tabular-nums">
                     {item.number}번
                     {checked && ` · 출제 ${selected.indexOf(item.id) + 1}번째`}
                   </span>
@@ -324,7 +324,7 @@ export function QuestionPickerSheet({
           })}
 
           {hidden > 0 && (
-            <p className="py-2 text-center text-xs text-slate-400">
+            <p className="py-2 text-center text-xs text-subtle">
               {hidden}문제가 더 있습니다 — 검색이나 분야로 좁혀 보세요.
             </p>
           )}
@@ -337,7 +337,7 @@ export function QuestionPickerSheet({
         )}
 
         {/* 세트로 저장 */}
-        <div className="space-y-1.5 rounded-xl border border-[#ebe9f5] p-3">
+        <div className="space-y-1.5 rounded-xl border border-border p-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
             <Save size={14} strokeWidth={1.5} />
             세트로 저장해 다음 교육에 재사용
@@ -348,7 +348,7 @@ export function QuestionPickerSheet({
               onChange={(e) => setSetName(e.target.value)}
               placeholder="예: 음주반 핵심 20"
               aria-label="세트 이름"
-              className="min-w-0 flex-1 rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className="min-w-0 flex-1 rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
             />
             <Button
               variant="secondary"
@@ -360,7 +360,7 @@ export function QuestionPickerSheet({
             </Button>
           </div>
           {saveNotice && (
-            <p className="text-xs leading-relaxed text-slate-500">
+            <p className="text-xs leading-relaxed text-muted">
               {saveNotice}
             </p>
           )}
@@ -415,7 +415,7 @@ function FilterChip({
         "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors",
         active
           ? "border-violet-400 bg-violet-50 text-violet-700"
-          : "border-[#ebe9f5] text-slate-500 hover:bg-[#f5f4fb]",
+          : "border-border text-muted hover:bg-surface-alt",
       )}
     >
       {label}

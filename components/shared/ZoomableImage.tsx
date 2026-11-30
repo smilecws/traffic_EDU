@@ -29,14 +29,14 @@ export function ZoomableImage({ src, alt, className }: ZoomableImageProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${alt} 확대`}
-        className="group relative mx-auto block w-fit max-w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        className="group relative mx-auto block w-fit max-w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           alt={alt}
           className={cn(
-            "block h-auto w-auto max-w-full rounded-lg border border-[#ebe9f5]",
+            "block h-auto w-auto max-w-full rounded-lg border border-border",
             className,
           )}
         />

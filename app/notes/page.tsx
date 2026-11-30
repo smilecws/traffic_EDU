@@ -109,8 +109,8 @@ export default function NotesPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-4">
-                <p className="text-xs font-medium text-slate-400">해설</p>
+              <div className="rounded-lg border border-border bg-surface-alt p-4">
+                <p className="text-xs font-medium text-subtle">해설</p>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                   {q.explanation}
                 </p>

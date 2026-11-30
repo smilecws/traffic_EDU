@@ -37,7 +37,7 @@ export default function Home() {
           type="button"
           aria-label="더보기"
           onClick={() => setMenuOpen(true)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#ebe9f5] bg-white text-slate-400"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-subtle"
         >
           <MoreVertical size={20} strokeWidth={1.5} />
         </button>
@@ -84,7 +84,7 @@ export default function Home() {
 
       {/* 외부 페이지 섹션 */}
       <section className="space-y-3">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-subtle">
           <ExternalLink size={14} strokeWidth={1.5} />
           <span>한국도로교통공단 · 외부 페이지</span>
         </div>

@@ -39,13 +39,13 @@ export function AnswerButton({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:cursor-default",
         !submitted &&
           !isSelected &&
-          "border-[#ebe9f5] bg-white text-slate-900 hover:border-violet-300 hover:bg-[#f5f4fb]",
+          "border-border bg-white text-slate-900 hover:border-violet-300 hover:bg-surface-alt",
         !submitted &&
           isSelected &&
           "border-violet-400 bg-violet-50 text-violet-700",
         showCorrect && "border-emerald-400 bg-emerald-50 text-emerald-700",
         showWrong && "border-red-400 bg-red-50 text-red-700",
-        submitted && !showCorrect && !showWrong && "border-[#ebe9f5] bg-[#f5f4fb] text-slate-400",
+        submitted && !showCorrect && !showWrong && "border-border bg-surface-alt text-subtle",
       )}
     >
       <span>{choice.text}</span>

@@ -126,7 +126,7 @@ export default function AdminPage() {
           <p className="text-sm leading-relaxed text-slate-600">
             서버에 관리자 비밀번호가 설정되지 않아 이 화면을 쓸 수 없습니다.
             <br />
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-subtle">
               Vercel 환경변수 <code>ADMIN_PASSWORD</code>를 설정한 뒤 다시
               배포하세요.
             </span>
@@ -421,7 +421,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
       <div
         role="tablist"
         aria-label="관리자 작업"
-        className="flex gap-1 rounded-xl bg-[#f5f4fb] p-1"
+        className="flex gap-1 rounded-xl bg-surface-alt p-1"
       >
         {(
           [
@@ -439,7 +439,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               "flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               tab === value
                 ? "bg-white text-violet-700 shadow-sm"
-                : "text-slate-500 hover:text-slate-700",
+                : "text-muted hover:text-slate-700",
             )}
           >
             {label}
@@ -459,7 +459,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               <p className="text-sm font-medium text-slate-900">
                 회차 무관 기간 조회
               </p>
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-muted">
                 고른 기간의 모든 회차를 합쳐 오답률을 봅니다. 회차 코드 없이
                 들어온 응답도 포함됩니다.
               </p>
@@ -468,7 +468,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
             <div
               role="group"
               aria-label="조회 기간"
-              className="grid grid-cols-4 gap-1 rounded-xl bg-[#f5f4fb] p-1"
+              className="grid grid-cols-4 gap-1 rounded-xl bg-surface-alt p-1"
             >
               {(Object.keys(ALL_RANGE_LABELS) as AllRange[]).map((value) => (
                 <button
@@ -481,7 +481,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                     "rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
                     allRange === value
                       ? "bg-white text-violet-700 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700",
+                      : "text-muted hover:text-slate-700",
                   )}
                 >
                   {ALL_RANGE_LABELS[value]}
@@ -501,7 +501,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                       value={allFrom}
                       max={allTo}
                       onChange={(e) => setAllFrom(e.target.value)}
-                      className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
                     />
                   </label>
                   <label className="block flex-1 space-y-1">
@@ -513,7 +513,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                       value={allTo}
                       min={allFrom}
                       onChange={(e) => setAllTo(e.target.value)}
-                      className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
                     />
                   </label>
                 </div>
@@ -557,7 +557,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="예: 1124-chuncheon-7k2"
-                  className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                 />
               </label>
 
@@ -570,7 +570,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                     type="date"
                     value={from}
                     onChange={(e) => setFrom(e.target.value)}
-                    className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
                   />
                 </label>
                 <label className="block flex-1 space-y-1">
@@ -581,7 +581,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                     type="date"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
-                    className="w-full rounded-xl border border-[#ebe9f5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
                   />
                 </label>
               </div>
@@ -640,7 +640,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
             <>
               {/* 요약 */}
               <Card className="space-y-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-subtle">
                   {stats.scope === "all" ? (
                     stats.from ? (
                       `전체 회차 · ${
@@ -672,7 +672,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   value={Math.round(stats.wrongRate * 100)}
                   max={100}
                 />
-                <p className="text-xs tabular-nums text-slate-400">
+                <p className="text-xs tabular-nums text-subtle">
                   세션 {stats.sessions}회 · 응답 {stats.attempts}건 중 오답{" "}
                   {stats.wrong}건
                 </p>
@@ -687,13 +687,13 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                 )}
                 {/* 회차별 삭제만 허용한다 — 회차 무관 조회에는 버튼을 두지 않는다. */}
                 {stats.scope === "group" && (
-                  <div className="flex justify-end border-t border-[#ebe9f5] pt-2">
+                  <div className="flex justify-end border-t border-border pt-2">
                     <Button
                       variant="ghost"
                       size="sm"
                       disabled={deleting}
                       onClick={() => void handleDeleteStats()}
-                      className="text-slate-500 hover:text-red-500"
+                      className="text-muted hover:text-red-500"
                     >
                       <Trash2 size={15} strokeWidth={1.5} />
                       {deleting ? "삭제 중…" : "이 회차 통계 삭제"}
@@ -732,7 +732,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                           onChange={(e) =>
                             setMinAttempts(Number(e.target.value))
                           }
-                          className="w-full rounded-xl border border-[#ebe9f5] bg-white px-3 py-2 text-sm text-slate-900"
+                          className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900"
                         >
                           {MIN_ATTEMPTS_OPTIONS.map((n) => (
                             <option key={n} value={n}>
@@ -748,7 +748,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                         <select
                           value={limit}
                           onChange={(e) => setLimit(Number(e.target.value))}
-                          className="w-full rounded-xl border border-[#ebe9f5] bg-white px-3 py-2 text-sm text-slate-900"
+                          className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900"
                         >
                           {[10, 30, 50, 100].map((n) => (
                             <option key={n} value={n}>
@@ -775,7 +775,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                 <Card>
                   <p className="text-sm text-slate-600">
                     만족도 응답을 불러오지 못했습니다.{" "}
-                    <span className="text-slate-400">{surveyError}</span>
+                    <span className="text-subtle">{surveyError}</span>
                   </p>
                 </Card>
               )}

@@ -26,7 +26,7 @@ export default function StudyPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-5">
       <PageHeader title="학습하기" />
 
-      <p className="text-sm text-slate-500 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         주제별 학습 카드로 핵심 개념과 시험 출제 포인트를 정리해 보세요.
       </p>
 
@@ -47,7 +47,7 @@ export default function StudyPage() {
           ))}
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-slate-400">
+        <p className="py-10 text-center text-sm text-subtle">
           학습 데이터를 불러올 수 없습니다.
         </p>
       )}

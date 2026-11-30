@@ -13,7 +13,7 @@ import { IconTile } from "@/components/shared/IconTile";
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
 const rowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left";
+  "flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left";
 
 /**
  * 홈 화면의 만족도 조사 입구.
@@ -45,11 +45,11 @@ export function SurveyEntry() {
           <div className="flex-1">
             <p
               id="survey-done-title"
-              className="text-base font-semibold text-slate-500"
+              className="text-base font-semibold text-muted"
             >
               이미 조사에 응답하셨습니다
             </p>
-            <p className="text-xs text-slate-400">참여해 주셔서 감사합니다</p>
+            <p className="text-xs text-subtle">참여해 주셔서 감사합니다</p>
           </div>
         </div>
       </section>
@@ -70,11 +70,11 @@ export function SurveyEntry() {
           <p className="text-base font-semibold text-slate-900">
             교육 만족도 조사
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             세 문항 · 1분이면 끝납니다
           </p>
         </div>
-        <ChevronRight size={20} strokeWidth={1.5} className="text-slate-400" />
+        <ChevronRight size={20} strokeWidth={1.5} className="text-subtle" />
       </button>
     </section>
   );

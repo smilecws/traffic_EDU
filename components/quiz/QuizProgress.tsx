@@ -11,7 +11,7 @@ export interface QuizProgressProps {
 export function QuizProgress({ current, total }: QuizProgressProps) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs text-slate-400">
+      <div className="flex items-center justify-between text-xs text-subtle">
         <span>진행도</span>
         <span className="tabular-nums font-mono">
           {current} / {total}
