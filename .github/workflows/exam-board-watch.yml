@@ -1,9 +1,12 @@
 name: exam-board-watch
 
-# 한국도로교통공단 "학과시험 문제[한국어]" 게시판을 매일 확인해
-# 글ID·제목·등록일이 바뀌면 GitHub 이슈를 생성한다(= 저장소 소유자에게 메일 발송).
+# 한국도로교통공단 세 곳을 매일 확인해 바뀌면 GitHub 이슈를 생성한다
+# (= 저장소 소유자에게 메일 발송).
+#   1) "학과시험 문제[한국어]" 게시판 — 글ID·제목·등록일 (tool/check-exam-board.mjs)
+#   2) "면허시험 준비물 가이드" 페이지 — 본문 텍스트 (tool/check-prep-guide.mjs)
+#   3) "면허시험 순서" 페이지 — 본문 텍스트 (tool/check-exam-order.mjs)
 #
-# 상태(exam-board-state.json)는 exam-board-state 전용 orphan 브랜치에 보관한다.
+# 상태(exam-board-state.json, prep-guide-state.json, exam-order-state.json)는 exam-board-state 전용 orphan 브랜치에 보관한다.
 # 앱 소스 브랜치(main)와 분리해 상태 갱신이 앱 재배포를 트리거하지 않게 한다.
 
 on:
@@ -34,17 +37,48 @@ jobs:
           # 최초 실행이면 브랜치가 없다 — 그 경우 이전 상태 없이 기준선만 기록한다.
           if git fetch origin exam-board-state --depth 1 2>/dev/null; then
             git show origin/exam-board-state:exam-board-state.json > /tmp/prev.json
+            # 준비물 가이드 감시는 나중에 추가됐으므로 없을 수 있다 — 없으면 기준선부터 기록한다.
+            git show origin/exam-board-state:prep-guide-state.json > /tmp/prev-prep.json 2>/dev/null || true
+            # 면허시험 순서 감시도 나중에 추가됐으므로 없으면 기준선부터 기록한다.
+            git show origin/exam-board-state:exam-order-state.json > /tmp/prev-order.json 2>/dev/null || true
             echo "이전 상태 확보"
           else
             echo "exam-board-state 브랜치 없음 — 최초 실행"
           fi
 
+      # 한쪽 조회가 실패해도 다른 쪽 감시와 상태 저장은 계속하고,
+      # 맨 끝 "Fail if a check failed" 단계에서 실패로 표시한다.
       - name: Check board
         id: check
+        continue-on-error: true
         run: |
           set -euo pipefail
           node tool/check-exam-board.mjs /tmp/prev.json
           if [ -f changes.md ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check prep guide
+        id: prep
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          node tool/check-prep-guide.mjs /tmp/prev-prep.json
+          if [ -f prep-changes.md ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check exam order
+        id: order
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          node tool/check-exam-order.mjs /tmp/prev-order.json
+          if [ -f exam-order-changes.md ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -61,14 +95,55 @@ jobs:
             --body-file changes.md \
             --assignee "${{ github.repository_owner }}"
 
+      - name: Create issue on prep guide change
+        if: steps.prep.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh issue create \
+            --title "면허시험 준비물 가이드 변경 감지 ($(TZ=Asia/Seoul date +%Y-%m-%d))" \
+            --body-file prep-changes.md \
+            --assignee "${{ github.repository_owner }}"
+
+      - name: Create issue on exam order change
+        if: steps.order.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh issue create \
+            --title "면허시험 순서 페이지 변경 감지 ($(TZ=Asia/Seoul date +%Y-%m-%d))" \
+            --body-file exam-order-changes.md \
+            --assignee "${{ github.repository_owner }}"
+
       - name: Publish state to exam-board-state branch
         run: |
           set -euo pipefail
-          test -f exam-board-state.json
 
-          # 상태 파일만 별도 디렉터리로 옮겨 보관 (소스 트리와 격리)
+          # 상태 파일만 별도 디렉터리로 옮겨 보관 (소스 트리와 격리).
+          # 조회가 실패한 쪽은 새 상태가 없으므로 이전 상태를 그대로 유지한다.
           mkdir -p /tmp/publish
-          cp exam-board-state.json /tmp/publish/exam-board-state.json
+          if [ -f exam-board-state.json ]; then
+            cp exam-board-state.json /tmp/publish/exam-board-state.json
+          elif [ -f /tmp/prev.json ]; then
+            cp /tmp/prev.json /tmp/publish/exam-board-state.json
+          fi
+          if [ -f prep-guide-state.json ]; then
+            cp prep-guide-state.json /tmp/publish/prep-guide-state.json
+          elif [ -f /tmp/prev-prep.json ]; then
+            cp /tmp/prev-prep.json /tmp/publish/prep-guide-state.json
+          fi
+          if [ -f exam-order-state.json ]; then
+            cp exam-order-state.json /tmp/publish/exam-order-state.json
+          elif [ -f /tmp/prev-order.json ]; then
+            cp /tmp/prev-order.json /tmp/publish/exam-order-state.json
+          fi
+          # 저장할 상태가 하나도 없으면(최초 실행에서 둘 다 실패) 브랜치를 건드리지 않는다.
+          if [ -z "$(ls -A /tmp/publish)" ]; then
+            echo "저장할 상태 없음 — 건너뜀"
+            exit 0
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -77,7 +152,13 @@ jobs:
           # 소스 히스토리를 오염시키지 않도록 매번 깨끗한 트리에서 커밋한다.
           git switch --orphan exam-board-state
           git rm -rfq --cached . || true
-          cp /tmp/publish/exam-board-state.json exam-board-state.json
-          git add exam-board-state.json
-          git commit -m "chore(data): update exam-board-state.json"
+          cp /tmp/publish/*.json .
+          git add ./*-state.json
+          git commit -m "chore(data): update watch state"
           git push --force origin exam-board-state
+
+      - name: Fail if a check failed
+        if: steps.check.outcome == 'failure' || steps.prep.outcome == 'failure' || steps.order.outcome == 'failure'
+        run: |
+          echo "조회 실패한 감시가 있습니다. 위 단계 로그를 확인하세요."
+          exit 1
