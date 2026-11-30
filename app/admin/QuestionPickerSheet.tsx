@@ -226,7 +226,7 @@ export function QuestionPickerSheet({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="문제 번호 또는 내용 검색 (예: 음주, 112)"
             aria-label="문제 검색"
-            className="w-full rounded-xl border border-border py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border py-2 pl-9 pr-3 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
           />
         </div>
 
@@ -259,7 +259,7 @@ export function QuestionPickerSheet({
 
         {/* 오답률 상위 자동 선택 */}
         <div className="space-y-1.5 rounded-xl border border-border p-3">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <TrendingUp size={14} strokeWidth={1.5} />
             오답률 높은 문제로 채우기
           </div>
@@ -298,7 +298,7 @@ export function QuestionPickerSheet({
                 className={cn(
                   "flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 transition-colors",
                   checked
-                    ? "border-violet-400 bg-violet-50"
+                    ? "border-brand-strong bg-brand-tint"
                     : "border-border hover:bg-surface-alt",
                 )}
               >
@@ -308,14 +308,14 @@ export function QuestionPickerSheet({
                   // 상한에 닿으면 새로 체크하는 것만 막는다(해제는 계속 가능).
                   disabled={!checked && atCap}
                   onChange={() => toggle(item.id)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-violet-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-strong"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-medium text-subtle tabular-nums">
                     {item.number}번
                     {checked && ` · 출제 ${selected.indexOf(item.id) + 1}번째`}
                   </span>
-                  <span className="mt-0.5 block text-sm leading-snug text-slate-800">
+                  <span className="mt-0.5 block text-sm leading-snug text-foreground">
                     {item.question}
                   </span>
                 </span>
@@ -331,14 +331,14 @@ export function QuestionPickerSheet({
         </div>
 
         {atCap && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-warning-ink">
             한 회차에 지정할 수 있는 상한({MAX_PICKS}문제)에 닿았습니다.
           </p>
         )}
 
         {/* 세트로 저장 */}
         <div className="space-y-1.5 rounded-xl border border-border p-3">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Save size={14} strokeWidth={1.5} />
             세트로 저장해 다음 교육에 재사용
           </div>
@@ -348,7 +348,7 @@ export function QuestionPickerSheet({
               onChange={(e) => setSetName(e.target.value)}
               placeholder="예: 음주반 핵심 20"
               aria-label="세트 이름"
-              className="min-w-0 flex-1 rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className="min-w-0 flex-1 rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
             />
             <Button
               variant="secondary"
@@ -414,7 +414,7 @@ function FilterChip({
         // shrink-0/nowrap — 가로 스크롤 줄에서 칩이 찌그러지거나 라벨이 꺾이지 않게.
         "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors",
         active
-          ? "border-violet-400 bg-violet-50 text-violet-700"
+          ? "border-brand-strong bg-brand-tint text-brand-deep"
           : "border-border text-muted hover:bg-surface-alt",
       )}
     >

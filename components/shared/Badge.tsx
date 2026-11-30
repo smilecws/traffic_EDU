@@ -8,11 +8,11 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  neutral: "bg-slate-100 text-slate-600",
-  success: "bg-emerald-500/15 text-emerald-700",
-  danger: "bg-red-500/15 text-red-700",
-  warning: "bg-amber-500/15 text-amber-800",
-  info: "bg-blue-500/15 text-blue-700",
+  neutral: "bg-surface-alt text-muted",
+  success: "bg-success-tint text-success-ink",
+  danger: "bg-danger-tint text-danger-ink",
+  warning: "bg-warning-tint text-warning-ink",
+  info: "bg-info-tint text-info-ink",
 };
 
 /** 상태/주제 라벨. UI_GUIDE 시맨틱 색상. */

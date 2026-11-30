@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { IconTile, type TileColor } from "./IconTile";
+import { IconTile, tileSurfaceStyles, type TileColor } from "./IconTile";
 
 export interface MenuCardProps {
   /** lucide 아이콘 */
@@ -15,9 +15,9 @@ export interface MenuCardProps {
 }
 
 const cardStyles =
-  "relative flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 text-left shadow-sm";
+  "relative flex flex-col gap-3 rounded-3xl p-5 text-left";
 
-/** 아이콘 타일 + 제목 + 부제(+선택적 카운트 뱃지). 홈 2×2 / 문제 허브 메뉴 공용. */
+/** 분류 색으로 칠한 카드 — 원 아이콘 + 제목 + 부제(+선택적 카운트 뱃지). 홈 / 문제 허브 메뉴 공용. */
 export function MenuCard({
   icon,
   color,
@@ -29,13 +29,15 @@ export function MenuCard({
   const content = (
     <>
       {badge !== undefined && (
-        <span className="absolute right-3 top-3 inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
+        <span className="absolute right-3 top-3 inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
           {badge}
         </span>
       )}
-      <IconTile color={color}>{icon}</IconTile>
+      <IconTile color={color} variant="onTint">
+        {icon}
+      </IconTile>
       <div>
-        <p className="text-base font-semibold text-slate-900">{title}</p>
+        <p className="text-base font-semibold text-foreground">{title}</p>
         <p className="text-xs text-muted">{subtitle}</p>
       </div>
     </>
@@ -46,12 +48,16 @@ export function MenuCard({
       <button
         type="button"
         onClick={onClick}
-        className={cn(cardStyles, "transition-shadow hover:shadow-md")}
+        className={cn(
+          cardStyles,
+          tileSurfaceStyles[color],
+          "transition-[filter] hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        )}
       >
         {content}
       </button>
     );
   }
 
-  return <div className={cardStyles}>{content}</div>;
+  return <div className={cn(cardStyles, tileSurfaceStyles[color])}>{content}</div>;
 }

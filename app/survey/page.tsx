@@ -104,9 +104,9 @@ export default function SurveyPage() {
           <CircleCheck
             size={40}
             strokeWidth={1.5}
-            className="mx-auto text-teal-500"
+            className="mx-auto text-tile-teal-ink"
           />
-          <p className="text-base font-semibold text-slate-900">
+          <p className="text-base font-semibold text-foreground">
             응답이 제출되었습니다
           </p>
           <p className="text-sm leading-relaxed text-muted">
@@ -120,7 +120,7 @@ export default function SurveyPage() {
 
       {mounted && !submitted && !code && (
         <Card className="space-y-3">
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-muted">
             지금은 참여할 수 있는 만족도 조사가 없습니다.
           </p>
           <p className="text-xs leading-relaxed text-subtle">
@@ -139,7 +139,7 @@ export default function SurveyPage() {
 
       {mounted && !submitted && code && done && (
         <Card className="space-y-3">
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-muted">
             이미 조사에 응답하셨습니다. 참여해 주셔서 감사합니다.
           </p>
           <Button
@@ -161,7 +161,7 @@ export default function SurveyPage() {
           {SURVEY_QUESTIONS.map(({ id, label }) => (
             <Card key={id} className="space-y-3">
               <fieldset>
-                <legend className="text-sm font-medium text-slate-900">
+                <legend className="text-sm font-medium text-foreground">
                   {label}
                 </legend>
 
@@ -184,8 +184,8 @@ export default function SurveyPage() {
                           "block cursor-pointer rounded-xl border border-border py-3 text-center",
                           "font-mono text-base tabular-nums text-muted transition-colors",
                           "hover:bg-surface-alt",
-                          "peer-checked:border-violet-500 peer-checked:bg-violet-50 peer-checked:font-semibold peer-checked:text-violet-700",
-                          "peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500",
+                          "peer-checked:border-brand-strong peer-checked:bg-brand-tint peer-checked:font-semibold peer-checked:text-brand-deep",
+                          "peer-focus-visible:ring-2 peer-focus-visible:ring-brand",
                         )}
                       >
                         {n}
@@ -204,7 +204,7 @@ export default function SurveyPage() {
 
           <Card className="space-y-2">
             <label className="block space-y-2">
-              <span className="text-sm font-medium text-slate-900">
+              <span className="text-sm font-medium text-foreground">
                 개선할 점이 있다면 적어 주세요{" "}
                 <span className="font-normal text-subtle">(선택)</span>
               </span>
@@ -214,12 +214,12 @@ export default function SurveyPage() {
                 rows={4}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="예: 실습 시간이 조금 더 길면 좋겠습니다"
-                className="w-full resize-none rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                className="w-full resize-none rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
               />
             </label>
 
             {/* 자유 서술로 개인정보가 들어오는 것을 막는 유일한 수단 — 항상 보인다. */}
-            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-amber-600">
+            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-warning-ink">
               <TriangleAlert
                 size={14}
                 strokeWidth={1.5}
@@ -252,7 +252,7 @@ export default function SurveyPage() {
             </p>
           )}
 
-          {error && <p className="text-sm text-red-700">{error}</p>}
+          {error && <p className="text-sm text-danger-ink">{error}</p>}
         </>
       )}
     </main>

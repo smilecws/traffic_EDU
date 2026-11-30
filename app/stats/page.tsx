@@ -68,13 +68,13 @@ export default function StatsPage() {
       <button
         type="button"
         onClick={() => router.push("/stats/global")}
-        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm transition-colors hover:bg-surface-alt"
+        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left shadow-sm transition-colors hover:bg-surface-alt"
       >
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-500 text-white">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tile-teal text-tile-teal-ink">
           <Users size={22} strokeWidth={1.5} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-slate-900">
+          <span className="block text-sm font-semibold text-foreground">
             전체 학습 통계
           </span>
           <span className="block text-xs text-subtle">
@@ -125,7 +125,7 @@ export default function StatsPage() {
 
       {/* 개인 오답 — 오답노트(/notes)로 일원화. 새 화면을 만들지 않는다. */}
       <section className="space-y-3">
-        <p className="text-sm text-slate-600 leading-relaxed">
+        <p className="text-sm text-muted leading-relaxed">
           내가 틀린 문제는 오답노트에서 확인하고 다시 복습할 수 있습니다.
         </p>
         <Button variant="secondary" onClick={() => router.push("/notes")}>
@@ -155,7 +155,7 @@ function PersonalSummary({
   if (!stats || totalAnswered === 0) {
     return (
       <Card className="space-y-4">
-        <p className="text-sm text-slate-600 leading-relaxed">
+        <p className="text-sm text-muted leading-relaxed">
           아직 푼 문제가 없습니다. 첫 퀴즈를 풀면 누적 정답률과 분야별 성적이
           여기에 표시됩니다.
         </p>
@@ -171,8 +171,8 @@ function PersonalSummary({
   return (
     <Card className="space-y-4">
       <div className="flex items-end justify-between">
-        <span className="text-sm text-slate-600">누적 정답률</span>
-        <span className="tabular-nums font-mono text-4xl font-bold text-emerald-700">
+        <span className="text-sm text-muted">누적 정답률</span>
+        <span className="tabular-nums font-mono text-4xl font-bold text-success-ink">
           {accuracy}%
         </span>
       </div>
@@ -186,8 +186,8 @@ function PersonalSummary({
       {totalQuestions > 0 && (
         <div className="space-y-1.5 border-t border-border pt-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-sm text-slate-600">진도</span>
-            <span className="text-sm font-semibold text-slate-900 tabular-nums">
+            <span className="text-sm text-muted">진도</span>
+            <span className="text-sm font-semibold text-foreground tabular-nums">
               {solvedCount}/{totalQuestions}문제
             </span>
           </div>
@@ -214,17 +214,17 @@ function WeakCategories({
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2">
-        <BarChart3 size={18} strokeWidth={1.5} className="text-rose-500" />
-        <h2 className="text-base font-semibold text-slate-900">약한 분야</h2>
+        <BarChart3 size={18} strokeWidth={1.5} className="text-danger" />
+        <h2 className="text-base font-semibold text-foreground">약한 분야</h2>
       </div>
       <Card className="space-y-3 p-3">
         {weak.map((stat) => (
           <div key={stat.category} className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-sm text-slate-900">
+              <span className="min-w-0 truncate text-sm text-foreground">
                 {stat.label}
               </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-rose-700">
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-danger-ink">
                 {Math.round((stat.accuracy ?? 0) * 100)}%
               </span>
             </div>
@@ -262,7 +262,7 @@ function WeakCategories({
 function CategoryTable({ stats }: { stats: CategoryStat[] }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold text-slate-900">분야별 성적</h2>
+      <h2 className="text-base font-semibold text-foreground">분야별 성적</h2>
       <Card className="p-2">
         <ul className="divide-y divide-border">
           {stats.map((stat) => {
@@ -274,7 +274,7 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
                 className="flex items-center gap-3 px-2 py-2.5"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-slate-900">
+                  <span className="block truncate text-sm text-foreground">
                     {stat.label}
                   </span>
                   <span className="block text-xs text-subtle tabular-nums">
@@ -290,10 +290,10 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
                     percent === null
                       ? "text-subtle"
                       : percent >= 80
-                        ? "text-emerald-700"
+                        ? "text-success-ink"
                         : percent >= 60
-                          ? "text-amber-700"
-                          : "text-rose-700",
+                          ? "text-warning-ink"
+                          : "text-danger-ink",
                   )}
                 >
                   {percent === null ? "—" : `${percent}%`}

@@ -27,7 +27,7 @@ export default function GlobalStatsPage() {
       {/* 바로 들어왔을 때 ←가 내 통계로 가도록 상위 경로를 지정한다. */}
       <PageHeader title="전체 학습 통계" parentHref="/stats" />
 
-      <p className="text-sm text-slate-600 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         전체 사용자의 응답을 모아 집계한 결과입니다. 많이 틀리는 문제부터
         확인해 보세요.
       </p>
@@ -50,7 +50,7 @@ function CategoryWrongRates() {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold text-slate-900">
+      <h2 className="text-base font-semibold text-foreground">
         분야별 오답률
       </h2>
 
@@ -99,7 +99,7 @@ function GlobalTop50() {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold text-slate-900">
+      <h2 className="text-base font-semibold text-foreground">
         오답률 높은 문제 Top 50
       </h2>
 
@@ -109,7 +109,7 @@ function GlobalTop50() {
         </Card>
       ) : !aggregate || aggregate.top.length === 0 ? (
         <Card>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             아직 집계된 데이터가 없습니다. 잠시 후 다시 확인해 주세요.
           </p>
         </Card>
@@ -213,7 +213,7 @@ function TopQuestionItem({
           <span className="min-w-0 flex-1">
             <span
               className={cn(
-                "block text-sm text-slate-900",
+                "block text-sm text-foreground",
                 !open && "line-clamp-2",
               )}
             >
@@ -223,7 +223,7 @@ function TopQuestionItem({
               {question.number}번 · 오답 {wrong}/{attempts}
             </span>
           </span>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-red-700">
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-danger-ink">
             {Math.round(wrongRate * 100)}%
           </span>
           <ChevronDown
@@ -245,13 +245,13 @@ function TopQuestionItem({
               ? `${question.number}번 즐겨찾기 해제`
               : `${question.number}번 즐겨찾기 추가`
           }
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Star
             strokeWidth={1.5}
             className={cn(
               "h-5 w-5",
-              isFavorite && "fill-amber-500 text-amber-500",
+              isFavorite && "fill-warning text-warning",
             )}
           />
         </button>

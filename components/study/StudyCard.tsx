@@ -10,23 +10,23 @@ interface StudyCardProps {
 
 // badge.code 자유 태그 → pill 색 매핑. 매핑에 없으면 기본 slate.
 const codeStyles: Record<string, string> = {
-  법: "bg-blue-500/15 text-blue-700",
-  법규: "bg-blue-500/15 text-blue-700",
-  규칙: "bg-blue-500/15 text-blue-700",
-  RULE: "bg-blue-500/15 text-blue-700",
-  처벌: "bg-red-500/15 text-red-700",
-  PENALTY: "bg-red-500/15 text-red-700",
-  범칙금: "bg-red-500/15 text-red-700",
-  안전: "bg-emerald-500/15 text-emerald-700",
-  안전운전: "bg-emerald-500/15 text-emerald-700",
-  사고예방: "bg-emerald-500/15 text-emerald-700",
-  개념: "bg-violet-500/15 text-violet-700",
-  정의: "bg-violet-500/15 text-violet-700",
-  범위: "bg-violet-500/15 text-violet-700",
-  SCOPE: "bg-violet-500/15 text-violet-700",
+  법: "bg-tile-blue text-tile-blue-ink",
+  법규: "bg-tile-blue text-tile-blue-ink",
+  규칙: "bg-tile-blue text-tile-blue-ink",
+  RULE: "bg-tile-blue text-tile-blue-ink",
+  처벌: "bg-tile-rose text-tile-rose-ink",
+  PENALTY: "bg-tile-rose text-tile-rose-ink",
+  범칙금: "bg-tile-rose text-tile-rose-ink",
+  안전: "bg-tile-green text-tile-green-ink",
+  안전운전: "bg-tile-green text-tile-green-ink",
+  사고예방: "bg-tile-green text-tile-green-ink",
+  개념: "bg-tile-violet text-tile-violet-ink",
+  정의: "bg-tile-violet text-tile-violet-ink",
+  범위: "bg-tile-violet text-tile-violet-ink",
+  SCOPE: "bg-tile-violet text-tile-violet-ink",
 };
 
-const DEFAULT_CODE_STYLE = "bg-slate-100 text-slate-600";
+const DEFAULT_CODE_STYLE = "bg-surface-alt text-muted";
 
 export function StudyCard({ card }: StudyCardProps) {
   const code = card.badge?.code;
@@ -34,7 +34,7 @@ export function StudyCard({ card }: StudyCardProps) {
   const tables = card.comparison_tables ?? [];
 
   return (
-    <article className="rounded-2xl bg-white border border-border p-4 shadow-sm space-y-3">
+    <article className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
       {/* 헤더: 번호 뱃지 + 제목/라벨/코드 태그 */}
       <div className="flex gap-3">
         <IconTile color="violet" size="sm" className="text-sm font-semibold tabular-nums">
@@ -56,7 +56,7 @@ export function StudyCard({ card }: StudyCardProps) {
               </span>
             )}
           </div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-foreground">
             {card.title}
           </h3>
           {card.subtitle && (
@@ -67,7 +67,7 @@ export function StudyCard({ card }: StudyCardProps) {
 
       {/* 본문 */}
       {card.body && (
-        <p className="text-sm text-slate-600 leading-relaxed">{card.body}</p>
+        <p className="text-sm text-muted leading-relaxed">{card.body}</p>
       )}
 
       {/* 핵심 포인트 */}
@@ -75,11 +75,11 @@ export function StudyCard({ card }: StudyCardProps) {
         <div className="rounded-lg bg-surface-alt border border-border p-3">
           <ul className="space-y-1.5">
             {keyPoints.map((point, i) => (
-              <li key={i} className="flex gap-2 text-sm text-slate-700">
+              <li key={i} className="flex gap-2 text-sm text-foreground-soft">
                 <Check
                   size={16}
                   strokeWidth={1.5}
-                  className="mt-0.5 shrink-0 text-violet-500"
+                  className="mt-0.5 shrink-0 text-brand"
                 />
                 <span className="leading-relaxed">{point}</span>
               </li>

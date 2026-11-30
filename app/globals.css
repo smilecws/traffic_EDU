@@ -1,39 +1,73 @@
 @import "tailwindcss";
 
 /*
- * 라이트 테마. UI_GUIDE.md 라벤더 팔레트.
- * AI 슬롭 안티패턴 금지: glass morphism, gradient text, 네온 글로우.
- * 보라/그라데이션은 아이콘 타일·브랜드 면에만 허용.
+ * 라이트 테마. UI_GUIDE.md "차분한 자연색" 팔레트.
+ * 따뜻한 미색 바탕 + 세이지 그린 주색 + 더스티 블루·샌드 보조.
+ * 금지: glass morphism, gradient text, 네온 글로우, 진한 그라데이션 면.
+ * 글자색은 모두 바탕·카드·옅은 색 면 위에서 4.5:1 이상.
  */
 @theme {
-  /* 배경 */
-  --color-background: #f3f2fb; /* 라벤더 페이지 배경 */
-  --color-surface: #ffffff; /* 카드/타일 (불투명 흰색) */
-  --color-surface-alt: #f5f4fb; /* 보조 면/연한 박스 */
-  --color-border: #ebe9f5; /* 연한 라벤더-그레이 테두리 */
+  /* 바탕과 면 */
+  --color-background: #f4f1ea; /* 따뜻한 미색 페이지 바탕 */
+  --color-surface: #fcfbf8; /* 카드·시트 (불투명) */
+  --color-surface-alt: #f0ece4; /* 보조 면: 해설 상자, hover 바탕 */
+  --color-border: #e6e0d5; /* 테두리, 구분선, 진행 막대 바탕 */
+  --color-border-strong: #d4ccbe; /* 시트 손잡이, 입력칸 테두리 강조 */
 
-  /* 텍스트 */
-  --color-foreground: #0f172a; /* slate-900 주 텍스트 */
-  --color-muted: #475569; /* slate-600 본문 · 라벤더 바탕 위 4.5:1 이상 */
-  --color-subtle: #606b7e; /* 보조 · 라벤더 바탕 위 4.5:1 이상 */
+  /* 글자 */
+  --color-foreground: #26302b; /* 제목·본문 강조 (짙은 초록빛 먹색) */
+  --color-foreground-soft: #3a4540; /* 헤더 아이콘, 보조 버튼 글자 */
+  --color-muted: #4f5a54; /* 부제·설명 — 옅은 색 면 위에서도 5:1 이상 */
+  --color-subtle: #5f6a64; /* 보조 라벨 — 바탕·카드 위 전용 (색 면 위에는 muted) */
 
-  /* 브랜드 (보라) */
-  --color-brand: #8b5cf6; /* violet-500 */
-  --color-brand-strong: #7c3aed; /* violet-600 */
+  /* 브랜드 (세이지 그린) */
+  --color-brand: #7d9b88; /* 아이콘, 채움 면, 진행 막대 — 글자에는 쓰지 않는다 */
+  --color-brand-strong: #4a6b59; /* Primary 버튼 바탕, 브랜드 글자, 선택 테두리 */
+  --color-brand-deep: #3c5949; /* Primary 버튼 hover, 선택 글자 */
+  --color-brand-tint: #e3ebe2; /* 선택 바탕, 인사 카드 바탕, 포커스 링 */
 
-  /* 시맨틱 — 정답/완료, 오답/약점 */
-  --color-success: #10b981; /* emerald-500 */
-  --color-success-strong: #059669; /* emerald-600 */
-  --color-danger: #ef4444; /* red-500 */
-  --color-warning: #f59e0b; /* amber-500 */
-  --color-info: #3b82f6; /* blue-500 */
+  /* 의미 색 — fill: 아이콘·테두리·면 / tint: 옅은 바탕 / ink: 글자 */
+  --color-success: #5f9a7a;
+  --color-success-tint: #e1eee5;
+  --color-success-ink: #2f6249;
+  --color-danger: #b8473d;
+  --color-danger-tint: #f7e2df;
+  --color-danger-ink: #9b3a31;
+  --color-warning: #d29a45;
+  --color-warning-tint: #f5e9d4;
+  --color-warning-ink: #7a5216;
+  --color-info: #6f93b0;
+  --color-info-tint: #e0e9f0;
+  --color-info-ink: #3f6380;
+
+  /* 분류 색 (IconTile·색 카드). 이름은 기존 TileColor를 유지한다.
+     tile-<색>: 카드·원 바탕 / tile-<색>-ink: 아이콘·글자 */
+  --color-tile-green: #e0e9df; /* 세이지 */
+  --color-tile-green-ink: #456650;
+  --color-tile-violet: #e8e2ea; /* 모브 */
+  --color-tile-violet-ink: #66577a;
+  --color-tile-indigo: #dfe3ee; /* 더스티 네이비 */
+  --color-tile-indigo-ink: #4a5b82;
+  --color-tile-rose: #f3e0dc; /* 더스티 로즈 */
+  --color-tile-rose-ink: #94483f;
+  --color-tile-amber: #f2e5d3; /* 샌드 */
+  --color-tile-amber-ink: #80542a;
+  --color-tile-blue: #dde8f0; /* 더스티 블루 */
+  --color-tile-blue-ink: #3f6886;
+  --color-tile-teal: #d9e9e4; /* 유칼립투스 */
+  --color-tile-teal-ink: #3a6b61;
 
   --font-sans: var(--font-geist-sans), var(--font-noto-sans-kr);
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  /* 긴 화면에서 스크롤 끝까지 바탕색이 이어지도록 */
+  background-color: var(--color-background);
+}
+
 body {
-  background: radial-gradient(120% 80% at 80% 0%, #eceaf9 0%, #f3f2fb 45%, #f6f6fb 100%);
+  background: radial-gradient(120% 70% at 85% 0%, #e9eee6 0%, #f4f1ea 50%, #f6f3ed 100%);
   background-attachment: fixed;
   color: var(--color-foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;

@@ -33,7 +33,7 @@ export default function ExamOrderGuidePage() {
         {LICENSE_EXAM_STEPS.map((s, i) => (
           <article
             key={s.step}
-            className="rounded-2xl bg-white border border-border p-4 shadow-sm"
+            className="rounded-2xl bg-surface border border-border p-4 shadow-sm"
           >
             <div className="flex gap-3">
               <IconTile color={TILE_COLORS[i % TILE_COLORS.length]} size="sm">
@@ -42,10 +42,10 @@ export default function ExamOrderGuidePage() {
                 </span>
               </IconTile>
               <div className="flex-1 space-y-2">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-foreground">
                   {s.title}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-muted leading-relaxed">
                   {s.description}
                 </p>
                 {s.prepare && (
@@ -55,7 +55,7 @@ export default function ExamOrderGuidePage() {
                       {s.prepare.map((item) => (
                         <span
                           key={item}
-                          className="rounded-lg bg-surface-alt border border-border px-2 py-1 text-xs text-slate-600"
+                          className="rounded-lg bg-surface-alt border border-border px-2 py-1 text-xs text-muted"
                         >
                           {item}
                         </span>
@@ -65,7 +65,7 @@ export default function ExamOrderGuidePage() {
                 )}
                 {s.note && (
                   <div className="rounded-lg bg-surface-alt border border-border p-3">
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-muted leading-relaxed">
                       {s.note}
                     </p>
                   </div>

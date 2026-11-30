@@ -38,7 +38,7 @@ export function CategoryWrongRateChart({
   if (categories.length === 0) {
     return (
       <Card>
-        <p className="text-sm text-slate-600 leading-relaxed">
+        <p className="text-sm text-muted leading-relaxed">
           아직 분야별로 보여 줄 만큼 응답이 모이지 않았습니다.
           {minAttempts != null
             ? ` 한 분야에 ${minAttempts}회 이상 응답이 쌓이면 표시됩니다.`
@@ -61,11 +61,11 @@ export function CategoryWrongRateChart({
               title={`${label} — 오답률 ${percent}% (응답 ${entry.attempts}회 중 ${entry.wrong}회 오답)`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate text-sm text-slate-900">
+                <span className="min-w-0 truncate text-sm text-foreground">
                   {label}
                 </span>
                 {/* 수치는 텍스트 색을 입는다 — 데이터 색은 막대만 쓴다. */}
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
                   {percent}%
                 </span>
               </div>

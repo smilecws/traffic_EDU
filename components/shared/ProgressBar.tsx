@@ -8,7 +8,7 @@ export interface ProgressBarProps {
   className?: string;
 }
 
-/** UI_GUIDE 진행 표시기. violet→indigo 그라데이션 채움. */
+/** UI_GUIDE 진행 표시기. 세이지 단색 채움(그라데이션 없음). */
 export function ProgressBar({ value, max = 100, className }: ProgressBarProps) {
   const safeMax = max > 0 ? max : 1;
   const ratio = Math.min(Math.max(value / safeMax, 0), 1);
@@ -23,7 +23,7 @@ export function ProgressBar({ value, max = 100, className }: ProgressBarProps) {
       aria-valuemax={safeMax}
     >
       <div
-        className="h-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-[width] duration-300"
+        className="h-full rounded-full bg-brand transition-[width] duration-300"
         style={{ width: `${percent}%` }}
       />
     </div>

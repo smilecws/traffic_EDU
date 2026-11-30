@@ -29,7 +29,7 @@ export function ZoomableImage({ src, alt, className }: ZoomableImageProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${alt} 확대`}
-        className="group relative mx-auto block w-fit max-w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+        className="group relative mx-auto block w-fit max-w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -42,7 +42,7 @@ export function ZoomableImage({ src, alt, className }: ZoomableImageProps) {
         />
         <span
           aria-hidden="true"
-          className="absolute bottom-2 right-2 rounded-md bg-slate-900/60 p-1.5 text-white"
+          className="absolute bottom-2 right-2 rounded-md bg-foreground/60 p-1.5 text-white"
         >
           <ZoomIn size={16} strokeWidth={2} />
         </span>

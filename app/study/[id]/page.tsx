@@ -47,10 +47,10 @@ export default function StudyDetailPage() {
       {topic.sub_topics.map((sub) => (
         <section key={sub.marker} className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface-alt text-sm font-semibold text-violet-600">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface-alt text-sm font-semibold text-brand-strong">
               {sub.marker}
             </span>
-            <h2 className="text-lg font-semibold text-slate-900">{sub.title}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{sub.title}</h2>
           </div>
           <div className="space-y-3">
             {sub.cards.map((card) => (

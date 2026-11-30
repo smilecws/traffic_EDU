@@ -26,14 +26,14 @@ export default function MockHistoryPage() {
         </div>
       ) : history.length === 0 ? (
         // 빈 상태 — 응시 기록 없음.
-        <div className="rounded-2xl bg-white border border-border p-5 space-y-4 shadow-sm">
+        <div className="rounded-2xl bg-surface border border-border p-5 space-y-4 shadow-sm">
           <p className="text-sm text-muted leading-relaxed">
             아직 응시한 모의고사가 없습니다.
           </p>
           <button
             type="button"
             onClick={() => router.push("/quiz")}
-            className="rounded-xl bg-violet-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-violet-700"
+            className="rounded-xl bg-brand-strong px-4 py-2.5 font-medium text-white transition-colors hover:bg-brand-deep"
           >
             모의고사 보러가기
           </button>
@@ -46,12 +46,12 @@ export default function MockHistoryPage() {
               <button
                 type="button"
                 onClick={() => router.push(`/result/${entry.id}`)}
-                className="w-full text-left rounded-2xl bg-white border border-border p-4 transition-shadow hover:shadow-md"
+                className="w-full text-left rounded-2xl bg-surface border border-border p-4 transition-shadow hover:shadow-md"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-base font-semibold text-slate-900">
+                      <span className="text-base font-semibold text-foreground">
                         {entry.licenseLabel}
                       </span>
                       <Badge variant={entry.passed ? "success" : "danger"}>

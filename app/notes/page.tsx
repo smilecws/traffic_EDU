@@ -45,7 +45,7 @@ export default function NotesPage() {
           <Button disabled>오답 다시 풀기</Button>
         </div>
         <Card className="space-y-4">
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             아직 오답노트에 담긴 문제가 없습니다. 퀴즈를 풀고 틀린 문제가
             생기면 여기에서 다시 복습할 수 있습니다.
           </p>
@@ -61,7 +61,7 @@ export default function NotesPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-5">
       <PageHeader title="오답노트" />
 
-      <p className="text-sm text-slate-600 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         틀린 문제 {items.length}개를 다시 보고 복습하세요.
       </p>
 
@@ -88,7 +88,7 @@ export default function NotesPage() {
           return (
             <Card key={note.questionId} className="space-y-4">
               <Badge variant="info">{q.number}번</Badge>
-              <p className="text-base font-medium text-slate-900 leading-relaxed">
+              <p className="text-base font-medium text-foreground leading-relaxed">
                 {q.question}
               </p>
 
@@ -97,7 +97,7 @@ export default function NotesPage() {
                   <Badge variant="danger" className="shrink-0">
                     내 답
                   </Badge>
-                  <span className="text-slate-600">
+                  <span className="text-muted">
                     {mine || "(선택 없음)"}
                   </span>
                 </div>
@@ -105,13 +105,13 @@ export default function NotesPage() {
                   <Badge variant="success" className="shrink-0">
                     정답
                   </Badge>
-                  <span className="text-slate-600">{correct || "-"}</span>
+                  <span className="text-muted">{correct || "-"}</span>
                 </div>
               </div>
 
               <div className="rounded-lg border border-border bg-surface-alt p-4">
                 <p className="text-xs font-medium text-subtle">해설</p>
-                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-1 text-sm text-muted leading-relaxed">
                   {q.explanation}
                 </p>
               </div>

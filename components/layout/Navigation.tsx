@@ -39,8 +39,8 @@ export function Navigation({ className }: { className?: string }) {
             className={cn(
               "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
               active
-                ? "bg-violet-50 text-violet-600"
-                : "text-subtle hover:bg-surface-alt hover:text-slate-900",
+                ? "bg-brand-tint text-brand-strong"
+                : "text-subtle hover:bg-surface-alt hover:text-foreground",
             )}
           >
             <Icon strokeWidth={1.5} className="h-5 w-5" />
