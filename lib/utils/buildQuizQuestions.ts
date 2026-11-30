@@ -10,7 +10,7 @@ const SESSION_SIZE = 40;
  *   특정 문제 1개만 다시 풀기 등에 사용. 존재하지 않는 id는 무시.
  * - random: **아직 안 푼 문제**에서 무작위 40개. 안 푼 문제가 40개보다 적으면
  *   모자란 만큼 푼 문제에서 무작위로 채운다(모두 풀었으면 전체에서 무작위).
- *   opts.type이 주어지면 해당 유형으로 먼저 거른다. 푼 문제 목록은 sources.solvedIds.
+ *   opts.category가 주어지면 해당 분야로 먼저 거른다. 푼 문제 목록은 sources.solvedIds.
  * - mock: 전체에서 무작위 40개 — 실전 연습이라 푼 문제 여부를 따지지 않는다.
  * - sequential: opts.startNumber 이상인 문제를 **번호 오름차순으로 전부**(테스트용).
  * - wrong | favorite: 지정 id에 해당하는 문제만, 지정 id의 **순서를 보존**.
@@ -31,10 +31,10 @@ export function buildQuizQuestions(
     /** 한 번이라도 답한 문제 id — random 모드에서 안 푼 문제를 먼저 고르는 데 쓴다. */
     solvedIds?: string[];
   },
-  opts: { type?: string; startNumber?: number; questionIds?: string[] } = {},
+  opts: { category?: string; startNumber?: number; questionIds?: string[] } = {},
 ): Question[] {
   const { all, wrongIds, favoriteIds } = sources;
-  const { type, startNumber, questionIds } = opts;
+  const { category, startNumber, questionIds } = opts;
 
   // 명시적 id 지정 — 모드보다 우선. 지정 순서를 보존하고 없는 id는 무시.
   if (questionIds && questionIds.length > 0) {
@@ -52,7 +52,9 @@ export function buildQuizQuestions(
   }
 
   if (mode === "random" || mode === "mock") {
-    const pool = type ? all.filter((q) => q.type === type) : all;
+    const pool = category
+      ? all.filter((q) => q.category === category)
+      : all;
     if (mode === "mock") return pickRandom(pool, SESSION_SIZE);
 
     const solved = new Set(sources.solvedIds ?? []);

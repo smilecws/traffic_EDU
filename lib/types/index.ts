@@ -16,10 +16,11 @@ export interface Question {
   /** 원본 문제 번호 (표시용) */
   number: number;
   /**
-   * 문제 유형 — public/data/question_types.json(문제번호→유형)에서 주입.
-   * 매핑에 없으면 undefined.
+   * 문제 분야(13분류) — 원본 JSON의 `category`를 그대로 담는다.
+   * 모든 문항이 값을 가지므로 optional이 아니다.
+   * 유효한 값 목록은 lib/data/questionCategories.ts 참고.
    */
-  type?: string;
+  category: string;
   question: string;
   choices: Choice[];
   /** 정답 선택지 id 목록 (복수 정답 가능) */

@@ -20,6 +20,7 @@ const questions: Question[] = [
     ],
     answerIds: [1],
     explanation: "해설 하나",
+    category: "신호/교차로",
   },
   {
     id: "q2",
@@ -31,6 +32,7 @@ const questions: Question[] = [
     ],
     answerIds: [2],
     explanation: "해설 둘",
+    category: "차로/통행방법",
   },
 ];
 

@@ -34,7 +34,7 @@ export function useQuizSession() {
     async (opts?: {
       mode?: QuizMode;
       license?: string;
-      type?: string;
+      category?: string;
       startNumber?: number;
       questionIds?: string[];
     }): Promise<QuizSession> => {
@@ -61,7 +61,7 @@ export function useQuizSession() {
           nextMode,
           { all, wrongIds, favoriteIds, solvedIds },
           {
-            type: opts?.type,
+            category: opts?.category,
             startNumber: opts?.startNumber,
             questionIds: opts?.questionIds,
           },
