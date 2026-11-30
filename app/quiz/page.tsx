@@ -36,7 +36,6 @@ import { LICENSE_TYPES } from "@/lib/data/licenses";
 import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 import type { TileColor } from "@/components/shared/IconTile";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { MenuCard } from "@/components/shared/MenuCard";
 import { BottomSheet } from "@/components/shared/BottomSheet";
 import { OptionRow } from "@/components/shared/OptionRow";
 import { Button } from "@/components/shared/Button";
@@ -208,16 +207,16 @@ export default function QuizHubPage() {
         </div>
       </section>
 
-      {/* 메뉴 그리드 */}
-      <section className="grid grid-cols-2 gap-3">
-        <MenuCard
+      {/* 메뉴 목록 — 한 줄에 하나씩. 제목·부제가 꺾이지 않게 행으로 둔다 */}
+      <section className="space-y-2.5">
+        <OptionRow
           icon={<ClipboardList {...iconProps} />}
           color="blue"
           title="모의고사 응시"
           subtitle="실전 40문제 · 40분"
           onClick={() => setSheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<XCircle {...iconProps} />}
           color="rose"
           title="오답 다시 풀기"
@@ -225,35 +224,35 @@ export default function QuizHubPage() {
           badge={wrongCount === 0 ? undefined : wrongCount}
           onClick={() => router.push("/notes")}
         />
-        <MenuCard
+        <OptionRow
           icon={<FileText {...iconProps} />}
           color="violet"
           title="문제 풀기"
           subtitle="분야별 · 랜덤 40문제"
           onClick={() => setCategorySheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<ListOrdered {...iconProps} />}
           color="indigo"
           title="순서대로 풀기"
           subtitle="번호부터 차례대로"
           onClick={() => setSeqSheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<Star {...iconProps} />}
           color="amber"
           title="즐겨찾기 문제"
           subtitle="저장한 문제 모음"
           onClick={() => router.push("/favorites")}
         />
-        <MenuCard
+        <OptionRow
           icon={<TrendingUp {...iconProps} />}
           color="violet"
           title="통계 보기"
           subtitle="내 성적 · 분야별 약점"
           onClick={() => router.push("/stats")}
         />
-        <MenuCard
+        <OptionRow
           icon={<History {...iconProps} />}
           color="teal"
           title="모의고사 이력"
