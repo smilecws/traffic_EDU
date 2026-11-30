@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Check, ListChecks, Save, Search, TrendingUp } from "lucide-react";
+import { Check, Save, Search, TrendingUp } from "lucide-react";
 import type { Question } from "@/lib/types";
 import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 import { MAX_PICKS } from "@/lib/utils/questionPicks";
@@ -250,11 +250,34 @@ export function QuestionPickerSheet({
               />
             ))}
           </div>
-          <FilterChip
-            label={`선택한 문제 ${selected.length}`}
-            active={onlySelected}
-            onClick={() => setOnlySelected((v) => !v)}
-          />
+          {/* 선택 상태 옆에 액션을 둬서, 목록 맨 아래까지 스크롤하지 않아도 되게 한다. */}
+          <div className="flex items-center gap-1.5">
+            <FilterChip
+              label={`선택한 문제 ${selected.length}`}
+              active={onlySelected}
+              onClick={() => setOnlySelected((v) => !v)}
+            />
+            <div className="ml-auto flex items-center gap-1.5">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={selected.length === 0}
+                onClick={() => setSelected([])}
+              >
+                선택 해제
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  onConfirm(selected);
+                  onClose();
+                }}
+              >
+                <Check size={14} strokeWidth={1.5} />
+                {selected.length}문제 생성
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* 오답률 상위 자동 선택 */}
@@ -366,30 +389,6 @@ export function QuestionPickerSheet({
           )}
         </div>
 
-        {/* 확정 */}
-        <div className="flex items-center gap-2 pt-1">
-          <Button
-            variant="secondary"
-            size="lg"
-            className="flex-1"
-            disabled={selected.length === 0}
-            onClick={() => setSelected([])}
-          >
-            <ListChecks size={18} strokeWidth={1.5} />
-            선택 해제
-          </Button>
-          <Button
-            size="lg"
-            className="flex-1"
-            onClick={() => {
-              onConfirm(selected);
-              onClose();
-            }}
-          >
-            <Check size={18} strokeWidth={1.5} />
-            {selected.length}문제 생성
-          </Button>
-        </div>
       </div>
     </BottomSheet>
   );
