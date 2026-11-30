@@ -66,7 +66,7 @@ function recentStart(n: number): string {
 }
 
 /**
- * 관리자 화면 — 교육반 발급과 회차별 오답률 조회. 일반 내비게이션에는 노출하지 않는다.
+ * 관리자 화면 — 교육반 생성과 회차별 오답률 조회. 일반 내비게이션에는 노출하지 않는다.
  *
  * 비밀번호 검증과 Firestore 읽기는 모두 서버 라우트에서 한다.
  * 이 화면은 결과를 받아 그리는 역할만 한다.
@@ -457,12 +457,9 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
           <Card className="space-y-3">
             <div className="space-y-0.5">
               <p className="text-sm font-medium text-foreground">
-                회차 무관 기간 조회
+                기간 조회
               </p>
-              <p className="text-xs leading-relaxed text-muted">
-                고른 기간의 모든 회차를 합쳐 오답률을 봅니다. 회차 코드 없이
-                들어온 응답도 포함됩니다.
-              </p>
+             
             </div>
 
             <div

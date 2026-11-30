@@ -87,7 +87,7 @@ export default function StatsPage() {
             전체 학습 통계
           </span>
           <span className="block text-xs text-subtle">
-            모든 사용자가 많이 틀리는 문제 Top 50
+            전체 사용자가 많이 틀리는 문제 Top 50
           </span>
         </span>
         <ChevronRight
@@ -341,10 +341,7 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
           })}
         </ul>
       </Card>
-      <p className="text-xs text-subtle leading-relaxed">
-        정답률은 시도 기준입니다 — 같은 문제를 다시 풀면 그 결과까지 반영됩니다.
-        한 분야를 3번 이상 풀면 &lsquo;약한 분야&rsquo;에 올라옵니다.
-      </p>
+    
     </section>
   );
 }

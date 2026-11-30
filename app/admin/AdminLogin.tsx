@@ -49,9 +49,6 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
     <Card className="space-y-4">
       <div className="space-y-1">
         <h1 className="text-lg font-bold text-foreground">관리자 확인</h1>
-        <p className="text-sm text-muted">
-          교육 회차별 오답률을 보려면 관리자 비밀번호를 입력하세요.
-        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">

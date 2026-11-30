@@ -308,8 +308,7 @@ export function IssueSessionCard({
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-foreground">교육반 관리</h2>
           <p className="text-xs leading-relaxed text-subtle">
-            교육 시작 전에 발급하고 QR을 띄우세요. 코드는 서버가 만듭니다 — 같은
-            날 다른 회차와 겹치거나 오타로 통계가 쪼개지지 않습니다.
+            교육 시작 전에 개설하고 QR을 사용하세요.
           </p>
         </div>
 
@@ -330,8 +329,7 @@ export function IssueSessionCard({
         </label>
 
         <p className="text-xs leading-relaxed text-subtle">
-          나중에 목록에서 알아보기 위한 메모입니다. 비워도 발급됩니다 — 회차를
-          구분하는 것은 코드입니다.
+          나중에 목록에서 알아보기 위한 메모입니다. 비워도 생성됩니다.
         </p>
 
         {/* 설문 여부는 발급 시점에 고정된다 — 서버 회차 기록에 함께 적힌다. */}
@@ -348,8 +346,7 @@ export function IssueSessionCard({
               만족도 조사 함께 받기
             </span>
             <span className="mt-0.5 block text-xs leading-relaxed text-subtle">
-              이 QR로 들어온 교육생 화면에 만족도 조사 버튼이 생깁니다. 응답하면
-              버튼이 &ldquo;이미 응답하셨습니다&rdquo;로 바뀝니다.
+              교육생 화면에 만족도 조사 버튼이 생깁니다.
             </span>
           </span>
         </label>
@@ -377,8 +374,7 @@ export function IssueSessionCard({
                 지정한 문제만 출제하기
               </span>
               <span className="mt-0.5 block text-xs leading-relaxed text-subtle">
-                이 QR로 들어온 교육생 홈 맨 위에 &ldquo;이번 교육 문제&rdquo;
-                카드가 생깁니다. 다른 메뉴는 그대로 보입니다.
+                문제 풀기 화면 맨 위에 &ldquo;이번 교육 문제&rdquo; 카드가 생깁니다.
               </span>
             </span>
           </label>
@@ -464,10 +460,7 @@ export function IssueSessionCard({
               {/* 번호 직접 입력 */}
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-muted">
-                  번호로 입력{" "}
-                  <span className="font-normal text-subtle">
-                    (종이에 추려 왔을 때)
-                  </span>
+                  문제 번호 입력{" "}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <input
@@ -503,7 +496,7 @@ export function IssueSessionCard({
           onClick={() => void handleIssue()}
         >
           <Ticket size={18} strokeWidth={1.5} />
-          {busy ? "발급 중…" : "교육반 발급"}
+          {busy ? "생성 중…" : "교육반 생성"}
         </Button>
 
         {missingPicks && (
@@ -522,10 +515,9 @@ export function IssueSessionCard({
       />
 
       <Card className="space-y-2">
-        <h2 className="text-sm font-semibold text-foreground">최근 발급</h2>
+        <h2 className="text-sm font-semibold text-foreground">최근 생성</h2>
         <p className="text-xs leading-relaxed text-subtle">
-          서버에 등록된 회차입니다. 기기를 바꿔도 그대로 보이고, 누르면 QR을 다시
-          띄웁니다.
+          서버에 등록된 교육반 코드입니다. 누르면 QR을 다시 띄웁니다.
         </p>
 
         {listLoading && (

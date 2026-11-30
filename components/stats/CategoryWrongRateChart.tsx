@@ -94,12 +94,6 @@ export function CategoryWrongRateChart({
         })}
       </ul>
 
-      {minAttempts != null && (
-        <p className="border-t border-border pt-3 text-xs text-subtle leading-relaxed">
-          응답 {minAttempts}회 이상인 분야만 표시합니다. 적은 응답으로 0%·100%가
-          나오면 순위가 통째로 뒤집히기 때문입니다.
-        </p>
-      )}
     </Card>
   );
 }
