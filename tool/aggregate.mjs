@@ -15,7 +15,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TOP_N = 50;
-const MIN_ATTEMPTS = 1; // 개발 중엔 1(사실상 전체). 프로덕션 최종엔 5로 올릴 것.
+/**
+ * 집계에 넣을 최소 응답 수. 이보다 적게 풀린 문항은 Top에서 뺀다.
+ *
+ * **당분간 1로 둔다(사실상 전체).** 2026-11-30 문제 세트를 1136문항으로
+ * 교체하면서 answer_logs를 전부 비웠다. 지금 올리면 통계가 통째로 비어 버린다.
+ *
+ * 1이면 1명만 틀려도 오답률 100%로 올라오므로 순위가 튄다 — 그건 데이터가
+ * 쌓이기 전까지 받아들이는 비용이다. 응답이 충분히 모이면(문항당 수십 건) 5로
+ * 올려 순위를 안정시킨다.
+ *
+ * 관리자 화면의 최소 응답 수(MIN_ATTEMPTS_OPTIONS)는 교수자가 직접 고르는
+ * 별개 값이다 — 여기를 바꿔도 그쪽은 영향받지 않는다.
+ */
+const MIN_ATTEMPTS = 1;
 
 function loadCredential() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
