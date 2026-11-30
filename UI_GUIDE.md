@@ -69,6 +69,10 @@ background-attachment: fixed;
 | `warning` | `#f59e0b` (amber-500) | 복수 정답 표시, 즐겨찾기 별, 정답률 아이콘 |
 | `info` | `#3b82f6` (blue-500) | 문제 번호 뱃지 |
 
+의미 색을 **글자**로 쓸 때는 500 단계가 흰 바탕에서 4.5:1에 못 미치므로 700 단계를 쓴다
+(정답률 숫자: 80% 이상 `emerald-700`, 60% 이상 `amber-700`, 그 아래 `rose-700`, 기록 없음 `subtle`).
+500 단계는 아이콘, 채움 면, 테두리에 쓴다.
+
 ## 3. 글자
 
 - 글꼴: 라틴은 **Geist**, 한글은 **Noto Sans KR** (둘 다 `next/font/google`, `app/layout.tsx`).
@@ -233,4 +237,4 @@ lucide `Loader2`, 20px, `animate-spin text-subtle`, `role="status"`. 유일한 �
 4. 회색 글자 토큰을 진하게 바꿨다(`muted` `#64748b`→`#475569`, `subtle` `#94a3b8`→`#606b7e`). Badge 글자도 진한 단계로 바꿨다.
 5. 한글 글꼴을 Noto Sans KR로 정했다.
 
-남은 것: 통계·결과 화면의 큰 정답률 숫자 등 `text-emerald-500`(흰 바탕 약 2.5:1)은 아직 그대로다.
+6. 통계·결과 화면의 정답률 숫자를 700 단계로 바꿨다(`emerald-500` 2.5:1 → `emerald-700` 5.5:1).

@@ -172,7 +172,7 @@ function PersonalSummary({
     <Card className="space-y-4">
       <div className="flex items-end justify-between">
         <span className="text-sm text-slate-600">누적 정답률</span>
-        <span className="tabular-nums font-mono text-4xl font-bold text-emerald-500">
+        <span className="tabular-nums font-mono text-4xl font-bold text-emerald-700">
           {accuracy}%
         </span>
       </div>
@@ -288,12 +288,12 @@ function CategoryTable({ stats }: { stats: CategoryStat[] }) {
                   className={cn(
                     "shrink-0 text-sm font-semibold tabular-nums",
                     percent === null
-                      ? "text-slate-300"
+                      ? "text-subtle"
                       : percent >= 80
-                        ? "text-emerald-500"
+                        ? "text-emerald-700"
                         : percent >= 60
-                          ? "text-amber-500"
-                          : "text-rose-500",
+                          ? "text-amber-700"
+                          : "text-rose-700",
                   )}
                 >
                   {percent === null ? "—" : `${percent}%`}

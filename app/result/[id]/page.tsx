@@ -176,7 +176,7 @@ export default function ResultPage() {
         <Card className="space-y-4 border-border bg-white">
           <div className="flex items-end justify-between">
             <span className="text-sm text-slate-600">정답률</span>
-            <span className="tabular-nums font-mono text-3xl font-bold text-emerald-500">
+            <span className="tabular-nums font-mono text-3xl font-bold text-emerald-700">
               {result.scorePercent}%
             </span>
           </div>
