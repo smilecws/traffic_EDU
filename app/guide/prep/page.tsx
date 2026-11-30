@@ -4,7 +4,9 @@ import { CreditCard, FileText, Globe, Users, Info } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ExternalLinkRow } from "@/components/shared/ExternalLinkRow";
 
-const SOURCE_URL = "https://www.safedriving.or.kr/dtGuide/selectDtGuide17.do";
+// 메뉴 주소(dtGuide/selectDtGuide17.do)로 바로 들어가면 "해당 메뉴는 존재하지 않습니다"가
+// 뜨므로 메인으로 연결하고 메뉴 이름을 안내한다.
+const SOURCE_URL = "https://www.safedriving.or.kr/main.do";
 
 interface PrepSection {
   title: string;
@@ -163,7 +165,7 @@ export default function PrepGuidePage() {
           icon={<Globe size={24} strokeWidth={1.5} />}
           color="blue"
           title="안전운전 통합민원"
-          subtitle="한국도로교통공단 · 원문 보기"
+          subtitle="메인 화면의 '운전면허시험 안내' 메뉴에서 확인"
           href={SOURCE_URL}
         />
       </section>

@@ -62,6 +62,8 @@ export const LICENSE_EXAM_STEPS: LicenseExamStep[] = [
 
 export const LICENSE_EXAM_SOURCE = {
   label: "안전운전 통합민원",
-  subtitle: "한국도로교통공단 · 원문 보기",
-  url: "https://www.safedriving.or.kr/dtGuide/selectDtGuide01.do",
+  // 공단 사이트는 메뉴 주소(dtGuide/…)로 바로 들어가면 "해당 메뉴는 존재하지 않습니다"가
+  // 뜬다(메인 화면의 스크립트로만 열린다). 그래서 메인으로 연결하고 메뉴 이름을 안내한다.
+  subtitle: "메인 화면의 '면허시험순서' 메뉴에서 확인",
+  url: "https://www.safedriving.or.kr/main.do",
 };
