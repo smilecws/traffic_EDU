@@ -4,6 +4,12 @@
 // 오답수(wrong)를 누적하고, 오답률(wrongRate = wrong/attempts) 기준 Top 50을
 // 뽑아 repo 루트의 aggregates.json으로 출력한다.
 //
+// 분야별 오답률도 같이 낸다. Top 50만으로는 낼 수 없다 — 가장 많이 틀리는 50문제
+// 만 모은 편향된 표본이어서, 분야별로 합산하면 "분야 오답률"이 아니라 "어느 분야가
+// Top 50에 많이 들었나"가 나온다. 그래서 전체 로그를 분야별로 따로 합산하고,
+// questionId → 분야 매핑은 public/data/questions_kor.json에서 읽는다
+// (GitHub Action이 저장소를 체크아웃하므로 그 파일이 늘 곁에 있다).
+//
 // 출력에는 questionId·attempts·wrong·wrongRate만 담는다. 원시 items·createdAt 등
 // 원시 로그·개인 식별 정보는 절대 출력하지 않는다.
 //
@@ -13,6 +19,11 @@ import admin from "firebase-admin";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  CATEGORY_MIN_ATTEMPTS,
+  buildCategoryStats,
+  loadCategoryMap,
+} from "./categoryAggregate.mjs";
 
 const TOP_N = 50;
 /**
@@ -102,16 +113,25 @@ async function main() {
 
   const top = candidates.slice(0, TOP_N);
 
+  // repo 루트의 aggregates.json으로 출력 (스크립트는 repo 루트의 tool/ 에 위치)
+  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const rootDir = join(__dirname, "..");
+  const outPath = join(rootDir, "aggregates.json");
+
+  const categoryMap = loadCategoryMap(rootDir);
+  if (!categoryMap) console.warn("분야별 집계를 건너뜁니다.");
+  const categories = categoryMap
+    ? buildCategoryStats(attempts, wrong, categoryMap)
+    : [];
+
   const output = {
     updatedAt: new Date().toISOString(),
     totalSessions: snapshot.size,
     minAttempts: MIN_ATTEMPTS,
+    categoryMinAttempts: CATEGORY_MIN_ATTEMPTS,
+    categories,
     top,
   };
-
-  // repo 루트의 aggregates.json으로 출력 (스크립트는 repo 루트의 tool/ 에 위치)
-  const __dirname = dirname(fileURLToPath(import.meta.url));
-  const outPath = join(__dirname, "..", "aggregates.json");
   writeFileSync(outPath, JSON.stringify(output, null, 2) + "\n", "utf8");
 
   console.log(`총 answer_logs 문서 수: ${snapshot.size}`);
@@ -120,6 +140,15 @@ async function main() {
     const t = top[0];
     console.log(
       `Top 1: ${t.questionId} (오답률 ${t.wrongRate}, ${t.wrong}/${t.attempts})`,
+    );
+  }
+  console.log(
+    `분야별 집계: ${categories.length}개 (응답 >= ${CATEGORY_MIN_ATTEMPTS})`,
+  );
+  if (categories.length > 0) {
+    const c = categories[0];
+    console.log(
+      `오답률 1위 분야: ${c.category} (${c.wrongRate}, ${c.wrong}/${c.attempts})`,
     );
   }
   console.log(`Top ${top.length} 산출 완료 → ${outPath}`);

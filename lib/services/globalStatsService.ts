@@ -1,4 +1,8 @@
-import type { GlobalAggregate, GlobalTopEntry } from "@/lib/types";
+import type {
+  GlobalAggregate,
+  GlobalCategoryEntry,
+  GlobalTopEntry,
+} from "@/lib/types";
 import { getItem, setItem } from "@/lib/utils/storage";
 
 /** 집계 캐시 localStorage 키 (body + fetchedAt). */
@@ -38,7 +42,30 @@ function normalizeAggregate(body: GlobalAggregate): GlobalAggregate {
       wrongRate: typeof raw.wrongRate === "number" ? raw.wrongRate : 0,
     });
   }
-  return { ...body, top };
+
+  // 분야 집계를 넣기 전에 발행된 집계에는 categories가 없다 — 없으면 빈 배열로
+  // 둬서 화면이 "아직 없음"을 그릴 수 있게 한다(에러가 아니다).
+  const categories: GlobalCategoryEntry[] = [];
+  if (Array.isArray(body.categories)) {
+    for (const raw of body.categories) {
+      if (!raw || typeof raw.category !== "string" || raw.category === "") {
+        continue;
+      }
+      const attempts = typeof raw.attempts === "number" ? raw.attempts : 0;
+      // 시도가 없는 분야는 오답률을 말할 수 없다.
+      if (attempts <= 0) continue;
+      const wrong = typeof raw.wrong === "number" ? raw.wrong : 0;
+      categories.push({
+        category: raw.category,
+        attempts,
+        wrong,
+        wrongRate:
+          typeof raw.wrongRate === "number" ? raw.wrongRate : wrong / attempts,
+      });
+    }
+  }
+
+  return { ...body, top, categories };
 }
 
 /**
