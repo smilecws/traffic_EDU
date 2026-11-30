@@ -1,31 +1,98 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronDown, Star } from "lucide-react";
+import { useMemo } from "react";
+import { BarChart3, ChevronRight, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useStats } from "@/lib/hooks/useStats";
-import { useGlobalStats } from "@/lib/hooks/useGlobalStats";
 import { useQuestions } from "@/lib/hooks/useQuestions";
-import { useFavorites } from "@/lib/hooks/useFavorites";
-import { QuizCard } from "@/components/quiz/QuizCard";
+import { useQuestionHistory } from "@/lib/hooks/useQuestionHistory";
+import { useWrongNotes } from "@/lib/hooks/useWrongNotes";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 import { Spinner } from "@/components/shared/Spinner";
-import type { Question } from "@/lib/types";
+import {
+  buildCategoryStats,
+  weakCategories,
+  type CategoryStat,
+} from "@/lib/utils/categoryStats";
 import { cn } from "@/lib/utils/cn";
 
+/** 약한 분야로 몇 개까지 집어 줄지. 너무 많으면 "약점"이 아니게 된다. */
+const WEAK_LIMIT = 3;
+
+/**
+ * 내 학습 통계 — 내가 무엇을 더 봐야 하는지 한 화면에서 답한다.
+ *
+ * 전체 사용자 집계는 /stats/global로 나눴다. 읽는 목적이 다르고, 한 화면에
+ * 쌓으면 Top 50에 밀려 내 성적이 스크롤 아래로 묻힌다.
+ */
 export default function StatsPage() {
   const router = useRouter();
   const { data: stats, isLoading: statsLoading } = useStats();
+  const { data: questions, isLoading: questionsLoading } = useQuestions();
+  const { data: history, isLoading: historyLoading } = useQuestionHistory();
+  const { data: notes } = useWrongNotes();
+
+  const categoryStats = useMemo(
+    () => buildCategoryStats(questions ?? [], history ?? {}),
+    [questions, history],
+  );
+  const weak = useMemo(
+    () => weakCategories(categoryStats).slice(0, WEAK_LIMIT),
+    [categoryStats],
+  );
+
+  const totalQuestions = categoryStats.reduce((sum, c) => sum + c.total, 0);
+  const solvedCount = categoryStats.reduce((sum, c) => sum + c.solved, 0);
+
+  /**
+   * 요약과 분야별을 따로 기다린다.
+   *
+   * 누적 정답률은 localStorage만 있으면 바로 그릴 수 있는데, 분야별은 문제
+   * 데이터(1.4MB)를 받아야 한다. 하나로 묶어 기다리면 이미 가진 숫자까지
+   * 네트워크를 기다리며 스피너에 가려진다.
+   */
+  const categoriesLoading = questionsLoading || historyLoading;
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-6">
-      <PageHeader title="학습 통계" />
+      <PageHeader title="내 학습 통계" />
 
-      {/* 개인 누적 정답률 요약 (localStorage) */}
-      <PersonalSummary loading={statsLoading} stats={stats} router={router} />
+      {statsLoading ? (
+        <Card className="flex items-center justify-center py-12">
+          <Spinner label="학습 통계를 불러오는 중" />
+        </Card>
+      ) : (
+        <PersonalSummary
+          stats={stats}
+          solvedCount={solvedCount}
+          totalQuestions={totalQuestions}
+          onStart={() => router.push("/quiz/play")}
+        />
+      )}
+
+      {categoriesLoading ? (
+        <Card className="flex items-center justify-center py-12">
+          <Spinner label="분야별 성적을 불러오는 중" />
+        </Card>
+      ) : (
+        <>
+          {weak.length > 0 && (
+            <WeakCategories
+              weak={weak}
+              onPractice={(category) =>
+                router.push(
+                  `/quiz/play?mode=random&category=${encodeURIComponent(category)}`,
+                )
+              }
+            />
+          )}
+
+          <CategoryTable stats={categoryStats} />
+        </>
+      )}
 
       {/* 개인 오답 — 오답노트(/notes)로 일원화. 새 화면을 만들지 않는다. */}
       <section className="space-y-3">
@@ -34,33 +101,50 @@ export default function StatsPage() {
         </p>
         <Button variant="secondary" onClick={() => router.push("/notes")}>
           오답노트에서 복습하기
+          {notes && notes.length > 0 ? ` (${notes.length})` : ""}
         </Button>
       </section>
 
-      {/* 전체 사용자 오답 집계 — 많이 틀린 문제 Top 50 (정적 JSON) */}
-      <GlobalTop50 />
+      {/* 전체 사용자 집계로 넘어가는 입구 */}
+      <button
+        type="button"
+        onClick={() => router.push("/stats/global")}
+        className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left shadow-sm transition-colors hover:bg-[#f5f4fb]"
+      >
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-500 text-white">
+          <Users size={22} strokeWidth={1.5} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-slate-900">
+            전체 학습 통계
+          </span>
+          <span className="block text-xs text-slate-400">
+            모든 사용자가 많이 틀리는 문제 Top 50
+          </span>
+        </span>
+        <ChevronRight
+          size={18}
+          strokeWidth={1.5}
+          aria-hidden
+          className="shrink-0 text-slate-400"
+        />
+      </button>
     </main>
   );
 }
 
-/** 개인 누적 정답률 요약 카드. 빈/로딩 상태를 자체 처리한다. */
+/** 누적 정답률 + 진도 요약. 빈 상태를 자체 처리한다. */
 function PersonalSummary({
-  loading,
   stats,
-  router,
+  solvedCount,
+  totalQuestions,
+  onStart,
 }: {
-  loading: boolean;
   stats: ReturnType<typeof useStats>["data"];
-  router: ReturnType<typeof useRouter>;
+  solvedCount: number;
+  totalQuestions: number;
+  onStart: () => void;
 }) {
-  if (loading) {
-    return (
-      <Card className="flex items-center justify-center py-12">
-        <Spinner label="학습 통계를 불러오는 중" />
-      </Card>
-    );
-  }
-
   const totalAnswered = stats?.totalAnswered ?? 0;
 
   // 빈 상태 — 아직 푼 문제가 없음.
@@ -68,11 +152,11 @@ function PersonalSummary({
     return (
       <Card className="space-y-4">
         <p className="text-sm text-slate-600 leading-relaxed">
-          아직 푼 문제가 없습니다. 첫 퀴즈를 풀면 누적 정답률이 여기에
-          표시됩니다.
+          아직 푼 문제가 없습니다. 첫 퀴즈를 풀면 누적 정답률과 분야별 성적이
+          여기에 표시됩니다.
         </p>
         <div>
-          <Button onClick={() => router.push("/quiz/play")}>퀴즈 시작</Button>
+          <Button onClick={onStart}>퀴즈 시작</Button>
         </div>
       </Card>
     );
@@ -93,234 +177,132 @@ function PersonalSummary({
         총 {totalAnswered}문제 중 {stats.totalCorrect}문제 정답 · 세션{" "}
         {stats.totalSessions}회
       </p>
+
+      {/* 진도는 문제 데이터가 와야 분모를 안다 — 오기 전엔 줄 자체를 내지 않는다. */}
+      {totalQuestions > 0 && (
+        <div className="space-y-1.5 border-t border-[#ebe9f5] pt-4">
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm text-slate-600">진도</span>
+            <span className="text-sm font-semibold text-slate-900 tabular-nums">
+              {solvedCount}/{totalQuestions}문제
+            </span>
+          </div>
+          <ProgressBar value={solvedCount} max={totalQuestions} />
+        </div>
+      )}
     </Card>
   );
 }
 
 /**
- * 오답률 높은 문제 Top 50 섹션.
- * useGlobalStats(정적 JSON)로 집계를 가져와 useQuestions로 문제 텍스트를 조인한다.
- * 집계가 이미 오답률순으로 제공하므로 그대로 렌더한다.
- * 집계 미구성/집계 전(null·빈 배열)은 에러가 아니라 안내로 처리한다.
+ * 약한 분야 — 정답률 낮은 순 상위 몇 개.
+ *
+ * 시도가 적은 분야는 weakCategories가 이미 걸러 준다. 1~2번 풀어 틀린 분야를
+ * "약점 0%"로 올리면 매번 같은 분야만 집어 주게 된다.
  */
-function GlobalTop50() {
-  const { data: aggregate, isLoading: aggregateLoading } = useGlobalStats();
-  const { data: questions, isLoading: questionsLoading } = useQuestions();
-
-  // questionId → Question 조인 맵.
-  const questionById = useMemo(() => {
-    const map = new Map<string, Question>();
-    for (const q of questions ?? []) map.set(q.id, q);
-    return map;
-  }, [questions]);
-
-  const loading = aggregateLoading || questionsLoading;
-
-  // 즐겨찾기 — 목록의 ⭐와 펼친 문제 카드의 ⭐가 같은 상태를 공유한다.
-  const { data: favorites, toggleFavorite } = useFavorites();
-  const favoriteIds = useMemo(
-    () => new Set((favorites ?? []).map((f) => f.questionId)),
-    [favorites],
-  );
-
-  /** 펼쳐 둔 문제 — 한 번에 하나만 펼쳐 목록이 지나치게 길어지지 않게 한다. */
-  const [openId, setOpenId] = useState<string | null>(null);
-
+function WeakCategories({
+  weak,
+  onPractice,
+}: {
+  weak: CategoryStat[];
+  onPractice: (category: string) => void;
+}) {
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold text-slate-900">
-        오답률 높은 문제 Top 50
-      </h2>
-
-      {loading ? (
-        <Card className="flex items-center justify-center py-12">
-          <Spinner label="전체 통계를 불러오는 중" />
-        </Card>
-      ) : !aggregate || aggregate.top.length === 0 ? (
-        <Card>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            아직 집계된 데이터가 없습니다. 잠시 후 다시 확인해 주세요.
-          </p>
-        </Card>
-      ) : (
-        <Card className="space-y-1 p-2">
-          <ol className="divide-y divide-[#ebe9f5]">
-            {aggregate.top.map((entry, index) => {
-              const question = questionById.get(entry.questionId);
-              // 데이터 불일치(집계에만 있는 questionId) — 안전하게 건너뜀.
-              if (!question) return null;
-              return (
-                <TopQuestionItem
-                  key={entry.questionId}
-                  rank={index + 1}
-                  question={question}
-                  wrong={entry.wrong}
-                  attempts={entry.attempts}
-                  wrongRate={entry.wrongRate}
-                  open={openId === entry.questionId}
-                  onToggleOpen={() =>
-                    setOpenId((prev) =>
-                      prev === entry.questionId ? null : entry.questionId,
-                    )
-                  }
-                  isFavorite={favoriteIds.has(entry.questionId)}
-                  onToggleFavorite={() => toggleFavorite(entry.questionId)}
-                />
-              );
-            })}
-          </ol>
-          <p className="px-3 pt-1 text-xs text-slate-400">
-            업데이트: {formatUpdatedAt(aggregate.updatedAt)}
-          </p>
-        </Card>
-      )}
+      <div className="flex items-center gap-2">
+        <BarChart3 size={18} strokeWidth={1.5} className="text-rose-500" />
+        <h2 className="text-base font-semibold text-slate-900">약한 분야</h2>
+      </div>
+      <Card className="space-y-3 p-3">
+        {weak.map((stat) => (
+          <div key={stat.category} className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-sm text-slate-900">
+                {stat.label}
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-rose-500">
+                {Math.round((stat.accuracy ?? 0) * 100)}%
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ProgressBar
+                value={(stat.accuracy ?? 0) * 100}
+                max={100}
+                className="flex-1"
+              />
+              <span className="shrink-0 text-xs text-slate-400 tabular-nums">
+                {stat.correct}/{stat.attempts}
+              </span>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="w-full"
+              onClick={() => onPractice(stat.category)}
+            >
+              {stat.label} 다시 풀기
+            </Button>
+          </div>
+        ))}
+      </Card>
     </section>
   );
 }
 
 /**
- * Top 50의 한 줄. 줄을 누르면 그 자리에서 문제와 보기가 펼쳐진다.
+ * 분야별 성적 표 — 13분야 전부.
  *
- * 펼쳐도 정답·해설은 바로 보여 주지 않는다. 많이 틀리는 문제일수록 직접 골라
- * 보고 확인하는 편이 복습이 되기 때문이다. "정답 확인"을 누르면 채점 화면과
- * 같은 방식으로 정답과 해설이 나온다. 고르지 않고 눌러도 정답은 볼 수 있다.
+ * 아직 안 푼 분야도 빼지 않는다. 비어 있는 줄이 "여기는 손도 안 댔다"는
+ * 정보이고, 그게 다음에 무엇을 풀지 고르는 데 쓰인다.
  */
-function TopQuestionItem({
-  rank,
-  question,
-  wrong,
-  attempts,
-  wrongRate,
-  open,
-  onToggleOpen,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  rank: number;
-  question: Question;
-  wrong: number;
-  attempts: number;
-  wrongRate: number;
-  open: boolean;
-  onToggleOpen: () => void;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
-}) {
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [submitted, setSubmitted] = useState(false);
-  const panelId = `top-question-${question.id}`;
-
-  function handleToggleOpen() {
-    // 접었다 다시 펼치면 새로 풀 수 있게 처음 상태로 되돌린다.
-    if (open) {
-      setSelectedIds([]);
-      setSubmitted(false);
-    }
-    onToggleOpen();
-  }
-
-  function handleChoice(id: number) {
-    if (submitted) return;
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
+function CategoryTable({ stats }: { stats: CategoryStat[] }) {
   return (
-    <li>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={handleToggleOpen}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[#f5f4fb]"
-        >
-          <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-400">
-            {rank}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span
-              className={cn(
-                "block text-sm text-slate-900",
-                !open && "line-clamp-2",
-              )}
-            >
-              {question.question}
-            </span>
-            <span className="text-xs text-slate-400 tabular-nums">
-              {question.number}번 · 오답 {wrong}/{attempts}
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-red-500">
-            {Math.round(wrongRate * 100)}%
-          </span>
-          <ChevronDown
-            size={16}
-            strokeWidth={1.5}
-            aria-hidden
-            className={cn(
-              "shrink-0 text-slate-400 transition-transform",
-              open && "rotate-180",
-            )}
-          />
-        </button>
-        <button
-          type="button"
-          onClick={onToggleFavorite}
-          aria-pressed={isFavorite}
-          aria-label={
-            isFavorite
-              ? `${question.number}번 즐겨찾기 해제`
-              : `${question.number}번 즐겨찾기 추가`
-          }
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-        >
-          <Star
-            strokeWidth={1.5}
-            className={cn(
-              "h-5 w-5",
-              isFavorite && "fill-amber-500 text-amber-500",
-            )}
-          />
-        </button>
-      </div>
-
-      {open && (
-        <div id={panelId} className="space-y-3 px-1 pb-3 pt-1">
-          <QuizCard
-            question={question}
-            selectedIds={selectedIds}
-            submitted={submitted}
-            onToggle={handleChoice}
-            isFavorite={isFavorite}
-            onToggleFavorite={onToggleFavorite}
-          />
-          {submitted ? (
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => {
-                setSelectedIds([]);
-                setSubmitted(false);
-              }}
-            >
-              다시 풀기
-            </Button>
-          ) : (
-            <Button className="w-full" onClick={() => setSubmitted(true)}>
-              정답 확인
-            </Button>
-          )}
-        </div>
-      )}
-    </li>
+    <section className="space-y-3">
+      <h2 className="text-base font-semibold text-slate-900">분야별 성적</h2>
+      <Card className="p-2">
+        <ul className="divide-y divide-[#ebe9f5]">
+          {stats.map((stat) => {
+            const percent =
+              stat.accuracy === null ? null : Math.round(stat.accuracy * 100);
+            return (
+              <li
+                key={stat.category}
+                className="flex items-center gap-3 px-2 py-2.5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-slate-900">
+                    {stat.label}
+                  </span>
+                  <span className="block text-xs text-slate-400 tabular-nums">
+                    {stat.solved}/{stat.total}문제 풀이
+                    {stat.attempts > stat.solved
+                      ? ` · 시도 ${stat.attempts}회`
+                      : ""}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    "shrink-0 text-sm font-semibold tabular-nums",
+                    percent === null
+                      ? "text-slate-300"
+                      : percent >= 80
+                        ? "text-emerald-500"
+                        : percent >= 60
+                          ? "text-amber-500"
+                          : "text-rose-500",
+                  )}
+                >
+                  {percent === null ? "—" : `${percent}%`}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
+      <p className="text-xs text-slate-400 leading-relaxed">
+        정답률은 시도 기준입니다 — 같은 문제를 다시 풀면 그 결과까지 반영됩니다.
+        한 분야를 3번 이상 풀면 &lsquo;약한 분야&rsquo;에 올라옵니다.
+      </p>
+    </section>
   );
-}
-
-/** 집계 시각(ISO8601)을 사람이 읽기 좋은 형태로. 파싱 실패 시 원문 표시. */
-function formatUpdatedAt(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString("ko-KR");
 }

@@ -68,6 +68,15 @@ export interface UserStats {
   totalCorrect: number;
 }
 
+/** 한 문제의 누적 시도/정답 횟수 (localStorage) */
+export interface QuestionHistoryEntry {
+  attempts: number;
+  correct: number;
+}
+
+/** 문제 id → 누적 이력. 푼 적 없는 문제는 키가 없다. */
+export type QuestionHistory = Record<string, QuestionHistoryEntry>;
+
 /** 오답노트 항목 (localStorage) */
 export interface WrongNote {
   questionId: string;

@@ -250,7 +250,7 @@ export default function QuizHubPage() {
           icon={<TrendingUp {...iconProps} />}
           color="violet"
           title="통계 보기"
-          subtitle="전체 풀이 분석"
+          subtitle="내 성적 · 분야별 약점"
           onClick={() => router.push("/stats")}
         />
         <MenuCard
