@@ -51,3 +51,9 @@ tool/key.json
 firebase-debug.log
 *-debug.log
 .firebase/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

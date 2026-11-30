@@ -23,10 +23,36 @@ export function isServiceAccountConfigured(): boolean {
 }
 
 /**
+ * 로컬 Firestore 에뮬레이터를 쓰는 중인지 — 개발 전용.
+ *
+ * `FIRESTORE_EMULATOR_HOST`가 있으면 Admin SDK는 어차피 그 주소로만 간다.
+ * 그런데 에뮬레이터에는 실제 자격증명이 필요 없으므로, 서비스 계정 없이도
+ * projectId만으로 붙을 수 있게 열어 준다. 이 변수는 `.env.local`에만 두고
+ * 배포 환경에는 두지 않는다.
+ */
+function isEmulator(): boolean {
+  return Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+}
+
+/** 에뮬레이터가 쓸 프로젝트 id — 클라이언트와 같아야 같은 데이터를 본다. */
+function emulatorProjectId(): string {
+  return (
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-traffic-edu"
+  );
+}
+
+/**
  * Firestore(Admin) 인스턴스를 lazy하게 반환한다.
  * 환경변수 미설정/JSON 오류면 null (호출부가 503으로 안내한다).
  */
 export function getAdminDb(): Firestore | null {
+  if (isEmulator()) {
+    if (getApps().length === 0) {
+      initializeApp({ projectId: emulatorProjectId() });
+    }
+    return getFirestore();
+  }
+
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
 
