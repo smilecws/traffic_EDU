@@ -208,7 +208,7 @@ export function SessionCalendar({
         </div>
       )}
 
-      {message && <p className="text-sm text-red-500">{message}</p>}
+      {message && <p className="text-sm text-red-700">{message}</p>}
 
       {!isPending && !message && days.length === 0 && (
         <p className="text-xs leading-relaxed text-subtle">

@@ -30,7 +30,7 @@ export default function Home() {
       {/* 헤더 블록 */}
       <header className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-medium text-violet-500">초심찾기</p>
+          <p className="text-xs font-medium text-brand-strong">초심찾기</p>
           <h1 className="text-2xl font-bold text-slate-900">도로교통법</h1>
         </div>
         <button

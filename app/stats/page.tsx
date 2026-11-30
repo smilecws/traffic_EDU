@@ -224,7 +224,7 @@ function WeakCategories({
               <span className="min-w-0 truncate text-sm text-slate-900">
                 {stat.label}
               </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-rose-500">
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-rose-700">
                 {Math.round((stat.accuracy ?? 0) * 100)}%
               </span>
             </div>

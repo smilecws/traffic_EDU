@@ -70,7 +70,7 @@ export function WrongQuestionList({
                   </span>
                 </div>
 
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-red-500">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-red-700">
                   {Math.round(stat.wrongRate * 100)}%
                 </span>
               </summary>

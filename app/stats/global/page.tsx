@@ -223,7 +223,7 @@ function TopQuestionItem({
               {question.number}번 · 오답 {wrong}/{attempts}
             </span>
           </span>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-red-500">
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-red-700">
             {Math.round(wrongRate * 100)}%
           </span>
           <ChevronDown

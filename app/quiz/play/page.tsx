@@ -386,7 +386,7 @@ function QuizPlayInner() {
             <span
               className={cn(
                 "font-mono text-lg font-semibold tabular-nums",
-                lowTime ? "text-red-500" : "text-slate-900",
+                lowTime ? "text-red-700" : "text-slate-900",
               )}
             >
               {formatMmSs(remainingMs)}

@@ -54,8 +54,8 @@ background-attachment: fixed;
 
 | 토큰 | 값 | Tailwind | 쓰임 |
 |---|---|---|---|
-| `brand` | `#8b5cf6` | `violet-500` | 눈썹 라벨("초심찾기"), 강조 아이콘 |
-| `brand-strong` | `#7c3aed` | `violet-600` | Primary 버튼 바탕, 텍스트 버튼 |
+| `brand` | `#8b5cf6` | `violet-500` | 강조 아이콘, 채움 면 (흰 바탕 4.2:1이라 글자에는 쓰지 않는다) |
+| `brand-strong` | `#7c3aed` | `violet-600` | Primary 버튼 바탕, 텍스트 버튼, 눈썹 라벨("초심찾기") |
 
 선택 상태: `violet-50` 바탕 + `violet-400` 테두리 + `violet-700` 글자.
 
@@ -70,7 +70,8 @@ background-attachment: fixed;
 | `info` | `#3b82f6` (blue-500) | 문제 번호 뱃지 |
 
 의미 색을 **글자**로 쓸 때는 500 단계가 흰 바탕에서 4.5:1에 못 미치므로 700 단계를 쓴다
-(정답률 숫자: 80% 이상 `emerald-700`, 60% 이상 `amber-700`, 그 아래 `rose-700`, 기록 없음 `subtle`).
+(정답률 숫자: 80% 이상 `emerald-700`, 60% 이상 `amber-700`, 그 아래 `rose-700`, 기록 없음 `subtle` /
+오류 문구·오답률 숫자·시간 부족 타이머 `red-700` / 학습 카드 태그는 Badge처럼 500/15 바탕 + 700 글자).
 500 단계는 아이콘, 채움 면, 테두리에 쓴다.
 
 ## 3. 글자
@@ -238,3 +239,4 @@ lucide `Loader2`, 20px, `animate-spin text-subtle`, `role="status"`. 유일한 �
 5. 한글 글꼴을 Noto Sans KR로 정했다.
 
 6. 통계·결과 화면의 정답률 숫자를 700 단계로 바꿨다(`emerald-500` 2.5:1 → `emerald-700` 5.5:1).
+7. 남은 연한 의미 색 글자(오류 문구, 오답률, 타이머, 학습 카드 태그, "초심찾기" 라벨)도 같은 규칙으로 바꿨다. 아이콘은 500 단계 그대로.
