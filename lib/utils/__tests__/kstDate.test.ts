@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   daysInMonth,
   firstWeekdayOfMonth,
+  isValidDate,
+  isValidMonth,
   kstDayBoundary,
   kstMonthBoundary,
   shiftMonth,
@@ -94,5 +96,46 @@ describe("daysInMonth / firstWeekdayOfMonth", () => {
 
   it("1일의 요일을 구한다 (2026-11-01은 일요일)", () => {
     expect(firstWeekdayOfMonth("2026-11")).toBe(0);
+  });
+});
+
+describe("isValidDate", () => {
+  it("실제로 있는 날짜만 통과시킨다", () => {
+    expect(isValidDate("2026-11-30")).toBe(true);
+    expect(isValidDate("2026-01-01")).toBe(true);
+    expect(isValidDate("2024-02-29")).toBe(true); // 윤년
+  });
+
+  it("형식은 맞지만 달력에 없는 날짜를 거른다", () => {
+    // 예전에는 `\d{2}`만 봐서 이런 값이 통과하고, Date.UTC가 조용히 다음 달로
+    // 굴려 **다른 기간의 집계**를 돌려줬다.
+    expect(isValidDate("2026-13-01")).toBe(false);
+    expect(isValidDate("2026-00-10")).toBe(false);
+    expect(isValidDate("2026-02-31")).toBe(false);
+    expect(isValidDate("2026-04-31")).toBe(false);
+    expect(isValidDate("2026-11-32")).toBe(false);
+    expect(isValidDate("2026-11-00")).toBe(false);
+    expect(isValidDate("2025-02-29")).toBe(false); // 평년
+  });
+
+  it("형식 자체가 어긋나면 거른다", () => {
+    expect(isValidDate("")).toBe(false);
+    expect(isValidDate("2026-11")).toBe(false);
+    expect(isValidDate("2026-11-3")).toBe(false);
+    expect(isValidDate("26-11-30")).toBe(false);
+    expect(isValidDate("2026/11/30")).toBe(false);
+    expect(isValidDate(" 2026-11-30")).toBe(false);
+  });
+});
+
+describe("isValidMonth", () => {
+  it("1~12월만 통과시킨다", () => {
+    expect(isValidMonth("2026-01")).toBe(true);
+    expect(isValidMonth("2026-12")).toBe(true);
+    expect(isValidMonth("2026-13")).toBe(false);
+    expect(isValidMonth("2026-00")).toBe(false);
+    expect(isValidMonth("2026-1")).toBe(false);
+    expect(isValidMonth("2026-11-30")).toBe(false);
+    expect(isValidMonth("")).toBe(false);
   });
 });
