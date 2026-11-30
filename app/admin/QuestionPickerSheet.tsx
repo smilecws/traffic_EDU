@@ -251,7 +251,7 @@ export function QuestionPickerSheet({
             ))}
           </div>
           <FilterChip
-            label={`선택만 ${selected.length}`}
+            label={`선택한 문제 ${selected.length}`}
             active={onlySelected}
             onClick={() => setOnlySelected((v) => !v)}
           />
@@ -387,7 +387,7 @@ export function QuestionPickerSheet({
             }}
           >
             <Check size={18} strokeWidth={1.5} />
-            {selected.length}문제 확정
+            {selected.length}문제 생성
           </Button>
         </div>
       </div>
