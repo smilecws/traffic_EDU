@@ -50,6 +50,57 @@ describe("buildQuizQuestions", () => {
       });
       expect(result).toEqual([]);
     });
+
+    /**
+     * 통계의 "약한 분야 → 틀린 문제 N개 다시 풀기"가 쓰는 경로.
+     *
+     * 예전에는 이 자리가 random 모드였다. random은 **안 푼 문제를 먼저** 고르는데
+     * 오답은 이미 푼 문제라, "다시 풀기"를 눌러도 틀린 문제가 구조적으로 한 개도
+     * 나오지 않았다. 그래서 wrong 모드가 분야를 받도록 했다.
+     */
+    describe("분야 지정", () => {
+      const mixed: Question[] = [
+        { ...makeQuestion("q1"), category: "면허/행정처분/처벌" },
+        { ...makeQuestion("q2"), category: "차로/통행방법" },
+        { ...makeQuestion("q3"), category: "면허/행정처분/처벌" },
+      ];
+
+      it("그 분야의 오답만 남긴다", () => {
+        const result = buildQuizQuestions(
+          "wrong",
+          { all: mixed, wrongIds: ["q1", "q2", "q3"], favoriteIds: [] },
+          { category: "면허/행정처분/처벌" },
+        );
+        expect(result.map((q) => q.id)).toEqual(["q1", "q3"]);
+      });
+
+      it("분야를 주지 않으면 전부 남긴다(기존 동작)", () => {
+        const result = buildQuizQuestions(
+          "wrong",
+          { all: mixed, wrongIds: ["q1", "q2", "q3"], favoriteIds: [] },
+          {},
+        );
+        expect(result.map((q) => q.id)).toEqual(["q1", "q2", "q3"]);
+      });
+
+      it("그 분야에 오답이 없으면 빈 배열이다", () => {
+        const result = buildQuizQuestions(
+          "wrong",
+          { all: mixed, wrongIds: ["q2"], favoriteIds: [] },
+          { category: "면허/행정처분/처벌" },
+        );
+        expect(result).toEqual([]);
+      });
+
+      it("분야로 걸러도 지정 id 순서를 보존한다", () => {
+        const result = buildQuizQuestions(
+          "wrong",
+          { all: mixed, wrongIds: ["q3", "q2", "q1"], favoriteIds: [] },
+          { category: "면허/행정처분/처벌" },
+        );
+        expect(result.map((q) => q.id)).toEqual(["q3", "q1"]);
+      });
+    });
   });
 
   describe("favorite 모드", () => {

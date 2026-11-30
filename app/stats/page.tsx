@@ -15,6 +15,7 @@ import { Spinner } from "@/components/shared/Spinner";
 import {
   buildCategoryStats,
   weakCategories,
+  wrongCountsByCategory,
   type CategoryStat,
 } from "@/lib/utils/categoryStats";
 import { cn } from "@/lib/utils/cn";
@@ -42,6 +43,14 @@ export default function StatsPage() {
   const weak = useMemo(
     () => weakCategories(categoryStats).slice(0, WEAK_LIMIT),
     [categoryStats],
+  );
+  const wrongCounts = useMemo(
+    () =>
+      wrongCountsByCategory(
+        questions ?? [],
+        (notes ?? []).map((n) => n.questionId),
+      ),
+    [questions, notes],
   );
 
   const totalQuestions = categoryStats.reduce((sum, c) => sum + c.total, 0);
@@ -111,6 +120,12 @@ export default function StatsPage() {
           {weak.length > 0 && (
             <WeakCategories
               weak={weak}
+              wrongCounts={wrongCounts}
+              onReviewWrong={(category) =>
+                router.push(
+                  `/quiz/play?mode=wrong&category=${encodeURIComponent(category)}`,
+                )
+              }
               onPractice={(category) =>
                 router.push(
                   `/quiz/play?mode=random&category=${encodeURIComponent(category)}`,
@@ -206,9 +221,14 @@ function PersonalSummary({
  */
 function WeakCategories({
   weak,
+  wrongCounts,
+  onReviewWrong,
   onPractice,
 }: {
   weak: CategoryStat[];
+  /** 분야 → 오답노트에 남은 문항 수. 없는 분야는 복습 버튼을 띄우지 않는다. */
+  wrongCounts: Map<string, number>;
+  onReviewWrong: (category: string) => void;
   onPractice: (category: string) => void;
 }) {
   return (
@@ -238,14 +258,32 @@ function WeakCategories({
                 {stat.correct}/{stat.attempts}
               </span>
             </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full"
-              onClick={() => onPractice(stat.category)}
-            >
-              {stat.label} 다시 풀기
-            </Button>
+            {/*
+              두 버튼은 하는 일이 다르다 — 섞으면 "다시 풀기"를 눌렀는데 틀린
+              문제가 한 개도 안 나오는 일이 생긴다(랜덤 출제는 안 푼 문제를
+              먼저 고르므로 이미 푼 오답은 구조적으로 빠진다).
+              · 복습: 이 분야에서 틀린 그 문제들
+              · 더 풀기: 이 분야의 새 문제
+            */}
+            <div className="space-y-2">
+              {(wrongCounts.get(stat.category) ?? 0) > 0 && (
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={() => onReviewWrong(stat.category)}
+                >
+                  틀린 문제 {wrongCounts.get(stat.category)}개 다시 풀기
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => onPractice(stat.category)}
+              >
+                {stat.label} 더 풀기
+              </Button>
+            </div>
           </div>
         ))}
       </Card>

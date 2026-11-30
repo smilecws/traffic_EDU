@@ -77,6 +77,33 @@ export function buildCategoryStats(
 }
 
 /**
+ * 분야별 오답노트 문항 수 — 순수 함수.
+ *
+ * "약한 분야"에서 그 분야의 틀린 문제만 복습할 수 있는지, 몇 개인지 알려면
+ * 필요하다. 오답노트는 questionId만 들고 있어서 분야를 알려면 문제 데이터와
+ * 맞춰 봐야 한다.
+ *
+ * 문제 데이터에 없는 id(세트 교체로 사라진 문항)는 세지 않는다 — 버튼에
+ * "3개"라고 띄워 놓고 눌렀더니 빈 세션이 되는 일을 막는다.
+ *
+ * @returns 분야 → 오답 수. 오답이 없는 분야는 키가 없다.
+ */
+export function wrongCountsByCategory(
+  questions: Question[],
+  wrongIds: string[],
+): Map<string, number> {
+  const categoryById = new Map(questions.map((q) => [q.id, q.category]));
+  const counts = new Map<string, number>();
+
+  for (const id of wrongIds) {
+    const category = categoryById.get(id);
+    if (category === undefined) continue;
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
  * 약한 분야 — 정답률 낮은 순. 아직 풀지 않은 분야는 제외한다(약점이 아니라 미시작).
  *
  * @param minAttempts 이보다 적게 시도한 분야는 제외. 1~2번 시도로 0%/100%가

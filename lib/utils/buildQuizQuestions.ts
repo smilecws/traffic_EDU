@@ -15,6 +15,8 @@ const SESSION_SIZE = 40;
  * - sequential: opts.startNumber 이상인 문제를 **번호 오름차순으로 전부**(테스트용).
  * - wrong | favorite: 지정 id에 해당하는 문제만, 지정 id의 **순서를 보존**.
  *   (최근 우선 정렬은 호출측 책임. 존재하지 않는 id는 무시.)
+ *   opts.category가 주어지면 그 분야만 남긴다 — 통계의 "약한 분야"에서
+ *   그 분야에서 틀린 문제만 복습하는 데 쓴다.
  * - assigned: 교수자가 지정한 문제만 — 목록은 opts.questionIds로 들어온다.
  *   목록 없이 들어오면 빈 배열(개인 데이터로 흘러내리지 않게 한다).
  * - 결과가 비어도 그대로 빈 배열 반환(빈 상태는 UI가 처리).
@@ -78,7 +80,9 @@ export function buildQuizQuestions(
   const ids = mode === "wrong" ? wrongIds : favoriteIds;
   const byId = new Map(all.map((q) => [q.id, q]));
   // 지정 id 순서를 보존하면서 존재하는 문제만 추린다.
+  // 분야가 지정되면 그 분야만 — 없으면 전부(기존 동작).
   return ids
     .map((id) => byId.get(id))
-    .filter((q): q is Question => q !== undefined);
+    .filter((q): q is Question => q !== undefined)
+    .filter((q) => !category || q.category === category);
 }

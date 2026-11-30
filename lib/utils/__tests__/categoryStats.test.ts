@@ -3,6 +3,7 @@ import type { Question, QuestionHistory } from "@/lib/types";
 import {
   buildCategoryStats,
   weakCategories,
+  wrongCountsByCategory,
 } from "@/lib/utils/categoryStats";
 
 function q(id: string, category: string): Question {
@@ -133,5 +134,37 @@ describe("weakCategories", () => {
     const weak = weakCategories(buildCategoryStats(questions, history), 1);
 
     expect(weak.map((s) => s.category)).toEqual([SIGNAL]);
+  });
+});
+
+describe("wrongCountsByCategory", () => {
+  const questions = [q("1", SIGNAL), q("2", LANE), q("3", SIGNAL)];
+
+  it("분야별로 오답 수를 센다", () => {
+    const counts = wrongCountsByCategory(questions, ["1", "2", "3"]);
+
+    expect(counts.get(SIGNAL)).toBe(2);
+    expect(counts.get(LANE)).toBe(1);
+  });
+
+  it("오답이 없는 분야는 키 자체가 없다", () => {
+    // 화면은 이 값으로 복습 버튼을 띄울지 정한다 — 0을 넣어 두면
+    // "틀린 문제 0개 다시 풀기" 버튼이 생긴다.
+    const counts = wrongCountsByCategory(questions, ["2"]);
+
+    expect(counts.has(SIGNAL)).toBe(false);
+    expect(counts.get(LANE)).toBe(1);
+  });
+
+  it("문제 데이터에 없는 id는 세지 않는다", () => {
+    // 세트 교체로 사라진 문항을 세면, 버튼에 적힌 개수와 실제 출제 수가
+    // 어긋나 빈 세션이 열린다.
+    const counts = wrongCountsByCategory(questions, ["1", "없는id"]);
+
+    expect(counts.get(SIGNAL)).toBe(1);
+  });
+
+  it("오답이 하나도 없으면 빈 맵이다", () => {
+    expect(wrongCountsByCategory(questions, []).size).toBe(0);
   });
 });
