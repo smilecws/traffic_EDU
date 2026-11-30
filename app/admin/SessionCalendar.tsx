@@ -136,7 +136,7 @@ export function SessionCalendar({
           type="button"
           aria-label="이전 달"
           onClick={() => handleMonthShift(-1)}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-[#f5f4fb] hover:text-slate-700"
+          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-slate-700"
         >
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
@@ -148,7 +148,7 @@ export function SessionCalendar({
           aria-label="다음 달"
           disabled={month >= currentMonth}
           onClick={() => handleMonthShift(1)}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-[#f5f4fb] hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30"
+          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30"
         >
           <ChevronRight size={18} strokeWidth={1.5} />
         </button>
@@ -156,7 +156,7 @@ export function SessionCalendar({
 
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((w) => (
-          <span key={w} className="py-1 text-xs font-medium text-slate-400">
+          <span key={w} className="py-1 text-xs font-medium text-subtle">
             {w}
           </span>
         ))}
@@ -211,7 +211,7 @@ export function SessionCalendar({
       {message && <p className="text-sm text-red-500">{message}</p>}
 
       {!isPending && !message && days.length === 0 && (
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-subtle">
           이 달에는 기록이 없습니다. 기록이 있는 날은 금색으로 표시됩니다.
         </p>
       )}
@@ -223,13 +223,13 @@ export function SessionCalendar({
       )}
 
       {openDay && (
-        <div className="space-y-2 border-t border-[#ebe9f5] pt-3">
+        <div className="space-y-2 border-t border-border pt-3">
           <p className="text-xs font-medium tabular-nums text-slate-600">
             {formatDate(openDay.date)} · 세션 {openDay.sessions}건
           </p>
 
           {openDay.groups.length === 0 ? (
-            <p className="text-xs leading-relaxed text-slate-400">
+            <p className="text-xs leading-relaxed text-subtle">
               이 날은 회차 코드 없는 응답만 있습니다(교육장 밖 개인 학습).
             </p>
           ) : (
@@ -243,7 +243,7 @@ export function SessionCalendar({
                       "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
                       g.code === selectedCode
                         ? "border-violet-400 bg-violet-50"
-                        : "border-[#ebe9f5] hover:bg-[#f5f4fb]",
+                        : "border-border hover:bg-surface-alt",
                     )}
                   >
                     <span className="min-w-0 flex-1">
@@ -252,12 +252,12 @@ export function SessionCalendar({
                       </code>
                       {/* 교육반 이름은 회차 등록부에만 있다 — 옛 회차는 비어 있다. */}
                       {g.branch && (
-                        <span className="block truncate text-xs text-slate-400">
+                        <span className="block truncate text-xs text-subtle">
                           {g.branch}
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 text-xs tabular-nums text-slate-400">
+                    <span className="shrink-0 text-xs tabular-nums text-subtle">
                       세션 {g.sessions}건
                     </span>
                   </button>
@@ -267,7 +267,7 @@ export function SessionCalendar({
           )}
 
           {openDay.untagged > 0 && openDay.groups.length > 0 && (
-            <p className="text-xs tabular-nums text-slate-400">
+            <p className="text-xs tabular-nums text-subtle">
               회차 없는 응답 {openDay.untagged}건은 제외됩니다.
             </p>
           )}

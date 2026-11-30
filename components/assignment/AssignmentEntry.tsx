@@ -46,7 +46,7 @@ export function AssignmentEntry() {
           <p className="text-base font-semibold text-slate-900">
             이번 교육 문제
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {count}문제 · 교수자가 지정한 문제입니다
           </p>
         </div>

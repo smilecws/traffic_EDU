@@ -14,7 +14,7 @@ export interface ExternalLinkRowProps {
 }
 
 const rowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left";
+  "flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm";
 
 /** 아이콘 타일 + 제목/부제 + 외부 링크 화살표(↗). 홈 하단 "외부 페이지" 행. */
 export function ExternalLinkRow({
@@ -29,9 +29,9 @@ export function ExternalLinkRow({
       <IconTile color={color}>{icon}</IconTile>
       <div className="flex-1">
         <p className="text-base font-semibold text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{subtitle}</p>
+        <p className="text-xs text-muted">{subtitle}</p>
       </div>
-      <ArrowUpRight size={20} strokeWidth={1.5} className="text-slate-400" />
+      <ArrowUpRight size={20} strokeWidth={1.5} className="text-subtle" />
     </>
   );
 

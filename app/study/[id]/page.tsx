@@ -29,7 +29,7 @@ export default function StudyDetailPage() {
       <main className="mx-auto w-full max-w-md px-4 py-6 space-y-6">
         <PageHeader title="학습하기" parentHref="/study" />
         <div className="space-y-4 py-10 text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-subtle">
             해당 학습 주제를 찾을 수 없습니다.
           </p>
           <Button onClick={() => router.push("/study")}>
@@ -47,7 +47,7 @@ export default function StudyDetailPage() {
       {topic.sub_topics.map((sub) => (
         <section key={sub.marker} className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#f5f4fb] text-sm font-semibold text-violet-600">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface-alt text-sm font-semibold text-violet-600">
               {sub.marker}
             </span>
             <h2 className="text-lg font-semibold text-slate-900">{sub.title}</h2>

@@ -51,7 +51,7 @@ export function WrongQuestionList({
           <Card className="p-0">
             <details className="group">
               <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
-                <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-400">
+                <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-subtle">
                   {index + 1}
                 </span>
 
@@ -61,7 +61,7 @@ export function WrongQuestionList({
                   <p className="line-clamp-2 text-sm leading-relaxed text-slate-900 group-open:line-clamp-none">
                     {stat.text}
                   </p>
-                  <span className="text-xs tabular-nums text-slate-400">
+                  <span className="text-xs tabular-nums text-subtle">
                     {stat.number !== null ? `${stat.number}번 · ` : ""}
                     {stat.bucketLabel} · 오답 {stat.wrong}/{stat.attempts}
                     <span className="ml-1 text-violet-600 group-open:hidden">
@@ -75,7 +75,7 @@ export function WrongQuestionList({
                 </span>
               </summary>
 
-              <div className="space-y-3 border-t border-[#ebe9f5] p-4">
+              <div className="space-y-3 border-t border-border p-4">
                 {stat.question === null ? (
                   <p className="text-sm leading-relaxed text-slate-600">
                     문제 데이터에서 이 문항을 찾지 못했습니다(id{" "}
@@ -87,7 +87,7 @@ export function WrongQuestionList({
                     {/* 상황 설명(이미지 보조 텍스트) */}
                     {stat.question.imageNotes &&
                       stat.question.imageNotes.length > 0 && (
-                        <ul className="space-y-1 rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-3 text-sm text-slate-600">
+                        <ul className="space-y-1 rounded-lg border border-border bg-surface-alt p-3 text-sm text-slate-600">
                           {stat.question.imageNotes.map((note, i) => (
                             <li key={i} className="leading-relaxed">
                               · {note}
@@ -111,7 +111,7 @@ export function WrongQuestionList({
                       <video
                         src={stat.question.video}
                         controls
-                        className="w-full rounded-lg border border-[#ebe9f5]"
+                        className="w-full rounded-lg border border-border"
                       />
                     )}
 
@@ -126,7 +126,7 @@ export function WrongQuestionList({
                               "flex items-start gap-2 rounded-lg border px-3 py-2 text-sm leading-relaxed",
                               isAnswer
                                 ? "border-violet-300 bg-violet-50 font-medium text-violet-900"
-                                : "border-[#ebe9f5] text-slate-600",
+                                : "border-border text-slate-600",
                             )}
                           >
                             <span className="shrink-0 tabular-nums">
@@ -147,8 +147,8 @@ export function WrongQuestionList({
                     </ul>
 
                     {stat.question.explanation && (
-                      <div className="space-y-2 rounded-lg border border-[#ebe9f5] bg-[#f5f4fb] p-3">
-                        <p className="text-xs font-medium text-slate-400">
+                      <div className="space-y-2 rounded-lg border border-border bg-surface-alt p-3">
+                        <p className="text-xs font-medium text-subtle">
                           해설
                         </p>
                         <p className="text-sm leading-relaxed text-slate-600">

@@ -14,7 +14,7 @@ const variantStyles: Record<Variant, string> = {
   primary: "rounded-xl bg-violet-600 text-white hover:bg-violet-700",
   // UI_GUIDE Secondary
   secondary:
-    "rounded-xl border border-[#ebe9f5] bg-white text-slate-700 hover:bg-[#f5f4fb]",
+    "rounded-xl border border-border bg-white text-slate-700 hover:bg-surface-alt",
   // UI_GUIDE Text 버튼 (장식 없는 텍스트 액션)
   ghost: "text-violet-600 hover:text-violet-700",
 };

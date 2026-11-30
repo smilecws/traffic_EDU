@@ -13,7 +13,7 @@ export function Spinner({ className, label = "로딩 중" }: SpinnerProps) {
     <span role="status" aria-label={label} className="inline-flex">
       <Loader2
         strokeWidth={1.5}
-        className={cn("h-5 w-5 animate-spin text-slate-400", className)}
+        className={cn("h-5 w-5 animate-spin text-subtle", className)}
       />
     </span>
   );

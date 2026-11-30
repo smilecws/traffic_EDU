@@ -77,7 +77,7 @@ export function GroupLinkCard({
         <p className="text-sm text-slate-600">
           회차를 발급하면 교육생 배포용 링크와 QR이 여기에 표시됩니다.
           <br />
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-subtle">
             발급 코드 형식: <code>MMDD-랜덤6자</code> (예: 1124-7k2m9p)
           </span>
         </p>
@@ -96,7 +96,7 @@ export function GroupLinkCard({
       </div>
 
       <div className="flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg bg-[#f5f4fb] px-3 py-2 text-xs text-slate-700">
+        <code className="min-w-0 flex-1 truncate rounded-lg bg-surface-alt px-3 py-2 text-xs text-slate-700">
           {link}
         </code>
         <Button variant="secondary" size="sm" onClick={handleCopy}>
@@ -105,7 +105,7 @@ export function GroupLinkCard({
         </Button>
       </div>
 
-      <p className="text-xs text-slate-400 leading-relaxed">
+      <p className="text-xs text-subtle leading-relaxed">
         이 링크로 들어온 기기의 응답만 <b>{normalized}</b> 회차로 집계됩니다.
         회차 표시는 당일 자정에 자동 해제됩니다.
         {survey && " 교육생 홈 화면에 만족도 조사 버튼이 함께 뜹니다."}

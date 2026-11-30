@@ -14,8 +14,8 @@
 
   /* 텍스트 */
   --color-foreground: #0f172a; /* slate-900 주 텍스트 */
-  --color-muted: #64748b; /* slate-500 본문 */
-  --color-subtle: #94a3b8; /* slate-400 보조 */
+  --color-muted: #475569; /* slate-600 본문 · 라벤더 바탕 위 4.5:1 이상 */
+  --color-subtle: #606b7e; /* 보조 · 라벤더 바탕 위 4.5:1 이상 */
 
   /* 브랜드 (보라) */
   --color-brand: #8b5cf6; /* violet-500 */
@@ -28,7 +28,7 @@
   --color-warning: #f59e0b; /* amber-500 */
   --color-info: #3b82f6; /* blue-500 */
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-kr);
   --font-mono: var(--font-geist-mono);
 }
 

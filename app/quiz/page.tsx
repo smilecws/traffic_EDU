@@ -189,18 +189,18 @@ export default function QuizHubPage() {
       <PageHeader title="문제 풀기" />
 
       {/* 진도 카드 */}
-      <section className="rounded-2xl border border-[#ebe9f5] bg-white p-5">
-        <div className="grid grid-cols-2 divide-x divide-[#ebe9f5]">
+      <section className="rounded-2xl border border-border bg-white p-5">
+        <div className="grid grid-cols-2 divide-x divide-border">
           <div className="flex flex-col items-center gap-1 px-2">
             <Flag size={20} strokeWidth={1.5} className="text-violet-500" />
-            <span className="text-xs font-medium text-slate-400">진도</span>
+            <span className="text-xs font-medium text-subtle">진도</span>
             <span className="text-xl font-bold text-slate-900 tabular-nums">
               {Math.min(solvedCount, TOTAL_QUESTIONS)}/{TOTAL_QUESTIONS}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 px-2">
             <Trophy size={20} strokeWidth={1.5} className="text-amber-500" />
-            <span className="text-xs font-medium text-slate-400">정답률</span>
+            <span className="text-xs font-medium text-subtle">정답률</span>
             <span className="text-xl font-bold text-slate-900 tabular-nums">
               {accuracy}%
             </span>
@@ -325,7 +325,7 @@ export default function QuizHubPage() {
             <button
               type="button"
               onClick={handleResetSolved}
-              className="w-full rounded-lg py-2 text-center text-xs font-medium text-slate-400 transition-colors hover:text-slate-600"
+              className="w-full rounded-lg py-2 text-center text-xs font-medium text-subtle transition-colors hover:text-slate-600"
             >
               푼 문제 기록 초기화 (현재 {solvedCount}문제)
             </button>
@@ -355,7 +355,7 @@ export default function QuizHubPage() {
             onChange={(e) => setStartInput(e.target.value)}
             aria-label="시작 문제 번호"
             autoFocus
-            className="w-full rounded-xl border border-[#ebe9f5] px-4 py-3 text-base text-slate-900 tabular-nums focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
+            className="w-full rounded-xl border border-border px-4 py-3 text-base text-slate-900 tabular-nums focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
           />
           <Button type="submit" disabled={!startValid} className="w-full">
             {startValid

@@ -23,14 +23,14 @@ export function OptionRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left transition-shadow hover:shadow-md"
+      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-md"
     >
       <IconTile color={color}>{icon}</IconTile>
       <div className="flex-1">
         <p className="text-base font-semibold text-slate-900">{title}</p>
-        {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+        {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
       </div>
-      <ChevronRight size={20} strokeWidth={1.5} className="text-slate-400" />
+      <ChevronRight size={20} strokeWidth={1.5} className="text-subtle" />
     </button>
   );
 }

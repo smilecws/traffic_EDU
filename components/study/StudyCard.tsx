@@ -34,7 +34,7 @@ export function StudyCard({ card }: StudyCardProps) {
   const tables = card.comparison_tables ?? [];
 
   return (
-    <article className="rounded-2xl bg-white border border-[#ebe9f5] p-4 shadow-sm space-y-3">
+    <article className="rounded-2xl bg-white border border-border p-4 shadow-sm space-y-3">
       {/* 헤더: 번호 뱃지 + 제목/라벨/코드 태그 */}
       <div className="flex gap-3">
         <IconTile color="violet" size="sm" className="text-sm font-semibold tabular-nums">
@@ -43,7 +43,7 @@ export function StudyCard({ card }: StudyCardProps) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2">
             {card.label && (
-              <p className="text-xs text-slate-400">{card.label}</p>
+              <p className="text-xs text-subtle">{card.label}</p>
             )}
             {code && (
               <span
@@ -60,7 +60,7 @@ export function StudyCard({ card }: StudyCardProps) {
             {card.title}
           </h3>
           {card.subtitle && (
-            <p className="text-sm text-slate-500">{card.subtitle}</p>
+            <p className="text-sm text-muted">{card.subtitle}</p>
           )}
         </div>
       </div>
@@ -72,7 +72,7 @@ export function StudyCard({ card }: StudyCardProps) {
 
       {/* 핵심 포인트 */}
       {keyPoints.length > 0 && (
-        <div className="rounded-lg bg-[#f5f4fb] border border-[#ebe9f5] p-3">
+        <div className="rounded-lg bg-surface-alt border border-border p-3">
           <ul className="space-y-1.5">
             {keyPoints.map((point, i) => (
               <li key={i} className="flex gap-2 text-sm text-slate-700">

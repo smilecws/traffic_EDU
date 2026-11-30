@@ -12,7 +12,7 @@ export interface TopicRowProps {
 }
 
 const rowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-4 text-left";
+  "flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm";
 
 /** 번호 뱃지 + 제목 + chevron(›). 학습하기 주제 리스트 행. */
 export function TopicRow({ index, color, title, onClick }: TopicRowProps) {
@@ -25,7 +25,7 @@ export function TopicRow({ index, color, title, onClick }: TopicRowProps) {
       <span className="flex-1 text-base font-semibold text-slate-900">
         {title}
       </span>
-      <ChevronRight size={20} strokeWidth={1.5} className="text-slate-400" />
+      <ChevronRight size={20} strokeWidth={1.5} className="text-subtle" />
     </>
   );
 

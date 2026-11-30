@@ -15,7 +15,7 @@ export interface MenuCardProps {
 }
 
 const cardStyles =
-  "relative flex flex-col gap-3 rounded-2xl border border-[#ebe9f5] bg-white p-5 text-left shadow-sm";
+  "relative flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 text-left shadow-sm";
 
 /** 아이콘 타일 + 제목 + 부제(+선택적 카운트 뱃지). 홈 2×2 / 문제 허브 메뉴 공용. */
 export function MenuCard({
@@ -36,7 +36,7 @@ export function MenuCard({
       <IconTile color={color}>{icon}</IconTile>
       <div>
         <p className="text-base font-semibold text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{subtitle}</p>
+        <p className="text-xs text-muted">{subtitle}</p>
       </div>
     </>
   );

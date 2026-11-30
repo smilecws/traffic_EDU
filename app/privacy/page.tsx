@@ -12,14 +12,14 @@ export default function PrivacyPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-5">
       <PageHeader title="개인정보처리방침" />
 
-      <p className="text-sm text-slate-500 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         본 서비스(이하 &ldquo;서비스&rdquo;)는 이용자의 개인정보를 수집하지
         않습니다. 별도의 로그인·회원가입 절차가 없으며, 이름·이메일·전화번호 등
         어떠한 개인 식별 정보도 요구하거나 저장하지 않습니다.
       </p>
 
       {/* 1. 수집하지 않음 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           1. 수집하는 개인정보 항목
         </h2>
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 2. 기기 내 저장 데이터 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           2. 기기 내 저장 데이터
         </h2>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 3. 익명 통계 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           3. 익명 학습 통계
         </h2>
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 4. 만족도 조사 — 자유 서술을 받으므로 별도 항목으로 분리해 명시한다. */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           4. 교육 만족도 조사
         </h2>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 5. 처리위탁 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           5. 인프라 운영
         </h2>
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 6. 문의처 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">6. 문의처</h2>
         <p className="text-sm text-slate-600 leading-relaxed">
           개인정보 처리에 관한 문의:{" "}
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* 7. 변경 */}
-      <section className="rounded-2xl bg-white border border-[#ebe9f5] p-5 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           7. 처리방침의 변경
         </h2>

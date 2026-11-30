@@ -26,8 +26,8 @@ export default function MockHistoryPage() {
         </div>
       ) : history.length === 0 ? (
         // 빈 상태 — 응시 기록 없음.
-        <div className="rounded-2xl bg-white border border-[#ebe9f5] p-5 space-y-4 shadow-sm">
-          <p className="text-sm text-slate-500 leading-relaxed">
+        <div className="rounded-2xl bg-white border border-border p-5 space-y-4 shadow-sm">
+          <p className="text-sm text-muted leading-relaxed">
             아직 응시한 모의고사가 없습니다.
           </p>
           <button
@@ -46,7 +46,7 @@ export default function MockHistoryPage() {
               <button
                 type="button"
                 onClick={() => router.push(`/result/${entry.id}`)}
-                className="w-full text-left rounded-2xl bg-white border border-[#ebe9f5] p-4 transition-shadow hover:shadow-md"
+                className="w-full text-left rounded-2xl bg-white border border-border p-4 transition-shadow hover:shadow-md"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
@@ -58,20 +58,20 @@ export default function MockHistoryPage() {
                         {entry.passed ? "합격" : "불합격"}
                       </Badge>
                     </div>
-                    <p className="text-sm text-slate-500 tabular-nums">
+                    <p className="text-sm text-muted tabular-nums">
                       {entry.scorePercent}점 ({entry.correctCount}/{entry.total})
-                      <span className="text-slate-400">
+                      <span className="text-subtle">
                         {" · "}기준 {entry.passScore}점
                       </span>
                     </p>
-                    <p className="text-xs text-slate-400 tabular-nums">
+                    <p className="text-xs text-subtle tabular-nums">
                       {new Date(entry.finishedAt).toLocaleString("ko-KR")}
                     </p>
                   </div>
                   <ChevronRight
                     size={20}
                     strokeWidth={1.5}
-                    className="shrink-0 text-slate-400"
+                    className="shrink-0 text-subtle"
                   />
                 </div>
               </button>
