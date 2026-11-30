@@ -18,6 +18,7 @@ import { useCountdown } from "@/lib/hooks/useCountdown";
 import { useBackGuard } from "@/lib/hooks/useBackGuard";
 import { useUnloadWarning } from "@/lib/hooks/useUnloadWarning";
 import { isAnswerCorrect } from "@/lib/utils/calculateScore";
+import { defersFeedback } from "@/lib/utils/quizMode";
 import { useAppStore } from "@/lib/store/appStore";
 import { saveSessionResult } from "@/lib/services/sessionResultService";
 import { getAssignmentPicks } from "@/lib/services/assignmentService";
@@ -70,6 +71,9 @@ function QuizPlayInner() {
     [idsParam],
   );
   const isMock = mode === "mock";
+  // 정답을 끝까지 공개하지 않는 모드(모의고사·지정 출제). 결과 화면의 전체 리뷰
+  // 판단과 같은 함수를 쓴다 — 둘이 어긋나면 안 된다. lib/utils/quizMode.ts 참고.
+  const deferFeedback = defersFeedback(mode);
 
   const {
     session,
@@ -195,12 +199,15 @@ function QuizPlayInner() {
   ]);
 
   // 채점 후 결과 페이지로 이동 (정상 완료/시간 초과 공용, 멱등 가드).
-  // mock은 미응답을 오답으로 채워 분모=전체 문제 수가 되게 한다.
+  // 채점을 미루는 모드는 미응답을 오답으로 채워 분모=전체 문제 수가 되게 한다.
+  // 지정 출제도 그래야 "교수자가 낸 N문제 중 M개"가 맞는 성적이 된다.
   // 통계/오답노트/익명 집계는 결과 페이지에서 1회 처리하므로 여기서 중복 처리 금지.
   const completeSession = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    const finished = isMock ? finish({ fillUnansweredAsWrong: true }) : finish();
+    const finished = deferFeedback
+      ? finish({ fillUnansweredAsWrong: true })
+      : finish();
     setQuizInProgress(false);
     if (finished) {
       const { result, results } = finished;
@@ -223,7 +230,16 @@ function QuizPlayInner() {
       // leaveWith로 감싸 가드 항목까지 걷어낸다(남겨 두면 결과→뒤로가기가 풀이 화면으로 감).
       leaveWith(() => router.replace(`/result/${result.id}`));
     }
-  }, [isMock, finish, setQuizInProgress, license, mode, router, leaveWith]);
+  }, [
+    deferFeedback,
+    isMock,
+    finish,
+    setQuizInProgress,
+    license,
+    mode,
+    router,
+    leaveWith,
+  ]);
 
   // 마지막 문제까지 답하면 채점/이동.
   useEffect(() => {
@@ -338,10 +354,10 @@ function QuizPlayInner() {
     setSubmitted(false);
   };
 
-  // 모의고사: 즉시 채점/피드백 없이 답만 기록하고 다음으로(실전 방식).
-  // 채점·해설은 마지막에 결과 화면에서 한 번에 본다. 미선택이면 그냥 건너뜀(미응답).
-  // 답한 문제만 통계·오답노트에 반영(미응답은 제외).
-  const handleMockNext = () => {
+  // 채점을 미루는 모드(모의고사·지정 출제): 즉시 채점/피드백 없이 답만 기록하고
+  // 다음으로. 채점·해설은 마지막에 결과 화면에서 한 번에 본다.
+  // 미선택이면 그냥 건너뜀(미응답). 답한 문제만 통계·오답노트에 반영한다.
+  const handleDeferredNext = () => {
     if (selectedIds.length > 0) {
       answer(currentQuestion.id, selectedIds);
       persistAnswer(selectedIds);
@@ -391,9 +407,9 @@ function QuizPlayInner() {
       />
 
       <div className="flex justify-end gap-3">
-        {isMock ? (
-          // 모의고사: 제출/피드백 없이 답만 기록하고 진행. 채점은 결과 화면에서.
-          <Button onClick={handleMockNext}>
+        {deferFeedback ? (
+          // 제출/피드백 없이 답만 기록하고 진행. 채점은 결과 화면에서 한 번에.
+          <Button onClick={handleDeferredNext}>
             {isLast ? "제출하고 결과 보기" : "다음 문제"}
           </Button>
         ) : submitted ? (
