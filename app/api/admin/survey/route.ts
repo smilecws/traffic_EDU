@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { Timestamp, type Query } from "firebase-admin/firestore";
 import { ADMIN_COOKIE, verifySessionValue } from "@/lib/server/adminAuth";
 import { getAdminDb } from "@/lib/server/firebaseAdmin";
-import { DATE_PATTERN, kstDayBoundary } from "@/lib/utils/kstDate";
+import { isValidDate, kstDayBoundary } from "@/lib/utils/kstDate";
 
 /**
  * 관리자 전용 — 교육 만족도 응답 집계.
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         { status: 400 },
       );
     }
-    if (!DATE_PATTERN.test(from) || !DATE_PATTERN.test(to)) {
+    if (!isValidDate(from) || !isValidDate(to)) {
       return NextResponse.json(
         { error: "날짜 형식이 올바르지 않습니다." },
         { status: 400 },

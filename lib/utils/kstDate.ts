@@ -8,11 +8,37 @@
 /** KST 오프셋(ms). */
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-/** `yyyy-MM-dd` 형식 검사식. */
-export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * `yyyy-MM-dd` 형식 검사식 — 월 01~12, 일 01~31까지만 통과한다.
+ *
+ * 형식만 보는 검사라 2월 31일처럼 **달에 없는 날**은 걸러내지 못한다.
+ * 조회 조건을 받는 자리에서는 `isValidDate`를 써야 한다.
+ */
+export const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-/** `yyyy-MM` 형식 검사식. */
-export const MONTH_PATTERN = /^\d{4}-\d{2}$/;
+/** `yyyy-MM` 형식 검사식 — 월 01~12만 통과한다. */
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * 실제로 달력에 있는 날짜인지 (`yyyy-MM-dd`).
+ *
+ * 형식 검사만으로는 모자란다. 예전에는 `\d{2}`만 봤기 때문에 `2026-13-45`나
+ * `2026-02-31`이 그대로 통과했고, `Date.UTC`가 그걸 조용히 다음 달로 굴려
+ * **다른 기간의 집계를 요청한 기간의 것처럼** 돌려줬다(2026-02-31 → 3월 3일).
+ * 틀린 입력은 틀렸다고 답해야 한다.
+ */
+export function isValidDate(value: string): boolean {
+  if (!DATE_PATTERN.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  // 윤년·30일 달 — 굴러가지 않고 같은 날로 돌아오는지 확인한다.
+  const probe = new Date(Date.UTC(y, m - 1, d));
+  return probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d;
+}
+
+/** 실제로 있는 달인지 (`yyyy-MM`). */
+export function isValidMonth(value: string): boolean {
+  return MONTH_PATTERN.test(value);
+}
 
 /**
  * `yyyy-MM-dd` → 그 날의 KST 하루 경계(Date).

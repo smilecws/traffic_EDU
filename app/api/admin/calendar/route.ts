@@ -7,7 +7,7 @@ import {
   type SessionRecord,
 } from "@/lib/server/sessionRegistry";
 import {
-  MONTH_PATTERN,
+  isValidMonth,
   kstMonthBoundary,
   toKstDateString,
 } from "@/lib/utils/kstDate";
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
   }
 
   const month = request.nextUrl.searchParams.get("month") ?? "";
-  if (!MONTH_PATTERN.test(month)) {
+  if (!isValidMonth(month)) {
     return NextResponse.json(
       { error: "월 형식이 올바르지 않습니다(yyyy-MM)." },
       { status: 400 },
