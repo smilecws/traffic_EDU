@@ -533,8 +533,39 @@ function printBreakdown(sessions, questions) {
     }
   }
 
+  // 문항당 응답 수 분포.
+  //
+  // **Top 50이 왜 얇은지가 여기서 보인다.** 분야별 응답 수는 수백~수천으로 커
+  // 보이지만 그건 그 분야 문항 전체를 합친 값이고, 문항 하나가 받는 응답은
+  // 훨씬 적다. 거기에 공개 집계(aggregate.mjs)는 최소 응답 1건에서 오답률
+  // 내림차순으로 정렬하므로, 2/2=100%가 22/31=71%를 이긴다 — 분모가 작은
+  // 문항이 구조적으로 상위를 차지한다(작은 표본이 극단값을 낸다).
+  const attemptsList = [...perQuestion.values()].map((v) => v.attempts);
+  const totalAttempts = attemptsList.reduce((n, a) => n + a, 0);
+  const buckets = [
+    ["1~2건", (a) => a <= 2],
+    ["3~5건", (a) => a >= 3 && a <= 5],
+    ["6~9건", (a) => a >= 6 && a <= 9],
+    ["10~19건", (a) => a >= 10 && a <= 19],
+    ["20건 이상", (a) => a >= 20],
+  ];
+
   console.log("");
-  console.log(`응답이 1건이라도 있는 문항: ${perQuestion.size}개`);
+  console.log("문항당 응답 수 분포:");
+  for (const [label, test] of buckets) {
+    const n = attemptsList.filter(test).length;
+    const share = Math.round((n / attemptsList.length) * 100);
+    console.log(
+      `  ${label.padEnd(10)} ${String(n).padStart(4)}개 문항  ` +
+        `(${String(share).padStart(2)}%)  ${"▪".repeat(Math.round(share / 2))}`,
+    );
+  }
+  console.log("");
+  console.log(
+    `응답이 1건이라도 있는 문항 ${perQuestion.size}개 · ` +
+      `문항당 평균 ${(totalAttempts / attemptsList.length).toFixed(1)}건 · ` +
+      `최대 ${Math.max(...attemptsList)}건`,
+  );
 }
 
 /** 오답률 요약 — 예행연습에서 "그럴듯한지"를 눈으로 확인하는 용도. */

@@ -5,6 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { resolveMinAttempts } from "./minAttempts.mjs";
 
 /**
  * 분야를 차트에 올릴 최소 응답 수.
@@ -23,17 +24,13 @@ export const CATEGORY_MIN_ATTEMPTS = 3;
  * 실행마다 넘길 수 있게 둬서, 쌓이기 전에도 낮춰 확인할 수 있게 한다.
  *
  * 1 미만이거나 숫자가 아니면 기본값을 쓴다 — 0이면 분모가 0인 분야가 들어온다.
+ * 검증 규칙은 Top N 임계값과 공유한다(`minAttempts.mjs`).
  */
 export function resolveCategoryMinAttempts(raw) {
-  if (raw == null || raw === "") return CATEGORY_MIN_ATTEMPTS;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1) {
-    console.warn(
-      `CATEGORY_MIN_ATTEMPTS 값이 올바르지 않습니다(${raw}) — 기본값 ${CATEGORY_MIN_ATTEMPTS}을 씁니다.`,
-    );
-    return CATEGORY_MIN_ATTEMPTS;
-  }
-  return parsed;
+  return resolveMinAttempts(raw, {
+    fallback: CATEGORY_MIN_ATTEMPTS,
+    name: "CATEGORY_MIN_ATTEMPTS",
+  });
 }
 
 /**

@@ -10,6 +10,13 @@ on:
     - cron: "0 21 * * *"
   workflow_dispatch:
     inputs:
+      min_attempts:
+        # 기본 기준(10)은 응답이 모인 상태를 전제한다. 데이터가 얇으면 Top 50이
+        # 통째로 비는데, 그게 "집계가 고장났다"와 구별되지 않아서 낮출 수 있게 둔다.
+        # 반대로 너무 낮추면 분모 1~2건짜리가 오답률 100%로 상위를 독점한다.
+        description: "Top 50에 올릴 문항 최소 응답 수 (비우면 기본값 10)"
+        required: false
+        type: string
       category_min_attempts:
         # 데이터가 얇을 때 기본 기준(3)으로는 분야 차트가 통째로 빈다 —
         # 그게 "집계가 고장났다"와 구별되지 않아서, 수동 실행에서 낮춰 볼 수 있게 둔다.
@@ -41,6 +48,7 @@ jobs:
         working-directory: tool
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MIN_ATTEMPTS: ${{ inputs.min_attempts }}
           CATEGORY_MIN_ATTEMPTS: ${{ inputs.category_min_attempts }}
 
       - name: Publish aggregates.json to data-aggregates branch

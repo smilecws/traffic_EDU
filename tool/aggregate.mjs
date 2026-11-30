@@ -24,22 +24,28 @@ import {
   loadCategoryMap,
   resolveCategoryMinAttempts,
 } from "./categoryAggregate.mjs";
+import { resolveMinAttempts } from "./minAttempts.mjs";
 
 const TOP_N = 50;
+
 /**
- * 집계에 넣을 최소 응답 수. 이보다 적게 풀린 문항은 Top에서 뺀다.
+ * 집계에 넣을 최소 응답 수(기본값). 이보다 적게 풀린 문항은 Top에서 뺀다.
  *
- * **당분간 1로 둔다(사실상 전체).** 2026-11-30 문제 세트를 1136문항으로
- * 교체하면서 answer_logs를 전부 비웠다. 지금 올리면 통계가 통째로 비어 버린다.
+ * **예전에는 1이었다. 그래서 Top 50이 "가장 많이 틀린 문항"이 아니라 "응답이
+ * 가장 적은 문항" 목록이었다.** 정렬이 오답률 내림차순이므로 `2/2 = 100%`가
+ * `22/31 = 71%`를 이긴다. 분모가 작을수록 극단값이 나오기 쉬워서, 임계값이
+ * 낮으면 분모 1~2건짜리가 구조적으로 상위를 독점한다. 실제로 1로 발행한 파일의
+ * 1위는 응답 1건·오답 1건인 문항이었다.
  *
- * 1이면 1명만 틀려도 오답률 100%로 올라오므로 순위가 튄다 — 그건 데이터가
- * 쌓이기 전까지 받아들이는 비용이다. 응답이 충분히 모이면(문항당 수십 건) 5로
- * 올려 순위를 안정시킨다.
+ * 10은 응답이 모인 상태를 기준으로 잡은 값이다. 데이터가 얇은 시기에 이 값을
+ * 그대로 쓰면 Top이 통째로 비는데, 그때는 환경변수 MIN_ATTEMPTS로 낮춰
+ * 실행한다(워크플로의 수동 실행 입력). 임계값을 상수로 못박지 않는 이유는
+ * 분야 차트(CATEGORY_MIN_ATTEMPTS)와 같다 — `minAttempts.mjs` 참고.
  *
- * 관리자 화면의 최소 응답 수(MIN_ATTEMPTS_OPTIONS)는 교수자가 직접 고르는
- * 별개 값이다 — 여기를 바꿔도 그쪽은 영향받지 않는다.
+ * 관리자 화면의 최소 응답 수(MIN_ATTEMPTS_OPTIONS)는 교수자가 화면에서 직접
+ * 고르는 별개 값이다 — 여기를 바꿔도 그쪽은 영향받지 않는다.
  */
-const MIN_ATTEMPTS = 1;
+const DEFAULT_MIN_ATTEMPTS = 10;
 
 function loadCredential() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -89,10 +95,15 @@ async function main() {
     }
   });
 
-  // MIN_ATTEMPTS 필터 후 오답률 산출
+  // 최소 응답 수 필터 후 오답률 산출
+  const minAttempts = resolveMinAttempts(process.env.MIN_ATTEMPTS, {
+    fallback: DEFAULT_MIN_ATTEMPTS,
+    name: "MIN_ATTEMPTS",
+  });
+
   const candidates = [];
   for (const [questionId, attemptCount] of attempts.entries()) {
-    if (attemptCount < MIN_ATTEMPTS) continue;
+    if (attemptCount < minAttempts) continue;
     const wrongCount = wrong.get(questionId) ?? 0;
     const wrongRate = Math.round((wrongCount / attemptCount) * 10000) / 10000;
     candidates.push({
@@ -130,7 +141,7 @@ async function main() {
   const output = {
     updatedAt: new Date().toISOString(),
     totalSessions: snapshot.size,
-    minAttempts: MIN_ATTEMPTS,
+    minAttempts,
     categoryMinAttempts,
     categories,
     top,
@@ -138,7 +149,7 @@ async function main() {
   writeFileSync(outPath, JSON.stringify(output, null, 2) + "\n", "utf8");
 
   console.log(`총 answer_logs 문서 수: ${snapshot.size}`);
-  console.log(`후보 questionId 수(attempts >= ${MIN_ATTEMPTS}): ${candidates.length}`);
+  console.log(`후보 questionId 수(attempts >= ${minAttempts}): ${candidates.length}`);
   if (top.length > 0) {
     const t = top[0];
     console.log(
