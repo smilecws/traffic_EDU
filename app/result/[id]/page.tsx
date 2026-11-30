@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Question } from "@/lib/types";
+import { defersFeedback } from "@/lib/utils/quizMode";
 import { useQuestions } from "@/lib/hooks/useQuestions";
 import { useSessionResult } from "@/lib/hooks/useSessionResult";
 import { useStats } from "@/lib/hooks/useStats";
@@ -110,6 +111,15 @@ export default function ResultPage() {
 
   // 모의고사 합격/불합격 배너 데이터
   const isMock = meta?.mode === "mock";
+
+  /**
+   * 전체 문제 리뷰를 보여줄지 — 푸는 동안 정답을 못 본 모드만.
+   *
+   * 오답만 보여 주면 맞힌 문제의 해설을 볼 기회가 아예 없다. 반대로 문제 풀기·
+   * 순서대로는 문제마다 정답과 해설을 이미 봤으니, 결과에서는 틀린 것만 모아
+   * 주는 쪽이 짧고 쓸모 있다. 판단은 풀이 화면과 같은 함수를 쓴다.
+   */
+  const showFullReview = defersFeedback(meta?.mode);
   const passScore = meta?.passScore ?? 0;
   const passed = result.scorePercent >= passScore;
   const licenseLabel = meta?.licenseId
@@ -181,8 +191,8 @@ export default function ResultPage() {
         </Card>
       </section>
 
-      {/* 모의고사: 전체 문제 리뷰 (문제·내 선택·정답·해설). 그 외: 오답 목록만. */}
-      {isMock ? (
+      {/* 채점을 미룬 모드: 전체 문제 리뷰(문제·내 선택·정답·해설). 그 외: 오답만. */}
+      {showFullReview ? (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold text-slate-900">
             전체 문제 리뷰 {review.length}문제
