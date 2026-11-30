@@ -86,10 +86,10 @@ export default function ResultPage() {
   if (!detail) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-16 md:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-foreground">
           결과를 찾을 수 없습니다
         </h1>
-        <p className="text-sm text-slate-600 leading-relaxed">
+        <p className="text-sm text-muted leading-relaxed">
           저장된 세션 결과가 없습니다. 새 퀴즈를 풀어 보세요.
         </p>
         <div>
@@ -135,7 +135,7 @@ export default function ResultPage() {
           type="button"
           onClick={() => router.back()}
           aria-label="뒤로"
-          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
+          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground-soft transition-colors hover:bg-surface-alt"
         >
           <ArrowLeft size={24} strokeWidth={1.5} />
         </button>
@@ -146,23 +146,23 @@ export default function ResultPage() {
         <Card
           className={
             passed
-              ? "space-y-1 border-emerald-200 bg-emerald-50"
-              : "space-y-1 border-red-200 bg-red-50"
+              ? "space-y-1 border-success/40 bg-success-tint"
+              : "space-y-1 border-danger/30 bg-danger-tint"
           }
         >
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-sm font-medium text-muted">
             {licenseLabel} 모의고사
           </p>
           <p
             className={
               passed
-                ? "text-2xl font-bold text-emerald-600"
-                : "text-2xl font-bold text-red-600"
+                ? "text-2xl font-bold text-success-ink"
+                : "text-2xl font-bold text-danger-ink"
             }
           >
             {passed ? "합격" : "불합격"}
           </p>
-          <p className="text-sm text-slate-600 tabular-nums">
+          <p className="text-sm text-muted tabular-nums">
             합격 기준 {passScore}점 / 내 점수 {result.scorePercent}점
           </p>
         </Card>
@@ -170,13 +170,13 @@ export default function ResultPage() {
 
       {/* 점수 요약 */}
       <section className="space-y-4">
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
+        <h1 className="text-3xl md:text-4xl font-bold text-foreground">
           퀴즈 결과
         </h1>
-        <Card className="space-y-4 border-border bg-white">
+        <Card className="space-y-4 border-border bg-surface">
           <div className="flex items-end justify-between">
-            <span className="text-sm text-slate-600">정답률</span>
-            <span className="tabular-nums font-mono text-3xl font-bold text-emerald-700">
+            <span className="text-sm text-muted">정답률</span>
+            <span className="tabular-nums font-mono text-3xl font-bold text-success-ink">
               {result.scorePercent}%
             </span>
           </div>
@@ -194,7 +194,7 @@ export default function ResultPage() {
       {/* 채점을 미룬 모드: 전체 문제 리뷰(문제·내 선택·정답·해설). 그 외: 오답만. */}
       {showFullReview ? (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-foreground">
             전체 문제 리뷰 {review.length}문제
           </h2>
           <div className="space-y-4">
@@ -219,12 +219,12 @@ export default function ResultPage() {
         </section>
       ) : (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-foreground">
             오답 {wrongs.length}문제
           </h2>
           {wrongs.length === 0 ? (
-          <Card className="border-border bg-white">
-            <p className="text-sm text-slate-600 leading-relaxed">
+          <Card className="border-border bg-surface">
+            <p className="text-sm text-muted leading-relaxed">
               틀린 문제가 없습니다. 완벽합니다!
             </p>
           </Card>
@@ -244,10 +244,10 @@ export default function ResultPage() {
               return (
                 <Card
                   key={w.questionId}
-                  className="space-y-4 border-border bg-white"
+                  className="space-y-4 border-border bg-surface"
                 >
                   <Badge variant="info">{q.number}번</Badge>
-                  <p className="text-base font-medium text-slate-900 leading-relaxed">
+                  <p className="text-base font-medium text-foreground leading-relaxed">
                     {q.question}
                   </p>
                   <div className="space-y-2 text-sm">
@@ -255,7 +255,7 @@ export default function ResultPage() {
                       <Badge variant="danger" className="shrink-0">
                         내 답
                       </Badge>
-                      <span className="text-slate-600">
+                      <span className="text-muted">
                         {mine || "(선택 없음)"}
                       </span>
                     </div>
@@ -263,12 +263,12 @@ export default function ResultPage() {
                       <Badge variant="success" className="shrink-0">
                         정답
                       </Badge>
-                      <span className="text-slate-600">{correct || "-"}</span>
+                      <span className="text-muted">{correct || "-"}</span>
                     </div>
                   </div>
                   <div className="rounded-lg border border-border bg-surface-alt p-4">
                     <p className="text-xs font-medium text-subtle">해설</p>
-                    <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1 text-sm text-muted leading-relaxed">
                       {q.explanation}
                     </p>
                   </div>

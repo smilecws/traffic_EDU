@@ -16,7 +16,7 @@ export function ComparisonTable({ headers, rows }: ComparisonTableProps) {
             {headers.map((h, i) => (
               <th
                 key={i}
-                className="border-b border-border px-3 py-2 text-xs font-medium text-slate-700"
+                className="border-b border-border px-3 py-2 text-xs font-medium text-foreground-soft"
               >
                 {h}
               </th>
@@ -29,7 +29,7 @@ export function ComparisonTable({ headers, rows }: ComparisonTableProps) {
               {row.map((cell, ci) => (
                 <td
                   key={ci}
-                  className="px-3 py-2 align-top text-xs text-slate-600 sm:text-sm"
+                  className="px-3 py-2 align-top text-xs text-muted sm:text-sm"
                 >
                   {cell}
                 </td>

@@ -89,7 +89,7 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
       <span className="mt-0.5 text-subtle">{icon}</span>
       <div className="flex-1">
         <p className="text-xs font-medium text-subtle">{label}</p>
-        <p className="text-sm text-slate-700 leading-relaxed">{value}</p>
+        <p className="text-sm text-foreground-soft leading-relaxed">{value}</p>
       </div>
     </div>
   );
@@ -109,9 +109,9 @@ export default function PrepGuidePage() {
         {SECTIONS.map((s) => (
           <article
             key={s.title}
-            className="rounded-2xl bg-white border border-border p-5 shadow-sm space-y-3"
+            className="rounded-2xl bg-surface border border-border p-5 shadow-sm space-y-3"
           >
-            <h2 className="text-base font-semibold text-slate-900">{s.title}</h2>
+            <h2 className="text-base font-semibold text-foreground">{s.title}</h2>
             <div className="space-y-2.5">
               <InfoRow
                 icon={<FileText {...iconProps} />}
@@ -136,7 +136,7 @@ export default function PrepGuidePage() {
             </div>
             {s.note && (
               <div className="rounded-lg bg-surface-alt border border-border p-3">
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   {s.note}
                 </p>
               </div>
@@ -146,10 +146,10 @@ export default function PrepGuidePage() {
       </section>
 
       {/* 기타 정보 */}
-      <section className="rounded-2xl bg-white border border-border p-5 shadow-sm">
+      <section className="rounded-2xl bg-surface border border-border p-5 shadow-sm">
         <div className="flex gap-2.5">
           <Info size={16} strokeWidth={1.5} className="mt-0.5 text-subtle" />
-          <div className="space-y-1 text-sm text-slate-700 leading-relaxed">
+          <div className="space-y-1 text-sm text-foreground-soft leading-relaxed">
             <p>고객센터: 1577-1120 (수화상담 107)</p>
             <p className="text-muted">담당: 한국도로교통공단 면허시험처</p>
           </div>

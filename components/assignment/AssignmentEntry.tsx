@@ -37,20 +37,20 @@ export function AssignmentEntry() {
       <button
         type="button"
         onClick={() => router.push("/quiz/play?mode=assigned")}
-        className="flex w-full items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-left transition-shadow hover:shadow-md"
+        className="flex w-full items-center gap-3 rounded-2xl border border-brand/40 bg-brand-tint p-4 text-left transition-shadow hover:shadow-md"
       >
         <IconTile color="violet">
           <ClipboardList {...iconProps} />
         </IconTile>
         <div className="flex-1">
-          <p className="text-base font-semibold text-slate-900">
+          <p className="text-base font-semibold text-foreground">
             이번 교육 문제
           </p>
           <p className="text-xs text-muted">
             {count}문제 · 교수자가 지정한 문제입니다
           </p>
         </div>
-        <ChevronRight size={20} strokeWidth={1.5} className="text-violet-400" />
+        <ChevronRight size={20} strokeWidth={1.5} className="text-brand-strong" />
       </button>
     </section>
   );

@@ -46,8 +46,8 @@ export function SurveyResultCard({
   if (survey.responses === 0) {
     return (
       <Card className="space-y-1">
-        <h2 className="text-sm font-semibold text-slate-900">만족도 조사</h2>
-        <p className="text-sm leading-relaxed text-slate-600">
+        <h2 className="text-sm font-semibold text-foreground">만족도 조사</h2>
+        <p className="text-sm leading-relaxed text-muted">
           이 조건에서는 만족도 응답이 없습니다.
         </p>
         <p className="text-xs leading-relaxed text-subtle">
@@ -61,7 +61,7 @@ export function SurveyResultCard({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-slate-900">만족도 조사</h2>
+        <h2 className="text-base font-semibold text-foreground">만족도 조사</h2>
         <Button variant="ghost" size="sm" onClick={handleDownload}>
           <Download size={16} strokeWidth={1.5} />
           CSV
@@ -71,8 +71,8 @@ export function SurveyResultCard({
       {/* 요약 */}
       <Card className="space-y-3">
         <div className="flex items-end justify-between">
-          <span className="text-sm text-slate-600">전체 평균</span>
-          <span className="font-mono text-4xl font-bold tabular-nums text-violet-600">
+          <span className="text-sm text-muted">전체 평균</span>
+          <span className="font-mono text-4xl font-bold tabular-nums text-brand-strong">
             {survey.overallAverage?.toFixed(2) ?? "–"}
             <span className="text-base font-medium text-subtle"> / 5</span>
           </span>
@@ -86,10 +86,10 @@ export function SurveyResultCard({
       {survey.items.map((item) => (
         <Card key={item.id} className="space-y-2">
           <div className="flex items-start justify-between gap-3">
-            <p className="min-w-0 flex-1 text-sm text-slate-700">
+            <p className="min-w-0 flex-1 text-sm text-foreground-soft">
               {item.label}
             </p>
-            <span className="shrink-0 font-mono text-lg font-semibold tabular-nums text-slate-900">
+            <span className="shrink-0 font-mono text-lg font-semibold tabular-nums text-foreground">
               {item.average?.toFixed(2) ?? "–"}
             </span>
           </div>
@@ -116,20 +116,20 @@ export function SurveyResultCard({
       {/* 주관식 */}
       <Card className="space-y-2">
         <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">주관식 의견</h3>
+          <h3 className="text-sm font-semibold text-foreground">주관식 의견</h3>
           <span className="text-xs tabular-nums text-subtle">
             {survey.comments.length}건
           </span>
         </div>
 
         {survey.comments.length === 0 ? (
-          <p className="text-sm text-slate-600">적어 준 의견이 없습니다.</p>
+          <p className="text-sm text-muted">적어 준 의견이 없습니다.</p>
         ) : (
           <ul className="space-y-2">
             {survey.comments.map((comment, i) => (
               <li
                 key={i}
-                className="rounded-xl bg-surface-alt px-3 py-2 text-sm leading-relaxed text-slate-700"
+                className="rounded-xl bg-surface-alt px-3 py-2 text-sm leading-relaxed text-foreground-soft"
               >
                 {comment}
               </li>

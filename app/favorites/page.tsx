@@ -46,7 +46,7 @@ export default function FavoritesPage() {
           <Button disabled>즐겨찾기 문제 풀기</Button>
         </div>
         <Card className="space-y-4">
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             아직 즐겨찾기한 문제가 없습니다. 퀴즈를 풀면서 중요하거나 약한
             문제를 즐겨찾기에 담아 복습하세요.
           </p>
@@ -62,7 +62,7 @@ export default function FavoritesPage() {
     <main className="mx-auto w-full max-w-md px-4 py-6 space-y-5">
       <PageHeader title="즐겨찾기" />
 
-      <p className="text-sm text-slate-600 leading-relaxed">
+      <p className="text-sm text-muted leading-relaxed">
         즐겨찾기한 문제 {items.length}개입니다.
       </p>
 
@@ -90,13 +90,13 @@ export default function FavoritesPage() {
                   type="button"
                   onClick={() => toggleFavorite(fav.questionId)}
                   aria-label="즐겨찾기 해제"
-                  className="rounded-md p-1 text-amber-500 transition-colors hover:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="rounded-md p-1 text-warning transition-colors hover:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <Star strokeWidth={1.5} className="h-5 w-5 fill-amber-500" />
+                  <Star strokeWidth={1.5} className="h-5 w-5 fill-warning" />
                 </button>
               </div>
 
-              <p className="text-base font-medium text-slate-900 leading-relaxed">
+              <p className="text-base font-medium text-foreground leading-relaxed">
                 {q.question}
               </p>
 
@@ -104,12 +104,12 @@ export default function FavoritesPage() {
                 <Badge variant="success" className="shrink-0">
                   정답
                 </Badge>
-                <span className="text-slate-600">{correct || "-"}</span>
+                <span className="text-muted">{correct || "-"}</span>
               </div>
 
               <div className="rounded-lg border border-border bg-surface-alt p-4">
                 <p className="text-xs font-medium text-subtle">해설</p>
-                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-1 text-sm text-muted leading-relaxed">
                   {q.explanation}
                 </p>
               </div>

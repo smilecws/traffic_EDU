@@ -306,7 +306,7 @@ export function IssueSessionCard({
     <div className="space-y-5">
       <Card className="space-y-3">
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-slate-900">교육반 관리</h2>
+          <h2 className="text-sm font-semibold text-foreground">교육반 관리</h2>
           <p className="text-xs leading-relaxed text-subtle">
             교육 시작 전에 발급하고 QR을 띄우세요. 코드는 서버가 만듭니다 — 같은
             날 다른 회차와 겹치거나 오타로 통계가 쪼개지지 않습니다.
@@ -314,7 +314,7 @@ export function IssueSessionCard({
         </div>
 
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-medium text-muted">
             교육반 · 교수자{" "}
             <span className="font-normal text-subtle">(선택)</span>
           </span>
@@ -325,7 +325,7 @@ export function IssueSessionCard({
               setError(null);
             }}
             placeholder="예: 음주반 / 홍길동 교수자"
-            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
           />
         </label>
 
@@ -340,10 +340,10 @@ export function IssueSessionCard({
             type="checkbox"
             checked={survey}
             onChange={(e) => setSurveyDraft(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-violet-600"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-brand-strong"
           />
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
               <MessageSquareHeart size={15} strokeWidth={1.5} />
               만족도 조사 함께 받기
             </span>
@@ -358,7 +358,7 @@ export function IssueSessionCard({
         <div
           className={cn(
             "rounded-xl border transition-colors",
-            assign ? "border-violet-300 bg-violet-50/40" : "border-border",
+            assign ? "border-brand bg-brand-tint/40" : "border-border",
           )}
         >
           <label className="flex cursor-pointer items-start gap-2.5 p-3">
@@ -369,10 +369,10 @@ export function IssueSessionCard({
                 setAssign(e.target.checked);
                 setError(null);
               }}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-violet-600"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-strong"
             />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                 <ListChecks size={15} strokeWidth={1.5} />
                 지정한 문제만 출제하기
               </span>
@@ -384,11 +384,11 @@ export function IssueSessionCard({
           </label>
 
           {assign && (
-            <div className="space-y-3 border-t border-violet-200/70 p-3">
+            <div className="space-y-3 border-t border-brand/40 p-3">
               {/* 고른 문제 요약 */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-xs font-medium text-muted">
                     {picks.length === 0
                       ? "고른 문제가 없습니다"
                       : `${picks.length}문제 선택`}
@@ -411,7 +411,7 @@ export function IssueSessionCard({
 
               {/* 세트 보관함 */}
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-600">
+                <span className="text-xs font-medium text-muted">
                   저장한 세트
                 </span>
                 {!setsLoaded && (
@@ -420,7 +420,7 @@ export function IssueSessionCard({
                   </div>
                 )}
                 {setsLoaded && setsError && (
-                  <p className="text-xs text-red-700">{setsError}</p>
+                  <p className="text-xs text-danger-ink">{setsError}</p>
                 )}
                 {setsLoaded && !setsError && sets.length === 0 && (
                   <p className="text-xs text-subtle">
@@ -438,9 +438,9 @@ export function IssueSessionCard({
                             setPicks(item.picks);
                             setManualNotice(null);
                           }}
-                          className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-left transition-colors hover:bg-surface-alt"
+                          className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-alt"
                         >
-                          <span className="block truncate text-sm text-slate-900">
+                          <span className="block truncate text-sm text-foreground">
                             {item.name}
                           </span>
                           <span className="text-xs text-subtle">
@@ -451,7 +451,7 @@ export function IssueSessionCard({
                           type="button"
                           aria-label={`${item.name} 세트 지우기`}
                           onClick={() => void handleDeleteSet(item.id)}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-subtle transition-colors hover:bg-surface-alt hover:text-red-500"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-subtle transition-colors hover:bg-surface-alt hover:text-danger-ink"
                         >
                           <Trash2 size={15} strokeWidth={1.5} />
                         </button>
@@ -463,7 +463,7 @@ export function IssueSessionCard({
 
               {/* 번호 직접 입력 */}
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-600">
+                <span className="text-xs font-medium text-muted">
                   번호로 입력{" "}
                   <span className="font-normal text-subtle">
                     (종이에 추려 왔을 때)
@@ -475,7 +475,7 @@ export function IssueSessionCard({
                     onChange={(e) => setManual(e.target.value)}
                     placeholder="예: 12, 45, 101-110"
                     aria-label="지정 문제 번호"
-                    className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
                   />
                   <Button
                     variant="secondary"
@@ -507,12 +507,12 @@ export function IssueSessionCard({
         </Button>
 
         {missingPicks && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-warning-ink">
             지정 출제를 켰습니다 — 출제할 문제를 고른 뒤 발급해 주세요.
           </p>
         )}
 
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p className="text-sm text-danger-ink">{error}</p>}
       </Card>
 
       <GroupLinkCard
@@ -522,7 +522,7 @@ export function IssueSessionCard({
       />
 
       <Card className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-900">최근 발급</h2>
+        <h2 className="text-sm font-semibold text-foreground">최근 발급</h2>
         <p className="text-xs leading-relaxed text-subtle">
           서버에 등록된 회차입니다. 기기를 바꿔도 그대로 보이고, 누르면 QR을 다시
           띄웁니다.
@@ -535,7 +535,7 @@ export function IssueSessionCard({
         )}
 
         {!listLoading && listError && (
-          <p className="text-sm text-red-700">{listError}</p>
+          <p className="text-sm text-danger-ink">{listError}</p>
         )}
 
         {!listLoading && !listError && sessions.length === 0 && (
@@ -552,12 +552,12 @@ export function IssueSessionCard({
                   className={cn(
                     "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
                     entry.code === code
-                      ? "border-violet-400 bg-violet-50"
+                      ? "border-brand-strong bg-brand-tint"
                       : "border-border hover:bg-surface-alt",
                   )}
                 >
                   <span className="min-w-0 flex-1">
-                    <code className="block truncate text-sm text-slate-900">
+                    <code className="block truncate text-sm text-foreground">
                       {entry.code}
                     </code>
                     <span className="text-xs text-subtle">
@@ -577,7 +577,7 @@ export function IssueSessionCard({
                   aria-label={`${entry.code} 회차 삭제`}
                   disabled={deletingCode !== null}
                   onClick={() => void handleDeleteSession(entry)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-subtle transition-colors hover:bg-surface-alt hover:text-red-500 disabled:opacity-50"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-subtle transition-colors hover:bg-surface-alt hover:text-danger-ink disabled:opacity-50"
                 >
                   {deletingCode === entry.code ? (
                     <Spinner label="삭제 중" className="h-4 w-4" />
@@ -595,7 +595,7 @@ export function IssueSessionCard({
             role="status"
             className={cn(
               "text-xs",
-              deleteNotice.tone === "ok" ? "text-muted" : "text-red-700",
+              deleteNotice.tone === "ok" ? "text-muted" : "text-danger-ink",
             )}
           >
             {deleteNotice.text}

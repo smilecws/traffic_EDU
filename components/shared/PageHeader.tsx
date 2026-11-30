@@ -46,11 +46,11 @@ export function PageHeader({ title, onBack, parentHref = "/" }: PageHeaderProps)
         type="button"
         onClick={handleBack}
         aria-label="뒤로 가기"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground-soft transition-colors hover:bg-surface-alt"
       >
         <ArrowLeft size={24} strokeWidth={1.5} />
       </button>
-      <h1 className="flex-1 text-center text-lg font-bold text-slate-900">
+      <h1 className="flex-1 text-center text-lg font-bold text-foreground">
         {title}
       </h1>
       {/* 시각적 균형용 빈 공간 — 타이틀 가운데 정렬 */}

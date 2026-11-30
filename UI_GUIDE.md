@@ -2,191 +2,189 @@
 
 초심찾기 도로교통법의 화면 기준.
 
-> 이 문서는 원래 코드 주석(`UI_GUIDE …`)이 가리키던 문서가 저장소에 없어서,
-> **현재 코드에서 거꾸로 읽어 내 다시 쓴 것**이다. 근거는 `app/globals.css`와
-> `components/shared/`. 코드와 이 문서가 다르면 지금은 코드가 맞다 — 고칠 때는 둘을 같이 고친다.
+근거 코드는 `app/globals.css`(색 토큰)와 `components/shared/`(공용 컴포넌트).
+코드와 이 문서는 함께 고친다.
 
 ---
 
-## 1. 원칙
+## 1. 방향 — "차분한 자연색"
 
-- **라이트 테마 하나.** 라벤더 바탕 위에 불투명한 흰 카드.
-- **금지:** glass morphism(반투명·블러 면), gradient text(글자 그라데이션), 네온 글로우.
-- **그라데이션은 두 곳에만:** 아이콘 타일, 진행 막대(브랜드 면). 카드·버튼·배경 면에는 쓰지 않는다
-  (페이지 배경의 은은한 원형 그라데이션은 예외 — `globals.css`의 `body`).
+- 따뜻한 미색 바탕 위에, **옅은 자연색으로 칠한 둥근 카드**를 얹는다.
+- 주색은 **세이지 그린**, 보조는 더스티 블루·샌드·모브 같은 낮은 채도의 색.
+- 시험 공부 앱이라도 화면은 조용하게: 큰 여백, 둥근 모서리, 거의 없는 그림자.
+- **금지:** 그라데이션 면(아이콘·버튼·막대 포함), glass morphism(반투명·블러), gradient text, 네온 글로우, 이모지 아이콘.
+  유일한 예외는 페이지 바탕의 아주 옅은 원형 그라데이션(`body`).
 - **애니메이션:** fade in, slide up만. 회전은 로딩 스피너에만.
-- 모바일 우선. 한 줄(single column) 화면.
+- 모바일 우선, 한 줄(single column) 화면.
+- **분위기는 부드럽게, 글자는 또렷하게.** 모든 글자는 놓이는 면 위에서 4.5:1 이상(§2 표의 값은 이 기준을 통과한 것만 있다).
 
 ## 2. 색
 
-`app/globals.css`의 `@theme` 토큰. 컴포넌트에서는 `border-[#ebe9f5]`처럼 값을 직접 쓰지 않고
-토큰 클래스를 쓴다: `border-border`, `divide-border`, `bg-border`, `bg-surface-alt`, `bg-brand`, `text-muted`, `text-subtle`.
+`app/globals.css`의 `@theme` 토큰. 컴포넌트에서는 색 값(`#e6e0d5`)이나 Tailwind 기본 팔레트(`slate-500`, `violet-600`)를
+직접 쓰지 않고 **토큰 클래스**를 쓴다: `bg-surface`, `border-border`, `text-muted`, `bg-brand-strong`, `bg-tile-green` …
 
 ### 바탕과 면
 
 | 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `background` | `#f3f2fb` | 페이지 바탕 (라벤더) |
-| `surface` | `#ffffff` | 카드·타일·시트. 항상 불투명 |
-| `surface-alt` | `#f5f4fb` | 보조 면: 해설 상자, 상황 설명, hover 바탕 |
-| `border` | `#ebe9f5` | 카드 테두리, 구분선, 진행 막대 바탕 |
+| `background` | `#f4f1ea` | 페이지 바탕 (따뜻한 미색) |
+| `surface` | `#fcfbf8` | 중립 카드, 시트, 탭바, 입력칸. 항상 불투명 |
+| `surface-alt` | `#f0ece4` | 보조 면: 해설 상자, 상황 설명, hover 바탕, 제출 후 나머지 선택지 |
+| `border` | `#e6e0d5` | 중립 카드 테두리, 구분선, 진행 막대 바탕 |
+| `border-strong` | `#d4ccbe` | 시트 손잡이, 보조 버튼 테두리 |
 
-페이지 바탕(`body`):
-
-```css
-background: radial-gradient(120% 80% at 80% 0%, #eceaf9 0%, #f3f2fb 45%, #f6f6fb 100%);
-background-attachment: fixed;
-```
+페이지 바탕(`body`): `radial-gradient(120% 70% at 85% 0%, #e9eee6 0%, #f4f1ea 50%, #f6f3ed 100%)` — 오른쪽 위가 살짝 세이지빛.
 
 ### 글자
 
-| 토큰 | 값 | Tailwind | 쓰임 |
+| 토큰 | 값 | 쓰임 | 대비 |
 |---|---|---|---|
-| `foreground` | `#0f172a` | `text-slate-900` | 제목, 본문 강조, 카드 제목 |
-| `muted` | `#475569` | `text-muted` | 부제, 본문 설명 |
-| `subtle` | `#606b7e` | `text-subtle` | 보조 라벨, 아이콘, 비활성 |
-| — | `#334155` | `text-slate-700` | 뒤로가기 등 헤더 아이콘 버튼 |
+| `foreground` | `#26302b` | 제목, 카드 제목, 본문 강조 | 바탕 12:1 |
+| `foreground-soft` | `#3a4540` | 헤더 아이콘, 보조 버튼 글자 | 바탕 8.8:1 |
+| `muted` | `#4f5a54` | 부제, 설명. **색 카드 위 글자는 이것** | 바탕 6.4:1, 색 카드 5.6:1+ |
+| `subtle` | `#5f6a64` | 보조 라벨, 비활성. **바탕·중립 카드 위에서만** | 바탕 5.0:1 (색 카드 위 4.4:1 — 쓰지 않는다) |
 
-`muted`·`subtle`은 흰 바탕과 라벤더 바탕(`#f3f2fb`) 모두에서 4.5:1 이상이다.
-회색 글자는 `text-slate-400`/`text-slate-500`을 직접 쓰지 말고 이 토큰을 쓴다.
-
-### 브랜드
-
-| 토큰 | 값 | Tailwind | 쓰임 |
-|---|---|---|---|
-| `brand` | `#8b5cf6` | `violet-500` | 강조 아이콘, 채움 면 (흰 바탕 4.2:1이라 글자에는 쓰지 않는다) |
-| `brand-strong` | `#7c3aed` | `violet-600` | Primary 버튼 바탕, 텍스트 버튼, 눈썹 라벨("초심찾기") |
-
-선택 상태: `violet-50` 바탕 + `violet-400` 테두리 + `violet-700` 글자.
-
-### 의미 색
+### 브랜드 (세이지 그린)
 
 | 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `success` | `#10b981` (emerald-500) | 정답, 완료 |
-| `success-strong` | `#059669` (emerald-600) | 정답 강조 |
-| `danger` | `#ef4444` (red-500) | 오답, 약점, 카운트 뱃지, 시간 부족(1분 이하) |
-| `warning` | `#f59e0b` (amber-500) | 복수 정답 표시, 즐겨찾기 별, 정답률 아이콘 |
-| `info` | `#3b82f6` (blue-500) | 문제 번호 뱃지 |
+| `brand` | `#7d9b88` | 아이콘, 진행 막대 채움, 옅은 테두리. **글자에는 쓰지 않는다** |
+| `brand-strong` | `#4a6b59` | Primary 버튼 바탕(흰 글자 5.9:1), 브랜드 글자("초심찾기"), 선택 테두리 |
+| `brand-deep` | `#3c5949` | Primary hover, 선택 상태 글자, 현재 탭 |
+| `brand-tint` | `#e3ebe2` | 선택 바탕, 현재 탭 알약, 포커스 링 바탕 |
 
-의미 색을 **글자**로 쓸 때는 500 단계가 흰 바탕에서 4.5:1에 못 미치므로 700 단계를 쓴다
-(정답률 숫자: 80% 이상 `emerald-700`, 60% 이상 `amber-700`, 그 아래 `rose-700`, 기록 없음 `subtle` /
-오류 문구·오답률 숫자·시간 부족 타이머 `red-700` / 학습 카드 태그는 Badge처럼 500/15 바탕 + 700 글자).
-500 단계는 아이콘, 채움 면, 테두리에 쓴다.
+포커스 표시: `focus-visible:ring-2 ring-brand` (입력칸은 `focus:border-brand-strong focus:ring-brand-tint`).
+
+### 의미 색
+
+각 의미 색은 세 단계: **fill**(아이콘·테두리·면) / **tint**(옅은 바탕) / **ink**(글자, tint·카드 위 5:1 이상).
+
+| 의미 | fill | tint | ink | 쓰임 |
+|---|---|---|---|---|
+| `success` | `#5f9a7a` | `#e1eee5` | `#2f6249` | 정답, 완료, 높은 정답률 |
+| `danger` | `#b8473d` | `#f7e2df` | `#9b3a31` | 오답, 약점, 오류 문구, 카운트 뱃지(흰 글자), 시간 부족 |
+| `warning` | `#d29a45` | `#f5e9d4` | `#7a5216` | 복수 정답, 즐겨찾기 별, 중간 정답률, 주의 문구 |
+| `info` | `#6f93b0` | `#e0e9f0` | `#3f6380` | 문제 번호 뱃지 |
+
+규칙: 글자는 `text-*-ink`, 아이콘·별은 `text-*`(fill), 바탕은 `bg-*-tint`, 테두리는 `border-*`.
+
+### 분류 색 (카드·아이콘 원)
+
+메뉴·분야·주제를 구분하는 7색. 이름은 코드의 `TileColor` 그대로. 바탕(`tile-<색>`)과 아이콘·글자(`tile-<색>-ink`) 한 쌍.
+
+| color | 느낌 | `tile-<색>` | `tile-<색>-ink` | 대표 쓰임 |
+|---|---|---|---|---|
+| `green` | 세이지 | `#e0e9df` | `#456650` | 학습하기, 보행자, 친환경 |
+| `violet` | 모브 | `#e8e2ea` | `#66577a` | 문제 풀기, 통계, 음주 |
+| `indigo` | 더스티 네이비 | `#dfe3ee` | `#4a5b82` | 면허시험 순서, 순서대로 풀기 |
+| `rose` | 더스티 로즈 | `#f3e0dc` | `#94483f` | 오답, 속도, 사고 |
+| `amber` | 샌드 | `#f2e5d3` | `#80542a` | 즐겨찾기, 신호 |
+| `blue` | 더스티 블루 | `#dde8f0` | `#3f6886` | 모의고사, 표지, 인사 카드 |
+| `teal` | 유칼립투스 | `#d9e9e4` | `#3a6b61` | 준비물, 이력, 전체 통계 |
 
 ## 3. 글자
 
-- 글꼴: 라틴은 **Geist**, 한글은 **Noto Sans KR** (둘 다 `next/font/google`, `app/layout.tsx`).
-  `--font-sans: var(--font-geist-sans), var(--font-noto-sans-kr)` — Geist에 없는 한글 글자는 Noto Sans KR로 나온다.
-  Noto Sans KR은 `preload: false`로, 화면에 쓰인 글자 범위만 받는다.
-- 숫자 고정폭이 필요하면 **Geist Mono**.
+- 라틴은 **Geist**, 한글은 **Noto Sans KR** (둘 다 `next/font/google`, `app/layout.tsx`).
+  `--font-sans: var(--font-geist-sans), var(--font-noto-sans-kr)`. 숫자 고정폭은 **Geist Mono**.
 - 숫자(진도·정답률·카운트·타이머)에는 `tabular-nums`.
 
 | 쓰임 | 클래스 |
 |---|---|
 | 홈 큰 제목 | `text-2xl font-bold` |
-| 화면 제목(헤더 가운데), 시트 제목 | `text-lg font-bold` |
+| 화면 제목(헤더 가운데), 시트 제목, 인사 카드 | `text-lg font-bold` / 인사 카드 `font-semibold` |
+| 섹션 제목("공부하기") | `text-base font-semibold` |
 | 통계 숫자 | `text-xl font-bold tabular-nums` |
 | 카드·행 제목 | `text-base font-semibold` |
 | 문제 문장 | `text-base font-medium leading-relaxed` |
 | 선택지, 시트 부제, 해설 본문 | `text-sm` |
-| 카드 부제, 라벨, 뱃지 | `text-xs` (라벨은 `font-medium`) |
+| 카드 부제, 라벨, 뱃지, 탭 이름 | `text-xs` |
 
 ## 4. 간격·모서리·그림자
 
 - **화면 틀:** `mx-auto w-full max-w-md px-4` (최대 448px, 좌우 16px). 위아래 `py-6`, 풀이 화면 `py-8`.
-- **블록 사이:** 홈 `space-y-6`, 허브 `space-y-5`, 목록 `space-y-2` ~ `space-y-3`.
+- **블록 사이:** 홈 `space-y-6`, 허브 `space-y-5`, 섹션 제목과 내용 `space-y-3`, 목록 `space-y-2.5`.
 - **카드 격자:** `grid grid-cols-2 gap-3`.
-- **안쪽 여백:** 카드 `p-5`, 행 `p-4`.
+- **안쪽 여백:** 카드 `p-5`, 행 `p-4`, 인사 카드 `px-5 py-6`.
 
 | 모서리 | 쓰임 |
 |---|---|
-| `rounded-2xl` (16px) | 카드, 행, 시트 위쪽 |
-| `rounded-xl` (12px) | 아이콘 타일(md), 버튼, 입력칸 |
-| `rounded-lg` (8px) | 선택지, 아이콘 타일(sm), 해설 상자, 아이콘 버튼 |
+| `rounded-3xl` (24px) | 카드(Card, MenuCard, 인사 카드), 시트 위쪽 |
+| `rounded-2xl` (16px) | 행(OptionRow 등) |
+| `rounded-xl` (12px) | 입력칸 |
+| `rounded-lg` (8px) | 선택지, 해설 상자, 아이콘 버튼 |
 | `rounded-md` (6px) | 뱃지 |
-| `rounded-full` | 카운트 뱃지, 진행 막대, 원형 버튼 |
+| `rounded-full` | 아이콘 원, 버튼, 탭 알약, 카운트 뱃지, 진행 막대 |
 
-그림자: 흰 카드·행은 모두 `shadow-sm`, 누를 수 있으면 hover에 `shadow-md`. 그 외 그림자는 쓰지 않는다.
+그림자: 중립 카드만 `shadow-sm shadow-foreground/5`(거의 안 보일 만큼). **색 카드는 그림자 없음** — hover는 `brightness-[0.97]`로 살짝 어둡게.
 
 ## 5. 아이콘
 
-- **lucide-react**만 쓴다. `strokeWidth={1.5}` 고정.
-- 크기: 타일 안 24px, 행 끝 화살표·헤더 보조 20px, 라벨 옆 14px.
-- 이모지 아이콘 금지.
+- **lucide-react**만. `strokeWidth={1.5}` 고정.
+- 크기: 원 안 24px, 행 끝 화살표 18px(32px 원 안), 탭바 22px, 라벨 옆 14px.
+- 색 카드 안에서는 그 카드의 `tile-<색>-ink`, 중립 면에서는 `brand`·의미 색 fill.
 
-## 6. 컴포넌트 (`components/shared/`)
+## 6. 컴포넌트 (`components/shared/`, `components/layout/`)
 
-### Card
-`rounded-2xl border border-border bg-white p-5 shadow-sm`
+### Card — 중립 카드
+`rounded-3xl border border-border bg-surface p-5 shadow-sm shadow-foreground/5`. 진도 요약, 문제 카드, 통계처럼 내용을 담는 곳.
 
-### IconTile
-아이콘이나 숫자를 담는 그라데이션 타일. 흰 글자.
+### IconTile — 아이콘 원
+`rounded-full`, `md` 44px / `sm` 36px. 그라데이션 없음.
 
-- 크기: `md` 44px `rounded-xl` (기본) / `sm` 36px `rounded-lg` (번호 등)
-- 색: `bg-gradient-to-br`, 각 색 400 → 500
-
-| color | 그라데이션 | 대표 쓰임 |
+| variant | 모양 | 어디에 |
 |---|---|---|
-| `green` | emerald-400 → emerald-500 | 학습하기, 보행자 |
-| `violet` | violet-400 → violet-500 | 문제 풀기, 통계 |
-| `indigo` | indigo-400 → indigo-500 | 면허시험 순서, 순서대로 풀기 |
-| `rose` | rose-400 → rose-500 | 오답, 속도 |
-| `amber` | amber-400 → **orange-500** | 즐겨찾기, 신호 |
-| `blue` | blue-400 → blue-500 | 모의고사, 표지 |
-| `teal` | teal-400 → teal-500 | 준비물, 이력 |
+| `tint` (기본) | `bg-tile-<색> text-tile-<색>-ink` | 중립 카드·바탕 위 |
+| `onTint` | `bg-surface/70 text-tile-<색>-ink` | 같은 색으로 칠한 카드 안 |
 
-클래스는 리터럴 매핑으로만 쓴다. `from-${color}-400`처럼 조합하면 Tailwind가 클래스를 못 찾는다.
+클래스는 리터럴 매핑으로만(`bg-tile-${color}` 조합 금지 — Tailwind가 못 찾는다). 칠한 카드 바탕은 `tileSurfaceStyles`, 끝 아이콘 색은 `tileInkStyles`.
 
-### 목록형 카드·행 — 같은 뼈대
+### 색 카드·행 — 같은 뼈대
 
-아이콘 타일 + 제목(`text-base font-semibold`) + 부제(`text-xs`/`text-sm text-muted`). 모두 `shadow-sm`.
+분류 색으로 **카드 전체를 칠하고**, 안에 반투명 흰 원 아이콘 + 제목(`foreground`) + 부제(`muted`).
 
 | 컴포넌트 | 모양 | 오른쪽 끝 | 쓰임 |
 |---|---|---|---|
-| `MenuCard` | 세로 카드, `p-5` | (선택) 빨강 카운트 뱃지 | 홈·허브 2열 격자 |
-| `OptionRow` | 가로 행, `p-4` | `ChevronRight` › | 바텀시트 선택지 |
-| `ExternalLinkRow` | 가로 행, `p-4` | `ArrowUpRight` ↗, 새 탭 | 외부 사이트 |
-| `TopicRow` | 가로 행, sm 타일에 `01` 번호 | `ChevronRight` › | 학습 주제 목록 |
+| `MenuCard` | 세로 카드, `rounded-3xl p-5` | (선택) `bg-danger` 카운트 뱃지 | 홈 2열 격자 (항목 4개 이하) |
+| `OptionRow` | 가로 행, `rounded-2xl p-4` | (선택) 카운트 뱃지 + 32px 흰 원 안 › | 문제 풀기 허브 메뉴, 바텀시트 선택지 |
+| `ExternalLinkRow` | 가로 행 | 32px 흰 원 안 ↗, 새 탭 | 외부 사이트 |
+| `TopicRow` | 가로 행, sm 원에 `01` 번호 | 32px 흰 원 안 › | 학습 주제 목록 |
 
-`onClick`/`href`가 없으면 누를 수 없는 정적 `div`로 그린다.
+`onClick`/`href`가 없으면 누를 수 없는 정적 `div`.
+
+격자와 행 고르기: 2열 격자 카드는 폭이 약 170px이라 제목·부제가 짧고 항목이 적을 때(홈 4개)만 쓴다.
+항목이 많거나 부제가 길면 한 줄에 하나씩 행으로 둔다(문제 풀기 허브 7개).
+
+### 인사 카드 (홈)
+`rounded-3xl bg-tile-blue px-5 py-6 text-center`. 두 줄 인사 + 오늘 진도 한 줄(`푼 문제 N개 · 정답률 N%`, 기록이 없으면 시작 안내).
 
 ### Button
-기본 `inline-flex rounded-lg font-medium`, 포커스 `ring-2 ring-violet-500`, 비활성 `opacity-50`.
+기본 `inline-flex font-medium`, 포커스 `ring-2 ring-brand`, 비활성 `opacity-50`.
 
 | variant | 모양 |
 |---|---|
-| `primary` (기본) | `rounded-xl bg-violet-600 text-white`, hover `violet-700` |
-| `secondary` | `rounded-xl border bg-white text-slate-700`, hover `surface-alt` |
-| `ghost` | 장식 없는 텍스트, `text-violet-600` |
+| `primary` (기본) | `rounded-full bg-brand-strong text-white`, hover `brand-deep` |
+| `secondary` | `rounded-full border border-border-strong bg-surface text-foreground-soft`, hover `surface-alt` |
+| `ghost` | 장식 없는 텍스트, `text-brand-strong` |
 
-| size | 클래스 |
-|---|---|
-| `sm` | `px-3 py-1.5 text-sm` |
-| `md` (기본) | `px-4 py-2 text-sm` |
-| `lg` | `px-5 py-3 text-base` |
+크기: `sm` `px-3 py-1.5 text-sm` / `md`(기본) `px-4 py-2 text-sm` / `lg` `px-5 py-3 text-base`.
 
 ### Badge
-`rounded-md px-2 py-0.5 text-xs font-medium`. 색 500을 15%로 깐 바탕 + 같은 계열의 진한 글자(4.5:1 이상).
-
-| variant | 바탕 | 글자 |
-|---|---|---|
-| `neutral` | slate-100 | slate-600 |
-| `success` | emerald-500/15 | emerald-700 |
-| `danger` | red-500/15 | red-700 |
-| `warning` | amber-500/15 | amber-800 |
-| `info` | blue-500/15 | blue-700 |
+`rounded-md px-2 py-0.5 text-xs font-medium`. `neutral`(surface-alt / muted), `success`·`danger`·`warning`·`info`는 각 `*-tint` 바탕 + `*-ink` 글자.
 
 ### ProgressBar
-`h-2 rounded-full`, 바탕 `bg-border`, 채움 `bg-gradient-to-r from-violet-500 to-indigo-500`,
-너비 변화 300ms. `role="progressbar"`와 `aria-value*` 필수.
+`h-2 rounded-full`, 바탕 `bg-border`, 채움 `bg-brand` 단색, 너비 변화 300ms. `role="progressbar"`와 `aria-value*` 필수.
 
 ### BottomSheet
-- 막: `fixed inset-0 bg-black/40`, fade in 0.3s
-- 패널: `max-w-md rounded-t-2xl bg-white`, 최대 높이 `90dvh`, slide up 0.4s
-- 손잡이 `h-1.5 w-10 bg-slate-300`, 제목 `text-lg font-bold`, 부제 `text-sm text-muted`
-- 닫기(X)는 스크롤과 상관없이 항상 위에 보인다. 내용만 안에서 스크롤.
-- 막 클릭·ESC로 닫힌다.
+- 막: `bg-foreground/40`, fade in 0.3s
+- 패널: `max-w-md rounded-t-3xl bg-surface`, 최대 높이 `90dvh`, slide up 0.4s
+- 손잡이 `h-1.5 w-10 bg-border-strong`, 제목 `text-lg font-bold`, 부제 `text-sm text-muted`
+- 닫기(X)는 항상 위에 보이고 내용만 스크롤. 막 클릭·ESC로 닫힌다.
+
+### BottomNav — 하단 탭바 (`components/layout/BottomNav.tsx`)
+- 홈·통계·오답노트·즐겨찾기 4칸. `app/layout.tsx`에 한 번 두고, **그 네 화면(과 하위 경로)에서만** 보인다.
+  문제 풀이·모의고사·학습·관리자 화면에서는 숨긴다 — 풀다가 잘못 눌러 나가지 않게.
+- `fixed bottom-0 bg-surface border-t border-border`, 높이 만큼 빈 칸(`h-20`)을 두어 내용이 가리지 않게.
+- 현재 탭: 아이콘 뒤 `bg-brand-tint` 알약 + `text-brand-deep font-semibold`. 나머지 `text-subtle`.
 
 ### PageHeader
 ← 버튼(44px) + 가운데 제목(`text-lg font-bold`) + 균형용 빈 44px.
@@ -201,13 +199,15 @@ lucide `Loader2`, 20px, `animate-spin text-subtle`, `role="status"`. 유일한 �
 
 | 상태 | 테두리 | 바탕 | 글자 | 아이콘 |
 |---|---|---|---|---|
-| 기본 | `border` | white | slate-900 | — |
-| 선택 (제출 전) | violet-400 | violet-50 | violet-700 | ✓ |
-| 정답 (제출 후) | emerald-400 | emerald-50 | emerald-700 | ✓ |
-| 내가 고른 오답 | red-400 | red-50 | red-700 | ✕ |
+| 기본 | `border` | `surface` | `foreground` | — |
+| 선택 (제출 전) | `brand-strong` | `brand-tint` | `brand-deep` | ✓ |
+| 정답 (제출 후) | `success` | `success-tint` | `success-ink` | ✓ |
+| 내가 고른 오답 | `danger` | `danger-tint` | `danger-ink` | ✕ |
 | 나머지 (제출 후) | `border` | `surface-alt` | `subtle` | — |
 
 색만으로 구분하지 않도록 ✓/✕ 아이콘을 함께 쓴다.
+
+정답률 숫자 색: 80% 이상 `success-ink`, 60% 이상 `warning-ink`, 그 아래 `danger-ink`, 기록 없음 `subtle`.
 
 ## 8. 애니메이션 (`globals.css`)
 
@@ -216,27 +216,23 @@ lucide `Loader2`, 20px, `animate-spin text-subtle`, `role="status"`. 유일한 �
 | `fade-in` | opacity 0 → 1 | 시트 막 (0.3s ease-in) |
 | `slide-up` | opacity 0 → 1, 8px 아래에서 위로 | 시트 패널 (0.4s ease-out) |
 | `spin` | 회전 | Spinner만 |
-| transition | `transition-colors`, `transition-shadow`, `transition-[width]` | hover, 진행 막대 |
+| transition | `transition-colors`, `transition-[filter]`, `transition-[width]` | hover, 색 카드, 진행 막대 |
 
 ## 9. 접근성
 
-- 누르는 곳은 44px 이상 (헤더 버튼 `h-11 w-11`).
+- 누르는 곳은 44px 이상 (헤더 버튼 `h-11 w-11`, 탭 `min-h-14`).
 - 아이콘만 있는 버튼에는 `aria-label` ("뒤로 가기", "더보기", "닫기", "즐겨찾기 추가").
-- 토글에는 `aria-pressed` (선택지, 즐겨찾기 별).
-- 포커스 표시는 모두 `focus-visible:ring-2 ring-violet-500` (사진 위 닫기 버튼만 흰색).
-- 진행 막대 `role="progressbar"`, 시트 `role="dialog" aria-modal`, 로딩 `role="status"`.
+- 토글에는 `aria-pressed`, 현재 탭에는 `aria-current="page"`.
+- 진행 막대 `role="progressbar"`, 시트 `role="dialog" aria-modal`, 로딩 `role="status"`, 탭바 `<nav aria-label="주요 메뉴">`.
+- 글자 대비 4.5:1 이상 — 새 색을 더할 때는 놓일 면(바탕·카드·색 카드) 위에서 모두 확인한다.
 
 ---
 
-## 부록: 정리 기록
+## 부록: 기록
 
-처음 문서를 쓸 때 코드와 어긋났던 5가지는 고쳤다.
-
-1. 컴포넌트에 직접 쓰던 색 값(`#ebe9f5`, `#f5f4fb` 등)을 토큰 클래스로 바꿨다.
-2. 초록이던 포커스 테두리(즐겨찾기 버튼, 사진 확대, 전체 통계 별)를 보라로 맞췄다.
-3. 행 컴포넌트(`OptionRow`, `ExternalLinkRow`, `TopicRow`)에도 `shadow-sm`을 넣었다.
-4. 회색 글자 토큰을 진하게 바꿨다(`muted` `#64748b`→`#475569`, `subtle` `#94a3b8`→`#606b7e`). Badge 글자도 진한 단계로 바꿨다.
-5. 한글 글꼴을 Noto Sans KR로 정했다.
-
-6. 통계·결과 화면의 정답률 숫자를 700 단계로 바꿨다(`emerald-500` 2.5:1 → `emerald-700` 5.5:1).
-7. 남은 연한 의미 색 글자(오류 문구, 오답률, 타이머, 학습 카드 태그, "초심찾기" 라벨)도 같은 규칙으로 바꿨다. 아이콘은 500 단계 그대로.
+- **처음 정리** — 원래 `UI_GUIDE.md`가 저장소에 없어서 코드에서 기준을 읽어 다시 썼다(라벤더·보라 팔레트).
+- **정리 1차** — 색 값 직접 사용을 토큰으로, 포커스 테두리·그림자 통일, 회색 글자 대비 개선, 한글 글꼴 Noto Sans KR 지정.
+- **정리 2차** — 의미 색 글자를 진한 단계로(정답률 숫자, 오류 문구, 학습 카드 태그).
+- **"차분한 자연색" 개편** — 라벤더·보라에서 미색·세이지 팔레트로. 그라데이션 아이콘 타일을 옅은 원으로, 흰 카드 목록을 색 카드로,
+  버튼을 알약 모양으로. 홈에 인사 카드·섹션 제목, 하단 탭바 추가. Tailwind 기본 팔레트 직접 사용을 모두 토큰으로 바꿨다
+  (관리자 달력의 회차 강조 `amber`만 예외).

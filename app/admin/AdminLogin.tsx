@@ -48,15 +48,15 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
   return (
     <Card className="space-y-4">
       <div className="space-y-1">
-        <h1 className="text-lg font-bold text-slate-900">관리자 확인</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-lg font-bold text-foreground">관리자 확인</h1>
+        <p className="text-sm text-muted">
           교육 회차별 오답률을 보려면 관리자 비밀번호를 입력하세요.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-slate-600">비밀번호</span>
+          <span className="text-xs font-medium text-muted">비밀번호</span>
           <input
             type="password"
             value={password}
@@ -64,11 +64,11 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             autoComplete="current-password"
             autoFocus
             required
-            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
           />
         </label>
 
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p className="text-sm text-danger-ink">{error}</p>}
 
         <Button type="submit" size="lg" disabled={busy} className="w-full">
           {busy ? "확인 중…" : "확인"}

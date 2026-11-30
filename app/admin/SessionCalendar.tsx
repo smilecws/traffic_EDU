@@ -136,11 +136,11 @@ export function SessionCalendar({
           type="button"
           aria-label="이전 달"
           onClick={() => handleMonthShift(-1)}
-          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-slate-700"
+          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-foreground-soft"
         >
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
-        <h2 className="text-sm font-semibold tabular-nums text-slate-900">
+        <h2 className="text-sm font-semibold tabular-nums text-foreground">
           {formatMonth(month)}
         </h2>
         <button
@@ -148,7 +148,7 @@ export function SessionCalendar({
           aria-label="다음 달"
           disabled={month >= currentMonth}
           onClick={() => handleMonthShift(1)}
-          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30"
+          className="rounded-lg p-1.5 text-muted hover:bg-surface-alt hover:text-foreground-soft disabled:cursor-not-allowed disabled:opacity-30"
         >
           <ChevronRight size={18} strokeWidth={1.5} />
         </button>
@@ -190,10 +190,10 @@ export function SessionCalendar({
                 "relative flex aspect-square items-center justify-center rounded-lg text-sm tabular-nums transition-colors",
                 day
                   ? "font-semibold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-200"
-                  : "text-slate-300",
+                  : "text-subtle",
                 day && !isOpen && "bg-amber-100",
                 isOpen && "bg-amber-500 text-white ring-amber-500",
-                isToday && !isOpen && "ring-1 ring-violet-400",
+                isToday && !isOpen && "ring-1 ring-brand",
               )}
             >
               {dayOfMonth}
@@ -208,7 +208,7 @@ export function SessionCalendar({
         </div>
       )}
 
-      {message && <p className="text-sm text-red-700">{message}</p>}
+      {message && <p className="text-sm text-danger-ink">{message}</p>}
 
       {!isPending && !message && days.length === 0 && (
         <p className="text-xs leading-relaxed text-subtle">
@@ -217,14 +217,14 @@ export function SessionCalendar({
       )}
 
       {data?.truncated && (
-        <p className="text-xs leading-relaxed text-amber-700">
+        <p className="text-xs leading-relaxed text-warning-ink">
           기록이 너무 많아 이 달의 일부만 표시했습니다.
         </p>
       )}
 
       {openDay && (
         <div className="space-y-2 border-t border-border pt-3">
-          <p className="text-xs font-medium tabular-nums text-slate-600">
+          <p className="text-xs font-medium tabular-nums text-muted">
             {formatDate(openDay.date)} · 세션 {openDay.sessions}건
           </p>
 
@@ -242,12 +242,12 @@ export function SessionCalendar({
                     className={cn(
                       "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
                       g.code === selectedCode
-                        ? "border-violet-400 bg-violet-50"
+                        ? "border-brand-strong bg-brand-tint"
                         : "border-border hover:bg-surface-alt",
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <code className="block truncate text-sm text-slate-900">
+                      <code className="block truncate text-sm text-foreground">
                         {g.code}
                       </code>
                       {/* 교육반 이름은 회차 등록부에만 있다 — 옛 회차는 비어 있다. */}

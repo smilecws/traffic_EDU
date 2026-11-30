@@ -11,12 +11,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<Variant, string> = {
   // UI_GUIDE Primary
-  primary: "rounded-xl bg-violet-600 text-white hover:bg-violet-700",
+  primary: "rounded-full bg-brand-strong text-white hover:bg-brand-deep",
   // UI_GUIDE Secondary
   secondary:
-    "rounded-xl border border-border bg-white text-slate-700 hover:bg-surface-alt",
+    "rounded-full border border-border-strong bg-surface text-foreground-soft hover:bg-surface-alt",
   // UI_GUIDE Text 버튼 (장식 없는 텍스트 액션)
-  ghost: "text-violet-600 hover:text-violet-700",
+  ghost: "text-brand-strong hover:text-brand-deep",
 };
 
 const sizeStyles: Record<Size, string> = {
@@ -38,7 +38,7 @@ export function Button({
       type={type}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-lg font-medium",
-        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500",
+        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         "disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles[variant],
         sizeStyles[size],

@@ -13,7 +13,7 @@ import { IconTile } from "@/components/shared/IconTile";
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
 const rowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left";
+  "flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left";
 
 /**
  * 홈 화면의 만족도 조사 입구.
@@ -67,7 +67,7 @@ export function SurveyEntry() {
           <MessageSquareHeart {...iconProps} />
         </IconTile>
         <div className="flex-1">
-          <p className="text-base font-semibold text-slate-900">
+          <p className="text-base font-semibold text-foreground">
             교육 만족도 조사
           </p>
           <p className="text-xs text-muted">

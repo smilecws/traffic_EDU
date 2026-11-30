@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { IconTile, type TileColor } from "./IconTile";
+import {
+  IconTile,
+  tileInkStyles,
+  tileSurfaceStyles,
+  type TileColor,
+} from "./IconTile";
 
 export interface ExternalLinkRowProps {
   /** lucide 아이콘 */
@@ -13,10 +18,9 @@ export interface ExternalLinkRowProps {
   href?: string;
 }
 
-const rowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left shadow-sm";
+const rowStyles = "flex w-full items-center gap-3 rounded-2xl p-4 text-left";
 
-/** 아이콘 타일 + 제목/부제 + 외부 링크 화살표(↗). 홈 하단 "외부 페이지" 행. */
+/** 분류 색으로 칠한 행 — 원 아이콘 + 제목/부제 + 원 안 외부 링크 화살표(↗). 홈 하단 "외부 페이지" 행. */
 export function ExternalLinkRow({
   icon,
   color,
@@ -26,12 +30,21 @@ export function ExternalLinkRow({
 }: ExternalLinkRowProps) {
   const content = (
     <>
-      <IconTile color={color}>{icon}</IconTile>
+      <IconTile color={color} variant="onTint">
+        {icon}
+      </IconTile>
       <div className="flex-1">
-        <p className="text-base font-semibold text-slate-900">{title}</p>
+        <p className="text-base font-semibold text-foreground">{title}</p>
         <p className="text-xs text-muted">{subtitle}</p>
       </div>
-      <ArrowUpRight size={20} strokeWidth={1.5} className="text-subtle" />
+      <span
+        className={cn(
+          "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface/70",
+          tileInkStyles[color],
+        )}
+      >
+        <ArrowUpRight size={18} strokeWidth={1.5} />
+      </span>
     </>
   );
 
@@ -41,12 +54,16 @@ export function ExternalLinkRow({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(rowStyles, "transition-shadow hover:shadow-md")}
+        className={cn(
+          rowStyles,
+          tileSurfaceStyles[color],
+          "transition-[filter] hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        )}
       >
         {content}
       </a>
     );
   }
 
-  return <div className={rowStyles}>{content}</div>;
+  return <div className={cn(rowStyles, tileSurfaceStyles[color])}>{content}</div>;
 }

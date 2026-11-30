@@ -106,7 +106,7 @@ export default function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-md space-y-5 px-4 py-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-slate-900">관리자 페이지</h1>
+        <h1 className="text-lg font-bold text-foreground">관리자 페이지</h1>
         {phase === "ready" && (
           <Button variant="ghost" size="sm" onClick={handleSignOut}>
             <LogOut size={16} strokeWidth={1.5} />
@@ -123,7 +123,7 @@ export default function AdminPage() {
 
       {phase === "unconfigured" && (
         <Card>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-muted">
             서버에 관리자 비밀번호가 설정되지 않아 이 화면을 쓸 수 없습니다.
             <br />
             <span className="text-xs text-subtle">
@@ -438,8 +438,8 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
             className={cn(
               "flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               tab === value
-                ? "bg-white text-violet-700 shadow-sm"
-                : "text-muted hover:text-slate-700",
+                ? "bg-surface text-brand-deep shadow-sm"
+                : "text-muted hover:text-foreground-soft",
             )}
           >
             {label}
@@ -456,7 +456,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
           {/* 회차 비교가 아니라 문제은행 난이도를 볼 때 쓰는 회차 무관 조회. */}
           <Card className="space-y-3">
             <div className="space-y-0.5">
-              <p className="text-sm font-medium text-slate-900">
+              <p className="text-sm font-medium text-foreground">
                 회차 무관 기간 조회
               </p>
               <p className="text-xs leading-relaxed text-muted">
@@ -480,8 +480,8 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   className={cn(
                     "rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
                     allRange === value
-                      ? "bg-white text-violet-700 shadow-sm"
-                      : "text-muted hover:text-slate-700",
+                      ? "bg-surface text-brand-deep shadow-sm"
+                      : "text-muted hover:text-foreground-soft",
                   )}
                 >
                   {ALL_RANGE_LABELS[value]}
@@ -493,7 +493,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               <>
                 <div className="flex items-end gap-2">
                   <label className="block flex-1 space-y-1">
-                    <span className="text-xs font-medium text-slate-600">
+                    <span className="text-xs font-medium text-muted">
                       시작일
                     </span>
                     <input
@@ -501,11 +501,11 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                       value={allFrom}
                       max={allTo}
                       onChange={(e) => setAllFrom(e.target.value)}
-                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong"
                     />
                   </label>
                   <label className="block flex-1 space-y-1">
-                    <span className="text-xs font-medium text-slate-600">
+                    <span className="text-xs font-medium text-muted">
                       종료일
                     </span>
                     <input
@@ -513,7 +513,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                       value={allTo}
                       min={allFrom}
                       onChange={(e) => setAllTo(e.target.value)}
-                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                      className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong"
                     />
                   </label>
                 </div>
@@ -528,7 +528,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                 </Button>
 
                 {allFrom > allTo && (
-                  <p className="text-xs text-red-700">
+                  <p className="text-xs text-danger-ink">
                     시작일이 종료일보다 늦습니다.
                   </p>
                 )}
@@ -545,43 +545,43 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
           {/* 코드를 직접 아는 경우의 보조 경로 — 기본은 달력이다. */}
           <details className="group">
-            <summary className="cursor-pointer text-xs font-medium text-violet-600 hover:text-violet-700">
+            <summary className="cursor-pointer text-xs font-medium text-brand-strong hover:text-brand-deep">
               코드로 직접 조회
             </summary>
             <Card className="mt-2 space-y-3">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-slate-600">
+                <span className="text-xs font-medium text-muted">
                   회차 코드
                 </span>
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="예: 1124-chuncheon-7k2"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-tint"
                 />
               </label>
 
               <div className="flex items-end gap-2">
                 <label className="block flex-1 space-y-1">
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-xs font-medium text-muted">
                     시작일
                   </span>
                   <input
                     type="date"
                     value={from}
                     onChange={(e) => setFrom(e.target.value)}
-                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong"
                   />
                 </label>
                 <label className="block flex-1 space-y-1">
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-xs font-medium text-muted">
                     종료일
                   </span>
                   <input
                     type="date"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
-                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full rounded-xl border border-border px-3 py-2 text-sm text-foreground outline-none focus:border-brand-strong"
                   />
                 </label>
               </div>
@@ -598,7 +598,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               </Button>
 
               {!normalized && code.length > 0 && (
-                <p className="text-xs text-red-700">
+                <p className="text-xs text-danger-ink">
                   코드는 소문자·숫자·하이픈 1~24자여야 합니다.
                 </p>
               )}
@@ -613,13 +613,13 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
           {error && (
             <Card>
-              <p className="text-sm text-red-700">{error}</p>
+              <p className="text-sm text-danger-ink">{error}</p>
             </Card>
           )}
 
           {deleteNotice && !busy && (
             <Card>
-              <p role="status" className="text-sm text-slate-600">
+              <p role="status" className="text-sm text-muted">
                 {deleteNotice}
               </p>
             </Card>
@@ -628,7 +628,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
           {/* 날짜만 고른 상태 — 결과가 없는 이유를 비워 두지 않고 말해 준다. */}
           {!stats && !busy && !error && pickedDay && (
             <Card>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-muted">
                 {pickedDay.groups.length === 0
                   ? "이 날은 회차 코드 없는 응답만 있어 조회할 회차가 없습니다."
                   : "위 목록에서 회차를 고르세요."}
@@ -653,7 +653,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                     )
                   ) : (
                     <>
-                      <code className="text-slate-600">{stats.code}</code>
+                      <code className="text-muted">{stats.code}</code>
                       {stats.from === stats.to
                         ? ` · ${stats.from}`
                         : ` · ${stats.from} ~ ${stats.to}`}
@@ -661,10 +661,10 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   )}
                 </p>
                 <div className="flex items-end justify-between">
-                  <span className="text-sm text-slate-600">
+                  <span className="text-sm text-muted">
                     {stats.scope === "all" ? "전체 오답률" : "회차 전체 오답률"}
                   </span>
-                  <span className="font-mono text-4xl font-bold tabular-nums text-red-700">
+                  <span className="font-mono text-4xl font-bold tabular-nums text-danger-ink">
                     {Math.round(stats.wrongRate * 100)}%
                   </span>
                 </div>
@@ -677,7 +677,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   {stats.wrong}건
                 </p>
                 {stats.sessions === 0 && (
-                  <p className="text-sm leading-relaxed text-slate-600">
+                  <p className="text-sm leading-relaxed text-muted">
                     {stats.scope !== "all"
                       ? "이 조건에 해당하는 기록이 없습니다. 회차 코드와 날짜를 확인하세요."
                       : stats.from
@@ -693,7 +693,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                       size="sm"
                       disabled={deleting}
                       onClick={() => void handleDeleteStats()}
-                      className="text-muted hover:text-red-500"
+                      className="text-muted hover:text-danger-ink"
                     >
                       <Trash2 size={15} strokeWidth={1.5} />
                       {deleting ? "삭제 중…" : "이 회차 통계 삭제"}
@@ -707,7 +707,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                   {/* 문항별 */}
                   <section className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-base font-semibold text-slate-900">
+                      <h2 className="text-base font-semibold text-foreground">
                         {stats.scope === "all"
                           ? "많이 틀린 문항"
                           : "교육생이 틀린 문항"}
@@ -724,7 +724,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
                     <div className="flex gap-2">
                       <label className="flex-1 space-y-1">
-                        <span className="text-xs font-medium text-slate-600">
+                        <span className="text-xs font-medium text-muted">
                           최소 응답 수
                         </span>
                         <select
@@ -732,7 +732,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                           onChange={(e) =>
                             setMinAttempts(Number(e.target.value))
                           }
-                          className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900"
+                          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground"
                         >
                           {MIN_ATTEMPTS_OPTIONS.map((n) => (
                             <option key={n} value={n}>
@@ -742,13 +742,13 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
                         </select>
                       </label>
                       <label className="flex-1 space-y-1">
-                        <span className="text-xs font-medium text-slate-600">
+                        <span className="text-xs font-medium text-muted">
                           표시 개수
                         </span>
                         <select
                           value={limit}
                           onChange={(e) => setLimit(Number(e.target.value))}
-                          className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900"
+                          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground"
                         >
                           {[10, 30, 50, 100].map((n) => (
                             <option key={n} value={n}>
@@ -773,7 +773,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
               {surveyError && (
                 <Card>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-muted">
                     만족도 응답을 불러오지 못했습니다.{" "}
                     <span className="text-subtle">{surveyError}</span>
                   </p>

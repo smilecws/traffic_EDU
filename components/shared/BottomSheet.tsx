@@ -40,7 +40,7 @@ export function BottomSheet({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 animate-[fade-in_0.3s_ease-in]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 animate-[fade-in_0.3s_ease-in]"
       onClick={onClose}
     >
       {/*
@@ -49,15 +49,15 @@ export function BottomSheet({
         닫을 방법이 없어진다. 닫기 버튼은 스크롤과 상관없이 항상 위에 보인다.
       */}
       <div
-        className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-2xl bg-white pb-6 pt-3 animate-[slide-up_0.4s_ease-out]"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-3xl bg-surface pb-6 pt-3 animate-[slide-up_0.4s_ease-out]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 px-4">
-          <div className="mx-auto h-1.5 w-10 rounded-full bg-slate-300" />
+          <div className="mx-auto h-1.5 w-10 rounded-full bg-border-strong" />
           <div className="mt-3 flex items-start justify-between gap-3">
             <div className="min-w-0">
               {title && (
-                <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+                <h2 className="text-lg font-bold text-foreground">{title}</h2>
               )}
               {subtitle && (
                 <p className="text-sm text-muted">{subtitle}</p>
@@ -67,7 +67,7 @@ export function BottomSheet({
               type="button"
               onClick={onClose}
               aria-label="닫기"
-              className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-surface-alt hover:text-slate-700"
+              className="-mr-2 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-surface-alt hover:text-foreground-soft"
             >
               <X size={22} strokeWidth={1.5} />
             </button>

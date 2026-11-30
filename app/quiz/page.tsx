@@ -36,7 +36,6 @@ import { LICENSE_TYPES } from "@/lib/data/licenses";
 import { QUESTION_CATEGORIES } from "@/lib/data/questionCategories";
 import type { TileColor } from "@/components/shared/IconTile";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { MenuCard } from "@/components/shared/MenuCard";
 import { BottomSheet } from "@/components/shared/BottomSheet";
 import { OptionRow } from "@/components/shared/OptionRow";
 import { Button } from "@/components/shared/Button";
@@ -189,35 +188,35 @@ export default function QuizHubPage() {
       <PageHeader title="문제 풀기" />
 
       {/* 진도 카드 */}
-      <section className="rounded-2xl border border-border bg-white p-5">
+      <section className="rounded-2xl border border-border bg-surface p-5">
         <div className="grid grid-cols-2 divide-x divide-border">
           <div className="flex flex-col items-center gap-1 px-2">
-            <Flag size={20} strokeWidth={1.5} className="text-violet-500" />
+            <Flag size={20} strokeWidth={1.5} className="text-brand" />
             <span className="text-xs font-medium text-subtle">진도</span>
-            <span className="text-xl font-bold text-slate-900 tabular-nums">
+            <span className="text-xl font-bold text-foreground tabular-nums">
               {Math.min(solvedCount, TOTAL_QUESTIONS)}/{TOTAL_QUESTIONS}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 px-2">
-            <Trophy size={20} strokeWidth={1.5} className="text-amber-500" />
+            <Trophy size={20} strokeWidth={1.5} className="text-warning" />
             <span className="text-xs font-medium text-subtle">정답률</span>
-            <span className="text-xl font-bold text-slate-900 tabular-nums">
+            <span className="text-xl font-bold text-foreground tabular-nums">
               {accuracy}%
             </span>
           </div>
         </div>
       </section>
 
-      {/* 메뉴 그리드 */}
-      <section className="grid grid-cols-2 gap-3">
-        <MenuCard
+      {/* 메뉴 목록 — 한 줄에 하나씩. 제목·부제가 꺾이지 않게 행으로 둔다 */}
+      <section className="space-y-2.5">
+        <OptionRow
           icon={<ClipboardList {...iconProps} />}
           color="blue"
           title="모의고사 응시"
           subtitle="실전 40문제 · 40분"
           onClick={() => setSheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<XCircle {...iconProps} />}
           color="rose"
           title="오답 다시 풀기"
@@ -225,35 +224,35 @@ export default function QuizHubPage() {
           badge={wrongCount === 0 ? undefined : wrongCount}
           onClick={() => router.push("/notes")}
         />
-        <MenuCard
+        <OptionRow
           icon={<FileText {...iconProps} />}
           color="violet"
           title="문제 풀기"
           subtitle="분야별 · 랜덤 40문제"
           onClick={() => setCategorySheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<ListOrdered {...iconProps} />}
           color="indigo"
           title="순서대로 풀기"
           subtitle="번호부터 차례대로"
           onClick={() => setSeqSheetOpen(true)}
         />
-        <MenuCard
+        <OptionRow
           icon={<Star {...iconProps} />}
           color="amber"
           title="즐겨찾기 문제"
           subtitle="저장한 문제 모음"
           onClick={() => router.push("/favorites")}
         />
-        <MenuCard
+        <OptionRow
           icon={<TrendingUp {...iconProps} />}
           color="violet"
           title="통계 보기"
           subtitle="내 성적 · 분야별 약점"
           onClick={() => router.push("/stats")}
         />
-        <MenuCard
+        <OptionRow
           icon={<History {...iconProps} />}
           color="teal"
           title="모의고사 이력"
@@ -325,7 +324,7 @@ export default function QuizHubPage() {
             <button
               type="button"
               onClick={handleResetSolved}
-              className="w-full rounded-lg py-2 text-center text-xs font-medium text-subtle transition-colors hover:text-slate-600"
+              className="w-full rounded-lg py-2 text-center text-xs font-medium text-subtle transition-colors hover:text-muted"
             >
               푼 문제 기록 초기화 (현재 {solvedCount}문제)
             </button>
@@ -355,7 +354,7 @@ export default function QuizHubPage() {
             onChange={(e) => setStartInput(e.target.value)}
             aria-label="시작 문제 번호"
             autoFocus
-            className="w-full rounded-xl border border-border px-4 py-3 text-base text-slate-900 tabular-nums focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
+            className="w-full rounded-xl border border-border px-4 py-3 text-base text-foreground tabular-nums focus:border-brand-strong focus:outline-none focus:ring-2 focus:ring-brand-tint"
           />
           <Button type="submit" disabled={!startValid} className="w-full">
             {startValid

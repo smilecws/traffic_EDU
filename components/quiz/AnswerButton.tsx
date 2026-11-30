@@ -36,15 +36,15 @@ export function AnswerButton({
       aria-pressed={isSelected}
       className={cn(
         "flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:cursor-default",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default",
         !submitted &&
           !isSelected &&
-          "border-border bg-white text-slate-900 hover:border-violet-300 hover:bg-surface-alt",
+          "border-border bg-surface text-foreground hover:border-brand hover:bg-surface-alt",
         !submitted &&
           isSelected &&
-          "border-violet-400 bg-violet-50 text-violet-700",
-        showCorrect && "border-emerald-400 bg-emerald-50 text-emerald-700",
-        showWrong && "border-red-400 bg-red-50 text-red-700",
+          "border-brand-strong bg-brand-tint text-brand-deep",
+        showCorrect && "border-success bg-success-tint text-success-ink",
+        showWrong && "border-danger bg-danger-tint text-danger-ink",
         submitted && !showCorrect && !showWrong && "border-border bg-surface-alt text-subtle",
       )}
     >

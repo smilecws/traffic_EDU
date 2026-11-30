@@ -33,7 +33,7 @@ export function WrongQuestionList({
   if (questions.length === 0) {
     return (
       <Card>
-        <p className="text-sm leading-relaxed text-slate-600">
+        <p className="text-sm leading-relaxed text-muted">
           {wrongQuestionCount !== 0
             ? "최소 응답 수 조건에 걸려 표시할 문항이 없습니다. 값을 낮춰 보세요."
             : scope === "all"
@@ -58,26 +58,26 @@ export function WrongQuestionList({
                 <div className="min-w-0 flex-1 space-y-1">
                   {/* 접혀 있을 때만 두 줄로 줄이고, 펼치면 전문이 드러난다
                       (본문에서 다시 출력하지 않아 중복이 없다). */}
-                  <p className="line-clamp-2 text-sm leading-relaxed text-slate-900 group-open:line-clamp-none">
+                  <p className="line-clamp-2 text-sm leading-relaxed text-foreground group-open:line-clamp-none">
                     {stat.text}
                   </p>
                   <span className="text-xs tabular-nums text-subtle">
                     {stat.number !== null ? `${stat.number}번 · ` : ""}
                     {stat.bucketLabel} · 오답 {stat.wrong}/{stat.attempts}
-                    <span className="ml-1 text-violet-600 group-open:hidden">
+                    <span className="ml-1 text-brand-strong group-open:hidden">
                       펼치기
                     </span>
                   </span>
                 </div>
 
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-red-700">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-danger-ink">
                   {Math.round(stat.wrongRate * 100)}%
                 </span>
               </summary>
 
               <div className="space-y-3 border-t border-border p-4">
                 {stat.question === null ? (
-                  <p className="text-sm leading-relaxed text-slate-600">
+                  <p className="text-sm leading-relaxed text-muted">
                     문제 데이터에서 이 문항을 찾지 못했습니다(id{" "}
                     <code>{stat.questionId}</code>). 문제 파일이 갱신되어 번호가
                     바뀐 경우일 수 있습니다.
@@ -87,7 +87,7 @@ export function WrongQuestionList({
                     {/* 상황 설명(이미지 보조 텍스트) */}
                     {stat.question.imageNotes &&
                       stat.question.imageNotes.length > 0 && (
-                        <ul className="space-y-1 rounded-lg border border-border bg-surface-alt p-3 text-sm text-slate-600">
+                        <ul className="space-y-1 rounded-lg border border-border bg-surface-alt p-3 text-sm text-muted">
                           {stat.question.imageNotes.map((note, i) => (
                             <li key={i} className="leading-relaxed">
                               · {note}
@@ -125,8 +125,8 @@ export function WrongQuestionList({
                             className={cn(
                               "flex items-start gap-2 rounded-lg border px-3 py-2 text-sm leading-relaxed",
                               isAnswer
-                                ? "border-violet-300 bg-violet-50 font-medium text-violet-900"
-                                : "border-border text-slate-600",
+                                ? "border-brand bg-brand-tint font-medium text-brand-deep"
+                                : "border-border text-muted",
                             )}
                           >
                             <span className="shrink-0 tabular-nums">
@@ -137,7 +137,7 @@ export function WrongQuestionList({
                               <Check
                                 size={16}
                                 strokeWidth={2}
-                                className="mt-0.5 shrink-0 text-violet-600"
+                                className="mt-0.5 shrink-0 text-brand-strong"
                                 aria-label="정답"
                               />
                             )}
@@ -151,7 +151,7 @@ export function WrongQuestionList({
                         <p className="text-xs font-medium text-subtle">
                           해설
                         </p>
-                        <p className="text-sm leading-relaxed text-slate-600">
+                        <p className="text-sm leading-relaxed text-muted">
                           {stat.question.explanation}
                         </p>
                         {stat.question.explanationImages?.map((src) => (

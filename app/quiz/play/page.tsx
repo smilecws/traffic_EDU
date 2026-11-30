@@ -278,7 +278,7 @@ function QuizPlayInner() {
   if (total === 0) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-32 text-center">
-        <p className="text-base font-semibold text-slate-900">
+        <p className="text-base font-semibold text-foreground">
           {mode === "wrong"
             ? "오답노트가 비어 있습니다"
             : mode === "favorite"
@@ -376,7 +376,7 @@ function QuizPlayInner() {
           type="button"
           onClick={handleExit}
           aria-label="나가기"
-          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-alt"
+          className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground-soft transition-colors hover:bg-surface-alt"
         >
           <ArrowLeft size={24} strokeWidth={1.5} />
         </button>
@@ -386,7 +386,7 @@ function QuizPlayInner() {
             <span
               className={cn(
                 "font-mono text-lg font-semibold tabular-nums",
-                lowTime ? "text-red-700" : "text-slate-900",
+                lowTime ? "text-danger-ink" : "text-foreground",
               )}
             >
               {formatMmSs(remainingMs)}

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "@/components/QueryProvider";
 import GroupCodeCapture from "@/components/GroupCodeCapture";
+import { BottomNav } from "@/components/layout/BottomNav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,6 +45,7 @@ export default function RootLayout({
         {/* 진입 URL의 ?g=(교육 회차 코드) 캡처 — 화면 없음 */}
         <GroupCodeCapture />
         <QueryProvider>{children}</QueryProvider>
+        <BottomNav />
       </body>
     </html>
   );
