@@ -1,6 +1,6 @@
 // 발표용 시연 데이터 생성 도구 (독립 Node 스크립트, 사람이 직접 실행)
 //
-// 2026년 11월치 교육 회차·답안 로그·만족도 응답을 **만들어** Firestore에 넣는다.
+// 2026년 11월~12월 초 교육 회차·답안 로그·만족도 응답을 **만들어** Firestore에 넣는다.
 // 실제로 교육이 진행되어 쌓인 기록이 아니라, 관리자 화면(/admin)의 오답률·분야
 // 차트·만족도 집계·CSV 내보내기가 빈 화면이 아닌 상태로 보이게 하려고 합성한
 // 값이다. 숫자 자체에는 아무 의미가 없다.
@@ -9,6 +9,9 @@
 //   node seed-demo-stats.mjs --confirm          # 실제로 넣기
 //   node seed-demo-stats.mjs --remove           # 무엇이 지워질지만 출력
 //   node seed-demo-stats.mjs --remove --confirm # 넣은 것을 되돌리기
+//
+//   --set=extra 를 붙이면 "추가분"(11월 나머지 평일 + 12월 1~3일)을 다룬다.
+//   기본 세트(base)와 따로 넣고 따로 지운다 — 각 세트에 기본 시드가 따로 있다.
 //
 // ──────────────────────────────────────────────────────────────────────────
 // 되돌리기가 되는 이유 — 같은 시드에서 같은 회차 코드가 나온다
@@ -57,7 +60,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 /** 한 배치에 담을 쓰기 수. Firestore 일괄 쓰기 상한(500)보다 낮게 잡는다. */
 const BATCH_SIZE = 400;
 
-/** 합성 대상 달. 회차 날짜·타임스탬프가 모두 이 달 안에 들어간다. */
+/** 합성 대상 연도. 회차 항목에 month가 없으면 MONTH(11월)로 본다. */
 const YEAR = 2026;
 const MONTH = 11;
 
@@ -66,6 +69,9 @@ const MONTH = 11;
  * 한다. 바꾸면 완전히 다른 한 벌이 나온다.
  */
 const DEFAULT_SEED = 20261130;
+
+/** 추가분(--set=extra)의 기본 시드. 기본 세트와 코드가 겹치지 않게 따로 둔다. */
+const EXTRA_DEFAULT_SEED = 20261203;
 
 /** 컬렉션 이름 — 앱 코드(sessionRegistry.ts)와 같아야 한다. */
 const SESSIONS = "sessions";
@@ -104,6 +110,37 @@ const SESSION_PLAN = [
   { day: 24, branch: "서울 7반 · 신규 종사자 교육", students: 27, survey: true, assigned: true, cohort: 1.33 },
   { day: 26, branch: "춘천 4반 · 운수종사자 보수교육", students: 17, survey: true, assigned: false, cohort: 1.0 },
 ];
+
+/**
+ * 추가분 — 기본 세트가 비워 둔 11월 평일과 12월 1~3일.
+ *
+ * 기본 세트(SESSION_PLAN)는 이미 운영 프로젝트에 들어가 있으므로 **건드리지
+ * 않는다**. 거기에 항목을 끼워 넣으면 난수 순서가 바뀌어 회차 코드가 달라지고,
+ * `--remove`가 이미 넣은 회차를 찾지 못한다. 그래서 별도 세트·별도 시드로 둔다.
+ * 반 번호는 기본 세트에 이어 매긴다.
+ */
+const EXTRA_SESSION_PLAN = [
+  { month: 11, day: 2, branch: "서울 8반 · 운수종사자 보수교육", students: 22, survey: true, assigned: false, cohort: 0.9 },
+  { month: 11, day: 4, branch: "춘천 5반 · 운수종사자 보수교육", students: 17, survey: false, assigned: false, cohort: 1.06 },
+  { month: 11, day: 9, branch: "원주 1반 · 운수종사자 보수교육", students: 19, survey: true, assigned: false, cohort: 0.99 },
+  { month: 11, day: 11, branch: "서울 9반 · 신규 종사자 교육", students: 28, survey: true, assigned: true, cohort: 1.22 },
+  { month: 11, day: 16, branch: "춘천 6반 · 운수종사자 보수교육", students: 16, survey: true, assigned: false, cohort: 1.08 },
+  { month: 11, day: 18, branch: "서울 10반 · 운수종사자 보수교육", students: 24, survey: false, assigned: false, cohort: 0.86 },
+  { month: 11, day: 23, branch: "원주 2반 · 운수종사자 보수교육", students: 18, survey: true, assigned: false, cohort: 1.02 },
+  { month: 11, day: 25, branch: "서울 11반 · 신규 종사자 교육", students: 30, survey: true, assigned: true, cohort: 1.29 },
+  { month: 11, day: 27, branch: "춘천 7반 · 운수종사자 보수교육", students: 15, survey: true, assigned: false, cohort: 0.95 },
+  { month: 11, day: 30, branch: "서울 12반 · 운수종사자 보수교육", students: 23, survey: false, assigned: false, cohort: 0.83 },
+  { month: 12, day: 1, branch: "서울 13반 · 신규 종사자 교육", students: 27, survey: true, assigned: true, cohort: 1.2 },
+  { month: 12, day: 2, branch: "춘천 8반 · 운수종사자 보수교육", students: 18, survey: true, assigned: false, cohort: 1.03 },
+  { month: 12, day: 2, branch: "원주 3반 · 운수종사자 보수교육", students: 16, survey: true, assigned: false, cohort: 0.94 },
+  { month: 12, day: 3, branch: "서울 14반 · 운수종사자 보수교육", students: 25, survey: true, assigned: false, cohort: 0.89 },
+];
+
+/** 세트 이름 → 회차 계획·기본 시드. */
+const SETS = {
+  base: { plan: SESSION_PLAN, defaultSeed: DEFAULT_SEED, label: "기본 세트 (2026-11)" },
+  extra: { plan: EXTRA_SESSION_PLAN, defaultSeed: EXTRA_DEFAULT_SEED, label: "추가분 (2026-11 빈 평일 + 12-01~03)" },
+};
 
 /** 한 회차에서 출제되는 문항 수 — 앱의 SESSION_SIZE와 같다. */
 const SESSION_SIZE = 40;
@@ -214,23 +251,23 @@ function clamp(value, lo, hi) {
  * ------------------------------------------------------------------ */
 
 /**
- * 2026-11-<day> KST <hour>:<minute> → Date.
+ * 2026-<month>-<day> KST <hour>:<minute> → Date.
  *
  * 서버 로컬시간을 쓰지 않는다. 교육은 국내에서만 열리고, 앱의 집계 경계도
  * KST로 못박혀 있다(`lib/utils/kstDate.ts`). UTC로는 9시간을 뺀 시각이다.
  */
-function kstTime(day, hour, minute) {
-  return new Date(Date.UTC(YEAR, MONTH - 1, day, hour - 9, minute, 0, 0));
+function kstTime(month, day, hour, minute) {
+  return new Date(Date.UTC(YEAR, month - 1, day, hour - 9, minute, 0, 0));
 }
 
 /** `yyyy-MM-dd` (KST 달력 날짜). */
-function dateString(day) {
-  return `${YEAR}-${String(MONTH).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+function dateString(month, day) {
+  return `${YEAR}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 /** 그 날 KST 23:59:59.999 — 등록부의 `expiresAt`과 같은 경계. */
-function endOfKstDay(day) {
-  return new Date(Date.UTC(YEAR, MONTH - 1, day, 14, 59, 59, 999));
+function endOfKstDay(month, day) {
+  return new Date(Date.UTC(YEAR, month - 1, day, 14, 59, 59, 999));
 }
 
 /* ------------------------------------------------------------------ *
@@ -292,12 +329,12 @@ function assignDifficulty(rng, questions) {
  * ------------------------------------------------------------------ */
 
 /** 결정적 회차 코드 — `MMDD-<랜덤6>`. 앱의 issueGroupCode와 같은 모양이다. */
-function makeCode(rng, day) {
+function makeCode(rng, month, day) {
   let suffix = "";
   for (let i = 0; i < 6; i += 1) {
     suffix += SUFFIX_ALPHABET[Math.floor(rng() * SUFFIX_ALPHABET.length)];
   }
-  return `${String(MONTH).padStart(2, "0")}${String(day).padStart(2, "0")}-${suffix}`;
+  return `${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}-${suffix}`;
 }
 
 /**
@@ -307,12 +344,13 @@ function makeCode(rng, day) {
  * 이 함수가 꺼내는 순서가 넣을 때와 완전히 같아야 하므로, 여기서는 코드와
  * 지정 출제 목록까지만 뽑고 학생별 풀이는 쓰기 단계에서 별도 PRNG로 만든다.
  */
-function buildPlan(seed, questions) {
+function buildPlan(seed, questions, sessionPlan) {
   const rng = mulberry32(seed);
   const ids = questions.map((q) => q.id);
 
-  return SESSION_PLAN.map((entry) => {
-    const code = makeCode(rng, entry.day);
+  return sessionPlan.map((planEntry) => {
+    const entry = { month: MONTH, ...planEntry };
+    const code = makeCode(rng, entry.month, entry.day);
     // 지정 출제 회차는 전원이 같은 40문항을 푼다.
     const picks = entry.assigned
       ? shuffle(rng, [...ids]).slice(0, SESSION_SIZE).sort((a, b) => Number(a) - Number(b))
@@ -321,7 +359,7 @@ function buildPlan(seed, questions) {
       ...entry,
       code,
       picks,
-      date: dateString(entry.day),
+      date: dateString(entry.month, entry.day),
     };
   });
 }
@@ -370,6 +408,7 @@ function buildSessionDocs(session, questions, difficulty, seed) {
 
     // 풀이 종료 시각 — 교육 시간(10:00~16:30 KST) 안에 흩뿌린다.
     const finishedAt = kstTime(
+      session.month,
       session.day,
       randInt(rng, 10, 16),
       randInt(rng, 0, 59),
@@ -399,7 +438,7 @@ function buildSessionDocs(session, questions, difficulty, seed) {
         g: session.code,
         ratings,
         // 설문은 교육 끝 무렵에 받는다.
-        createdAt: kstTime(session.day, randInt(rng, 15, 16), randInt(rng, 0, 59)),
+        createdAt: kstTime(session.month, session.day, randInt(rng, 15, 16), randInt(rng, 0, 59)),
         ...(comment ? { comment } : {}),
       });
     }
@@ -452,9 +491,19 @@ async function deleteByGroupCode(db, collection, code) {
  * 실행
  * ------------------------------------------------------------------ */
 
-function parseSeed(argv) {
+function parseSet(argv) {
+  const arg = argv.find((a) => a.startsWith("--set="));
+  const name = arg ? arg.slice("--set=".length) : "base";
+  if (!SETS[name]) {
+    console.error(`--set 값은 ${Object.keys(SETS).join(" / ")} 중 하나여야 합니다.`);
+    process.exit(1);
+  }
+  return name;
+}
+
+function parseSeed(argv, defaultSeed) {
   const arg = argv.find((a) => a.startsWith("--seed="));
-  if (!arg) return DEFAULT_SEED;
+  if (!arg) return defaultSeed;
   const value = Number(arg.slice("--seed=".length));
   if (!Number.isInteger(value)) {
     console.error("--seed 값은 정수여야 합니다.");
@@ -589,10 +638,12 @@ async function main() {
   const argv = process.argv.slice(2);
   const confirmed = argv.includes("--confirm");
   const removing = argv.includes("--remove");
-  const seed = parseSeed(argv);
+  const setName = parseSet(argv);
+  const set = SETS[setName];
+  const seed = parseSeed(argv, set.defaultSeed);
 
   const questions = loadQuestions();
-  const plan = buildPlan(seed, questions);
+  const plan = buildPlan(seed, questions, set.plan);
 
   // 예행연습은 **자격증명 없이** 돌아야 한다. 무엇이 들어갈지 눈으로 확인하는
   // 단계에서 서비스 계정 키를 요구하면, 키가 리포지토리 시크릿에만 있는
@@ -602,8 +653,8 @@ async function main() {
     : { db: null, projectId: "(미연결 — 예행연습)" };
 
   console.log(`프로젝트: ${projectId}`);
-  console.log(`시드: ${seed}${seed === DEFAULT_SEED ? " (기본)" : ""}`);
-  console.log(`대상 달: ${YEAR}-${String(MONTH).padStart(2, "0")}`);
+  console.log(`세트: ${setName} — ${set.label}`);
+  console.log(`시드: ${seed}${seed === set.defaultSeed ? " (기본)" : ""}`);
   console.log(`문제은행: ${questions.length}문항`);
   console.log("");
 
@@ -710,8 +761,8 @@ async function main() {
       data: {
         branch: s.branch,
         survey: s.survey,
-        createdAt: admin.firestore.Timestamp.fromDate(kstTime(s.day, 9, 10)),
-        expiresAt: admin.firestore.Timestamp.fromDate(endOfKstDay(s.day)),
+        createdAt: admin.firestore.Timestamp.fromDate(kstTime(s.month, s.day, 9, 10)),
+        expiresAt: admin.firestore.Timestamp.fromDate(endOfKstDay(s.month, s.day)),
         // 등록부의 응답 수는 실제로 넣는 만족도 문서 수와 맞춘다.
         surveyCount: s.docs.surveys.length,
         date: s.date,
@@ -756,7 +807,8 @@ async function main() {
   for (const s of sessions) console.log(`  ${s.date}  ${s.code}`);
   console.log("");
   console.log("되돌리기: node seed-demo-stats.mjs --remove --confirm" +
-    (seed === DEFAULT_SEED ? "" : ` --seed=${seed}`));
+    (setName === "base" ? "" : ` --set=${setName}`) +
+    (seed === set.defaultSeed ? "" : ` --seed=${seed}`));
 }
 
 main().catch((err) => {
