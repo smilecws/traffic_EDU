@@ -31,6 +31,15 @@ on:
         options:
           - seed
           - remove
+      set:
+        description: "base = 11월 기본 세트 / extra = 추가분(11월 빈 평일 + 12월 1~3일) / bulk = 대량분 100회차. 넣을 때와 지울 때 같은 값을 씁니다."
+        required: true
+        type: choice
+        default: base
+        options:
+          - base
+          - extra
+          - bulk
       confirm:
         description: "실행하려면 DEMO-DATA 를 그대로 입력하세요."
         required: true
@@ -115,7 +124,7 @@ jobs:
         if: ${{ inputs.action == 'seed' }}
         run: |
           set -euo pipefail
-          args="--confirm"
+          args="--confirm --set=${{ inputs.set }}"
           if [ -n "${{ inputs.seed }}" ]; then
             args="${args} --seed=${{ inputs.seed }}"
           fi
@@ -128,7 +137,7 @@ jobs:
         if: ${{ inputs.action == 'remove' }}
         run: |
           set -euo pipefail
-          args="--remove --confirm"
+          args="--remove --confirm --set=${{ inputs.set }}"
           if [ -n "${{ inputs.seed }}" ]; then
             args="${args} --seed=${{ inputs.seed }}"
           fi
@@ -171,7 +180,7 @@ jobs:
             if [ "${{ inputs.action }}" = "seed" ]; then
               echo "### 시연 데이터 투입 완료"
               echo ""
-              echo "2026년 11월치 회차·답안 로그·만족도 응답을 넣었습니다."
+              echo "세트 ${{ inputs.set }} 의 회차·답안 로그·만족도 응답을 넣었습니다."
               echo "**합성된 값입니다 — 실제 교육 기록이 아닙니다.**"
               echo ""
               echo "회차 코드는 위 로그에 있습니다. /admin 에서 날짜로 조회하세요."
