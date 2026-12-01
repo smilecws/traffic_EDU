@@ -2,17 +2,19 @@
 
 import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, ChevronRight, MessageSquareHeart } from "lucide-react";
+import { CircleCheck, MessageSquareHeart } from "lucide-react";
 import {
   getSurveyStateServerSnapshot,
   getSurveyStateSnapshot,
   subscribeSurveyState,
 } from "@/lib/services/surveyService";
 import { IconTile } from "@/components/shared/IconTile";
+import { OptionRow } from "@/components/shared/OptionRow";
 
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
-const rowStyles =
+/** 응답 완료 행 — 누를 수 없으니 칠한 카드가 아니라 중립 카드로 둔다. */
+const doneRowStyles =
   "flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left";
 
 /**
@@ -38,7 +40,7 @@ export function SurveyEntry() {
   if (done) {
     return (
       <section aria-labelledby="survey-done-title">
-        <div className={rowStyles}>
+        <div className={doneRowStyles}>
           <IconTile color="teal">
             <CircleCheck {...iconProps} />
           </IconTile>
@@ -58,24 +60,13 @@ export function SurveyEntry() {
 
   return (
     <section>
-      <button
-        type="button"
+      <OptionRow
+        icon={<MessageSquareHeart {...iconProps} />}
+        color="rose"
+        title="교육 만족도 조사"
+        subtitle="세 문항 · 1분이면 끝납니다"
         onClick={() => router.push("/survey")}
-        className={`${rowStyles} transition-shadow hover:shadow-md`}
-      >
-        <IconTile color="rose">
-          <MessageSquareHeart {...iconProps} />
-        </IconTile>
-        <div className="flex-1">
-          <p className="text-base font-semibold text-foreground">
-            교육 만족도 조사
-          </p>
-          <p className="text-xs text-muted">
-            세 문항 · 1분이면 끝납니다
-          </p>
-        </div>
-        <ChevronRight size={20} strokeWidth={1.5} className="text-subtle" />
-      </button>
+      />
     </section>
   );
 }
