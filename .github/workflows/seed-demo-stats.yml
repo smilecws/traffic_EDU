@@ -32,13 +32,14 @@ on:
           - seed
           - remove
       set:
-        description: "base = 11월 기본 세트 / extra = 추가분(11월 빈 평일 + 12월 1~3일). 넣을 때와 지울 때 같은 값을 씁니다."
+        description: "base = 11월 기본 세트 / extra = 추가분(11월 빈 평일 + 12월 1~3일) / bulk = 대량분 100회차. 넣을 때와 지울 때 같은 값을 씁니다."
         required: true
         type: choice
         default: base
         options:
           - base
           - extra
+          - bulk
       confirm:
         description: "실행하려면 DEMO-DATA 를 그대로 입력하세요."
         required: true

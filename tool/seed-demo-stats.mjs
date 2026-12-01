@@ -11,6 +11,7 @@
 //   node seed-demo-stats.mjs --remove --confirm # 넣은 것을 되돌리기
 //
 //   --set=extra 를 붙이면 "추가분"(11월 나머지 평일 + 12월 1~3일)을 다룬다.
+//   --set=bulk 는 "대량분"(11월 평일 + 12월 1~3일, 하루 4~5회차, 100회차)이다.
 //   기본 세트(base)와 따로 넣고 따로 지운다 — 각 세트에 기본 시드가 따로 있다.
 //
 // ──────────────────────────────────────────────────────────────────────────
@@ -136,10 +137,64 @@ const EXTRA_SESSION_PLAN = [
   { month: 12, day: 3, branch: "서울 14반 · 운수종사자 보수교육", students: 25, survey: true, assigned: false, cohort: 0.89 },
 ];
 
+/** 대량분(--set=bulk)의 기본 시드. */
+const BULK_DEFAULT_SEED = 20261204;
+
+/** 대량분 회차 수. */
+const BULK_SESSION_COUNT = 100;
+
+/**
+ * 대량분 회차 계획을 **고정 규칙으로** 만든다 — 11월 평일 + 12월 1~3일에
+ * 하루 4~5회차, 전국 여러 지역.
+ *
+ * 100개를 손으로 적는 대신 생성하지만, 계획 자체는 시드와 무관한 고정 PRNG로
+ * 만든다. 시드가 계획까지 바꾸면 `--seed`를 바꿔 지울 때 회차 목록이 달라져
+ * 헷갈리기 때문이다(시드는 회차 코드와 풀이 결과만 정한다).
+ * 반 번호는 기본 세트·추가분에 이어 매긴다.
+ */
+function buildBulkPlan() {
+  const rng = mulberry32(0xb01c);
+  const days = [];
+  for (let d = 2; d <= 30; d += 1) {
+    const dow = new Date(Date.UTC(YEAR, 10, d)).getUTCDay();
+    if (dow !== 0 && dow !== 6) days.push({ month: 11, day: d });
+  }
+  for (const d of [1, 2, 3]) days.push({ month: 12, day: d });
+
+  // 이미 쓴 반 번호 다음부터. 새 지역은 1반부터.
+  const nextNo = { 서울: 15, 춘천: 9, 원주: 4 };
+  const regions = ["서울", "서울", "춘천", "원주", "강릉", "인천", "수원", "대전", "청주", "전주", "광주", "대구", "부산", "창원"];
+
+  const plan = [];
+  let remaining = BULK_SESSION_COUNT;
+  days.forEach((d, i) => {
+    const left = days.length - i;
+    const count = Math.round(remaining / left);
+    for (let k = 0; k < count; k += 1) {
+      const region = regions[Math.floor(rng() * regions.length)];
+      const no = nextNo[region] ?? 1;
+      nextNo[region] = no + 1;
+      const isNew = rng() < 0.27;
+      plan.push({
+        month: d.month,
+        day: d.day,
+        branch: `${region} ${no}반 · ${isNew ? "신규 종사자 교육" : "운수종사자 보수교육"}`,
+        students: randInt(rng, 14, 30),
+        survey: rng() < 0.72,
+        assigned: isNew && rng() < 0.6,
+        cohort: Math.round((isNew ? 1.1 + rng() * 0.25 : 0.8 + rng() * 0.3) * 100) / 100,
+      });
+    }
+    remaining -= count;
+  });
+  return plan;
+}
+
 /** 세트 이름 → 회차 계획·기본 시드. */
 const SETS = {
   base: { plan: SESSION_PLAN, defaultSeed: DEFAULT_SEED, label: "기본 세트 (2026-11)" },
   extra: { plan: EXTRA_SESSION_PLAN, defaultSeed: EXTRA_DEFAULT_SEED, label: "추가분 (2026-11 빈 평일 + 12-01~03)" },
+  bulk: { plan: null, defaultSeed: BULK_DEFAULT_SEED, label: "대량분 100회차 (2026-11 평일 + 12-01~03, 전국)" },
 };
 
 /** 한 회차에서 출제되는 문항 수 — 앱의 SESSION_SIZE와 같다. */
@@ -643,7 +698,7 @@ async function main() {
   const seed = parseSeed(argv, set.defaultSeed);
 
   const questions = loadQuestions();
-  const plan = buildPlan(seed, questions, set.plan);
+  const plan = buildPlan(seed, questions, set.plan ?? buildBulkPlan());
 
   // 예행연습은 **자격증명 없이** 돌아야 한다. 무엇이 들어갈지 눈으로 확인하는
   // 단계에서 서비스 계정 키를 요구하면, 키가 리포지토리 시크릿에만 있는
