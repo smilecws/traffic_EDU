@@ -24,6 +24,12 @@ import {
   describeDeleted,
 } from "@/lib/services/adminSessionService";
 import { DEFAULT_CLASSIFIER } from "@/lib/services/questionClassifier";
+import {
+  ADMIN_GC_MS,
+  ADMIN_QUERY_ROOT,
+  adminQueryKeys,
+  rangeStaleTime,
+} from "@/lib/services/adminQueryCache";
 import { useQuestions } from "@/lib/hooks/useQuestions";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
@@ -73,6 +79,16 @@ function recentStart(n: number): string {
  */
 export default function AdminPage() {
   const [phase, setPhase] = useState<Phase>("loading");
+  const queryClient = useQueryClient();
+
+  /**
+   * 받아 둔 관리자 조회 결과를 버린다 — 나간 뒤 같은 브라우저에서 다른 사람이
+   * 다시 로그인해도 이전 결과가 남지 않게 한다.
+   */
+  const clearAdminCache = useCallback(
+    () => queryClient.removeQueries({ queryKey: ADMIN_QUERY_ROOT }),
+    [queryClient],
+  );
 
   // 진입 시 기존 세션(httpOnly 쿠키)이 살아 있는지 서버에 확인한다.
   useEffect(() => {
@@ -96,12 +112,16 @@ export default function AdminPage() {
     try {
       await fetch("/api/admin/session", { method: "DELETE" });
     } finally {
+      clearAdminCache();
       setPhase("locked");
     }
-  }, []);
+  }, [clearAdminCache]);
 
   // 달력의 useEffect 의존성에 들어가므로 안정적인 참조로 넘긴다.
-  const handleSessionExpired = useCallback(() => setPhase("locked"), []);
+  const handleSessionExpired = useCallback(() => {
+    clearAdminCache();
+    setPhase("locked");
+  }, [clearAdminCache]);
 
   return (
     <main className="mx-auto w-full max-w-md space-y-5 px-4 py-6">
@@ -217,12 +237,27 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
       setStats(null);
       setSurvey(null);
       setSurveyError(null);
-      void receiveSurvey(loadSurveyStats(params));
+      // 같은 조건을 다시 고르면 브라우저에 받아 둔 결과를 쓴다(adminQueryCache).
+      const staleTime = rangeStaleTime(params.to);
+      void receiveSurvey(
+        queryClient.fetchQuery({
+          queryKey: adminQueryKeys.survey(params),
+          queryFn: () => loadSurveyStats(params),
+          staleTime,
+          gcTime: ADMIN_GC_MS,
+        }),
+      );
       try {
-        const result = await loadGroupStats({
-          ...params,
-          questions,
-          classifier: DEFAULT_CLASSIFIER,
+        const result = await queryClient.fetchQuery({
+          queryKey: adminQueryKeys.stats(params),
+          queryFn: () =>
+            loadGroupStats({
+              ...params,
+              questions,
+              classifier: DEFAULT_CLASSIFIER,
+            }),
+          staleTime,
+          gcTime: ADMIN_GC_MS,
         });
         setStats(result);
 
@@ -240,7 +275,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
         setBusy(false);
       }
     },
-    [questions, onSessionExpired, receiveSurvey],
+    [questions, onSessionExpired, receiveSurvey, queryClient],
   );
 
   /**
@@ -257,12 +292,26 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
       setSurvey(null);
       setSurveyError(null);
       setPickedDay(null);
-      void receiveSurvey(loadAllSurveyStats(range));
+      const staleTime = rangeStaleTime(range.to);
+      void receiveSurvey(
+        queryClient.fetchQuery({
+          queryKey: adminQueryKeys.survey(range),
+          queryFn: () => loadAllSurveyStats(range),
+          staleTime,
+          gcTime: ADMIN_GC_MS,
+        }),
+      );
       try {
-        const result = await loadAllStats({
-          ...range,
-          questions,
-          classifier: DEFAULT_CLASSIFIER,
+        const result = await queryClient.fetchQuery({
+          queryKey: adminQueryKeys.stats(range),
+          queryFn: () =>
+            loadAllStats({
+              ...range,
+              questions,
+              classifier: DEFAULT_CLASSIFIER,
+            }),
+          staleTime,
+          gcTime: ADMIN_GC_MS,
         });
         setStats(result);
 
@@ -279,7 +328,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
         setBusy(false);
       }
     },
-    [questions, onSessionExpired, receiveSurvey],
+    [questions, onSessionExpired, receiveSurvey, queryClient],
   );
 
   /**
@@ -366,8 +415,8 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
     setDeleting(true);
     try {
       const deleted = await deleteSessionStats(target.code);
-      // 달력의 응답 수도 바뀌었으니 다시 읽게 한다.
-      void queryClient.invalidateQueries({ queryKey: ["adminCalendar"] });
+      // 받아 둔 달력·통계·만족도가 모두 낡았다 — 다음 조회 때 새로 읽게 한다.
+      await queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_ROOT });
       // 다시 조회해 빈 결과를 보여 준다(조회가 안내를 지우므로 그 뒤에 적는다).
       await runLoad(target);
       setDeleteNotice(describeDeleted(deleted));

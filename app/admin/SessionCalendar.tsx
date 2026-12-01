@@ -9,6 +9,11 @@ import {
   type CalendarDay,
 } from "@/lib/services/adminCalendarService";
 import {
+  ADMIN_GC_MS,
+  adminQueryKeys,
+  monthStaleTime,
+} from "@/lib/services/adminQueryCache";
+import {
   daysInMonth,
   firstWeekdayOfMonth,
   shiftMonth,
@@ -79,11 +84,12 @@ export function SessionCalendar({
   );
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["adminCalendar", month],
+    queryKey: adminQueryKeys.calendar(month),
     queryFn: () => loadCalendarMonth(month),
-    // 교육 중에는 응답이 계속 쌓이므로 캐시를 오래 들고 있지 않는다.
-    staleTime: 0,
-    gcTime: 0,
+    // 이번 달은 교육 중 응답이 계속 쌓이므로 짧게, 지난 달은 길게 재사용한다.
+    // 달을 오가거나 탭을 다시 열 때마다 그 달 기록 전체를 다시 읽지 않게 한다.
+    staleTime: monthStaleTime(month),
+    gcTime: ADMIN_GC_MS,
     retry: false,
   });
 
