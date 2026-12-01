@@ -46,7 +46,7 @@ test.describe("내 통계", () => {
     await expect(page.getByRole("heading", { name: "전체 학습 통계" })).toBeVisible();
   });
 
-  test("푼 결과가 누적 정답률과 분야별 성적에 들어간다", async ({ page }) => {
+  test("푼 결과가 누적 정답률과 주제별 오답률에 들어간다", async ({ page }) => {
     const two = plainQuestions(2);
     await page.goto(`/quiz/play?ids=${idsParam(two)}`);
     await pickAnswer(page, "correct");
@@ -61,21 +61,21 @@ test.describe("내 통계", () => {
     await expect(page.getByText(/아직 푼 문제가 없습니다/)).toHaveCount(0);
     // 1문제 정답 / 2문제 시도 = 50%
     await expect(page.getByText("50%").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "분야별 성적" })).toBeVisible();
-    // 푼 문제가 속한 분야가 목록에 있어야 한다.
+    await expect(page.getByRole("heading", { name: "주제별 오답률" })).toBeVisible();
+    // 푼 문제가 속한 주제가 목록에 있어야 한다.
     const label = categoryLabel(byNumber(two[0].question_number).category);
     await expect(page.getByText(label).first()).toBeVisible();
-    // 그 분야 줄에 시도 2회·정답률 50%가 찍혀야 한다.
+    // 그 주제 줄에 시도 2회·정답률 50%가 찍혀야 한다.
     await expect(page.getByRole("listitem").filter({ hasText: label })).toContainText("50%");
   });
 
-  test("한 분야를 3번 이상 풀면 약한 분야에 올라온다", async ({ page }) => {
+  test("한 주제를 3번 이상 풀면 약한 주제에 올라온다", async ({ page }) => {
     // 임계값이 3회다 — 그보다 적으면 표본이 모자라 순위가 뒤집힌다.
     const three = plainQuestions(3);
     const category = three[0].category;
     expect(
       three.every((q) => q.category === category),
-      "같은 분야 문제 3개가 필요하다",
+      "같은 주제 문제 3개가 필요하다",
     ).toBeTruthy();
 
     await page.goto(`/quiz/play?ids=${idsParam(three)}`);
@@ -87,14 +87,14 @@ test.describe("내 통계", () => {
     await expect(page).toHaveURL(/\/result\//);
 
     await page.goto("/stats");
-    await expect(page.getByRole("heading", { name: "약한 분야" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "약한 주제" })).toBeVisible();
     const label = categoryLabel(category);
     await expect(
       page.getByRole("listitem").filter({ hasText: label }).first(),
     ).toContainText("0%");
   });
 
-  test("3번 미만이면 약한 분야에 올라오지 않는다", async ({ page }) => {
+  test("3번 미만이면 약한 주제에 올라오지 않는다", async ({ page }) => {
     const one = plainQuestions(1);
     await page.goto(`/quiz/play?ids=${idsParam(one)}`);
     await pickAnswer(page, "wrong");
@@ -102,8 +102,8 @@ test.describe("내 통계", () => {
     await advance(page).click();
 
     await page.goto("/stats");
-    await expect(page.getByRole("heading", { name: "분야별 성적" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "약한 분야" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "주제별 오답률" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "약한 주제" })).toHaveCount(0);
   });
 });
 
@@ -128,11 +128,11 @@ test.describe("전체 통계", () => {
     })),
   };
 
-  test("분야별 오답률이 높은 순으로 그려진다", async ({ page }) => {
+  test("주제별 오답률이 높은 순으로 그려진다", async ({ page }) => {
     await serveAggregate(page, aggregate);
     await page.goto("/stats/global");
 
-    await expect(page.getByRole("heading", { name: "분야별 오답률" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "주제별 오답률" })).toBeVisible();
     // 막대는 role=img + aria-label로 수치를 읽을 수 있어야 한다.
     await expect(
       page.getByRole("img", { name: `${categoryLabel("음주/약물/과로")} 오답률 65퍼센트` }),
@@ -144,8 +144,9 @@ test.describe("전체 통계", () => {
       page.getByRole("img", { name: `${categoryLabel("속도/과속")} 오답률 11퍼센트` }),
     ).toBeVisible();
 
-    // 기준 응답 수를 그대로 안내한다.
-    await expect(page.getByText(/응답 30회 이상인 분야만 표시합니다/)).toBeVisible();
+    // 막대 아래 응답 수는 그대로 읽힌다.
+    // (기준 응답 수 각주는 a4cd942에서 화면을 가볍게 하려고 뺐다 — 집계가
+    //  비었을 때의 안내에만 남아 있고, 아래 "집계가 아직 없으면" 테스트가 본다.)
     await expect(page.getByText("응답 400회 중 260회 오답")).toBeVisible();
   });
 
@@ -194,11 +195,11 @@ test.describe("전체 통계", () => {
 
     await expect(page.getByText("아직 집계된 데이터가 없습니다.")).toBeVisible();
     await expect(
-      page.getByText(/아직 분야별로 보여 줄 만큼 응답이 모이지 않았습니다/),
+      page.getByText(/아직 주제별로 보여 줄 만큼 응답이 모이지 않았습니다/),
     ).toBeVisible();
   });
 
-  test("분야 집계가 없는 옛 집계도 깨지지 않는다", async ({ page }) => {
+  test("주제 집계가 없는 옛 집계도 깨지지 않는다", async ({ page }) => {
     // categories 필드를 넣기 전에 발행된 집계 — Top 목록은 그대로 보여야 한다.
     await serveAggregate(page, {
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -214,7 +215,7 @@ test.describe("전체 통계", () => {
     await page.goto("/stats/global");
 
     await expect(
-      page.getByText(/아직 분야별로 보여 줄 만큼 응답이 모이지 않았습니다/),
+      page.getByText(/아직 주제별로 보여 줄 만큼 응답이 모이지 않았습니다/),
     ).toBeVisible();
     await expect(page.getByText(plain[0].question).first()).toBeVisible();
   });

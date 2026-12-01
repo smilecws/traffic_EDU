@@ -253,7 +253,7 @@ function buildStats(
 export function toCsv(stats: GroupStats, minAttempts: number): string {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [
-    ["문제번호", "분야", "응답수", "오답수", "오답률(%)", "문제"].map(esc).join(","),
+    ["문제번호", "주제", "응답수", "오답수", "오답률(%)", "문제"].map(esc).join(","),
     ...stats.questions
       .filter((q) => q.wrong > 0 && q.attempts >= minAttempts)
       .map((q) =>

@@ -13,12 +13,12 @@ import {
 
 /** 문제 풀기 허브의 카드들 — 제목이 페이지 제목과 겹치므로 부제까지 묶어 집는다. */
 const CARD = {
-  category: /^문제 풀기 분야별/,
+  category: /^문제 풀기 주제별/,
   sequential: /^순서대로 풀기 번호부터/,
 } as const;
 
 /**
- * 순서대로 풀기 / 분야별 출제 / 푼 문제 기록 — 문제 풀기 허브의 입력 검증과 분기.
+ * 순서대로 풀기 / 주제별 출제 / 푼 문제 기록 — 문제 풀기 허브의 입력 검증과 분기.
  */
 
 test.describe("순서대로 풀기", () => {
@@ -92,18 +92,18 @@ test.describe("순서대로 풀기", () => {
   });
 });
 
-test.describe("분야별 출제", () => {
-  test("분야를 고르면 그 분야로 출제된다", async ({ page }) => {
+test.describe("주제별 출제", () => {
+  test("주제를 고르면 그 주제로 출제된다", async ({ page }) => {
     await page.goto("/quiz");
     await cardButton(page, CARD.category).click();
-    await expect(page.getByText("문제 분야 선택")).toBeVisible();
+    await expect(page.getByText("문제 주제 선택")).toBeVisible();
 
     await cardButton(page, new RegExp("^" + categoryLabel("음주/약물/과로"))).click();
     await expect(page).toHaveURL(/mode=random&category=/);
     await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
   });
 
-  test("전체를 고르면 분야 조건 없이 출제된다", async ({ page }) => {
+  test("전체를 고르면 주제 조건 없이 출제된다", async ({ page }) => {
     await page.goto("/quiz");
     await cardButton(page, CARD.category).click();
     await cardButton(page, /^전체 /).click();
@@ -111,7 +111,7 @@ test.describe("분야별 출제", () => {
     await expect(page.getByText("1 / 40")).toBeVisible();
   });
 
-  test("안 푼 문제 수가 분야 목록에 표시된다", async ({ page }) => {
+  test("안 푼 문제 수가 주제 목록에 표시된다", async ({ page }) => {
     await page.goto("/quiz");
     await cardButton(page, CARD.category).click();
     // 아무것도 안 푼 상태라면 전체가 1136개여야 한다.

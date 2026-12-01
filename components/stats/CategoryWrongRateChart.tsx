@@ -39,9 +39,9 @@ export function CategoryWrongRateChart({
     return (
       <Card>
         <p className="text-sm text-muted leading-relaxed">
-          아직 분야별로 보여 줄 만큼 응답이 모이지 않았습니다.
+          아직 주제별로 보여 줄 만큼 응답이 모이지 않았습니다.
           {minAttempts != null
-            ? ` 한 분야에 ${minAttempts}회 이상 응답이 쌓이면 표시됩니다.`
+            ? ` 한 주제에 ${minAttempts}회 이상 응답이 쌓이면 표시됩니다.`
             : ""}
         </p>
       </Card>
