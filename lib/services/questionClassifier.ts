@@ -26,13 +26,13 @@ export interface Classifier {
   buckets(): Bucket[];
 }
 
-/** 분야 정보가 없는 문항이 모이는 묶음. */
+/** 주제 정보가 없는 문항이 모이는 묶음. */
 export const UNCLASSIFIED: Bucket = { key: "__none__", label: "미분류" };
 
-/** 문제 분야(13분류) 기준 분류기. */
+/** 문제 주제(13분류) 기준 분류기. */
 export const CATEGORY_CLASSIFIER: Classifier = {
   id: "category",
-  label: "문제 분야(13분류)",
+  label: "문제 주제(13분류)",
   classify(question) {
     const category = question.category;
     if (!category) return UNCLASSIFIED;

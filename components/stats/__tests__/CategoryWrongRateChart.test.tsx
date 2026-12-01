@@ -16,11 +16,11 @@ const entry = (
 });
 
 describe("CategoryWrongRateChart", () => {
-  it("분야 목록이 비면 안내만 띄운다", () => {
+  it("주제 목록이 비면 안내만 띄운다", () => {
     render(<CategoryWrongRateChart categories={[]} minAttempts={3} />);
 
     expect(
-      screen.getByText(/아직 분야별로 보여 줄 만큼 응답이 모이지 않았습니다/),
+      screen.getByText(/아직 주제별로 보여 줄 만큼 응답이 모이지 않았습니다/),
     ).toBeInTheDocument();
     expect(screen.getByText(/3회 이상 응답이 쌓이면/)).toBeInTheDocument();
   });
@@ -31,7 +31,7 @@ describe("CategoryWrongRateChart", () => {
     expect(screen.queryByText(/이상 응답이 쌓이면/)).not.toBeInTheDocument();
   });
 
-  it("분야 이름을 짧은 라벨로 바꿔 보여 준다", () => {
+  it("주제 이름을 짧은 라벨로 바꿔 보여 준다", () => {
     render(
       <CategoryWrongRateChart categories={[entry("신호/교차로", 10, 4)]} />,
     );
@@ -39,7 +39,7 @@ describe("CategoryWrongRateChart", () => {
     expect(screen.getByText("신호·교차로")).toBeInTheDocument();
   });
 
-  it("목록에 없는 분야는 원래 이름을 그대로 쓴다", () => {
+  it("목록에 없는 주제는 원래 이름을 그대로 쓴다", () => {
     render(<CategoryWrongRateChart categories={[entry("새분야", 10, 4)]} />);
 
     expect(screen.getByText("새분야")).toBeInTheDocument();

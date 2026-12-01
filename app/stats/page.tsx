@@ -20,7 +20,7 @@ import {
 } from "@/lib/utils/categoryStats";
 import { cn } from "@/lib/utils/cn";
 
-/** 약한 분야로 몇 개까지 집어 줄지. 너무 많으면 "약점"이 아니게 된다. */
+/** 약한 주제로 몇 개까지 집어 줄지. 너무 많으면 "약점"이 아니게 된다. */
 const WEAK_LIMIT = 3;
 
 /**
@@ -113,7 +113,7 @@ export default function StatsPage() {
 
       {categoriesLoading ? (
         <Card className="flex items-center justify-center py-12">
-          <Spinner label="분야별 성적을 불러오는 중" />
+          <Spinner label="주제별 오답률을 불러오는 중" />
         </Card>
       ) : (
         <>
@@ -214,7 +214,7 @@ function PersonalSummary({
 }
 
 /**
- * 약한 분야 — 정답률 낮은 순 상위 몇 개.
+ * 약한 주제 — 정답률 낮은 순 상위 몇 개.
  *
  * 시도가 적은 분야는 weakCategories가 이미 걸러 준다. 1~2번 풀어 틀린 분야를
  * "약점 0%"로 올리면 매번 같은 분야만 집어 주게 된다.
@@ -235,7 +235,7 @@ function WeakCategories({
     <section className="space-y-3">
       <div className="flex items-center gap-2">
         <BarChart3 size={18} strokeWidth={1.5} className="text-danger" />
-        <h2 className="text-base font-semibold text-foreground">약한 분야</h2>
+        <h2 className="text-base font-semibold text-foreground">약한 주제</h2>
       </div>
       <Card className="space-y-3 p-3">
         {weak.map((stat) => (
@@ -262,8 +262,8 @@ function WeakCategories({
               두 버튼은 하는 일이 다르다 — 섞으면 "다시 풀기"를 눌렀는데 틀린
               문제가 한 개도 안 나오는 일이 생긴다(랜덤 출제는 안 푼 문제를
               먼저 고르므로 이미 푼 오답은 구조적으로 빠진다).
-              · 복습: 이 분야에서 틀린 그 문제들
-              · 더 풀기: 이 분야의 새 문제
+              · 복습: 이 주제에서 틀린 그 문제들
+              · 더 풀기: 이 주제의 새 문제
             */}
             <div className="space-y-2">
               {(wrongCounts.get(stat.category) ?? 0) > 0 && (
@@ -292,9 +292,9 @@ function WeakCategories({
 }
 
 /**
- * 분야별 성적 표 — 13분야 전부.
+ * 주제별 오답률 표 — 13주제 전부.
  *
- * 아직 안 푼 분야도 빼지 않는다. 비어 있는 줄이 "여기는 손도 안 댔다"는
+ * 아직 안 푼 주제도 빼지 않는다. 비어 있는 줄이 "여기는 손도 안 댔다"는
  * 정보이고, 그게 다음에 무엇을 풀지 고르는 데 쓰인다.
  */
 function CategoryTable({ stats }: { stats: CategoryStat[] }) {

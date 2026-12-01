@@ -46,7 +46,7 @@ const TOTAL_QUESTIONS = 1136;
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
 /**
- * 분야 선택 시트의 행 스타일(색/부제/아이콘).
+ * 주제 선택 시트의 행 스타일(색/부제/아이콘).
  * 키는 questions_kor.json의 `category` 값 = QUESTION_CATEGORIES의 value.
  */
 const CATEGORY_STYLE: Record<
@@ -133,7 +133,7 @@ export default function QuizHubPage() {
   const { data: solved, resetSolved } = useSolved();
 
   /**
-   * 분야별 "안 푼 문제" 수. 키 ""는 전체.
+   * 주제별 "안 푼 문제" 수. 키 ""는 전체.
    * 문제 데이터가 아직 없으면 null — 시트는 기본 문구로 보여 준다.
    */
   const unsolvedByCategory = useMemo(() => {
@@ -228,7 +228,7 @@ export default function QuizHubPage() {
           icon={<FileText {...iconProps} />}
           color="violet"
           title="문제 풀기"
-          subtitle="분야별 · 랜덤 40문제"
+          subtitle="주제별 · 랜덤 40문제"
           onClick={() => setCategorySheetOpen(true)}
         />
         <OptionRow
@@ -249,7 +249,7 @@ export default function QuizHubPage() {
           icon={<TrendingUp {...iconProps} />}
           color="violet"
           title="통계 보기"
-          subtitle="나의 통계 · 주제별 약점"
+          subtitle="나의 통계 · 주제별 통계"
           onClick={() => router.push("/stats")}
         />
         <OptionRow
@@ -287,16 +287,16 @@ export default function QuizHubPage() {
       <BottomSheet
         open={categorySheetOpen}
         onClose={() => setCategorySheetOpen(false)}
-        title="문제 분야 선택"
+        title="문제 주제 선택"
         subtitle="고른 주제에서 아직 안 푼 문제로 랜덤 40문제가 출제됩니다."
       >
         <div className="space-y-2.5">
-          {/* 전체 — 분야 무관, 안 푼 문제 우선 랜덤 */}
+          {/* 전체 — 주제 무관, 안 푼 문제 우선 랜덤 */}
           <OptionRow
             icon={<Shuffle {...iconProps} />}
             color="violet"
             title="전체"
-            subtitle={unsolvedLabel("", "모든 분야 랜덤 40문제")}
+            subtitle={unsolvedLabel("", "모든 주제 랜덤 40문제")}
             onClick={() => {
               setCategorySheetOpen(false);
               router.push("/quiz/play?mode=random");

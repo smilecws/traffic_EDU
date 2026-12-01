@@ -40,9 +40,9 @@ export default function GlobalStatsPage() {
 }
 
 /**
- * 분야별 오답률 섹션.
+ * 주제별 오답률 섹션.
  *
- * Top 50보다 **위에** 둔다. "어느 분야가 약한가"가 먼저 읽히고, 그다음에
+ * Top 50보다 **위에** 둔다. "어느 주제가 약한가"가 먼저 읽히고, 그다음에
  * "구체적으로 어떤 문제인가"로 내려가는 순서가 자연스럽다.
  */
 function CategoryWrongRates() {
@@ -51,12 +51,12 @@ function CategoryWrongRates() {
   return (
     <section className="space-y-3">
       <h2 className="text-base font-semibold text-foreground">
-        분야별 오답률
+        주제별 오답률
       </h2>
 
       {isLoading ? (
         <Card className="flex items-center justify-center py-12">
-          <Spinner label="분야별 오답률을 불러오는 중" />
+          <Spinner label="주제별 오답률을 불러오는 중" />
         </Card>
       ) : (
         <CategoryWrongRateChart

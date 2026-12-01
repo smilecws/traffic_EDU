@@ -3,12 +3,25 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { cn } from "@/lib/utils/cn";
 
 export interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
   title?: string;
   subtitle?: string;
+  /**
+   * 내용이 스크롤을 직접 맡는 시트.
+   *
+   * 기본 시트는 내용 높이에 맞춰 자라고 넘치면 시트 전체가 스크롤된다. 짧은
+   * 메뉴에는 그게 맞지만, 안에 긴 목록이 있는 시트(문제 고르기)는 목록이
+   * 자기 스크롤을 또 가지면서 스크롤바가 두 개 생긴다 — 검색·필터가 위로
+   * 밀려 올라가 목록을 훑는 동안 손이 닿지 않는다.
+   *
+   * 켜면 시트 높이를 고정하고 바깥 스크롤을 없앤다. 내용이 `flex-1 min-h-0`로
+   * 스크롤 영역을 직접 정해야 한다.
+   */
+  fill?: boolean;
   children: ReactNode;
 }
 
@@ -21,6 +34,7 @@ export function BottomSheet({
   onClose,
   title,
   subtitle,
+  fill = false,
   children,
 }: BottomSheetProps) {
   // open인 동안만 ESC 리스너 등록, 언마운트/닫힘 시 cleanup.
@@ -49,7 +63,11 @@ export function BottomSheet({
         닫을 방법이 없어진다. 닫기 버튼은 스크롤과 상관없이 항상 위에 보인다.
       */}
       <div
-        className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-3xl bg-surface pb-6 pt-3 animate-[slide-up_0.4s_ease-out]"
+        className={cn(
+          "flex w-full max-w-md flex-col rounded-t-3xl bg-surface pb-6 pt-3 animate-[slide-up_0.4s_ease-out]",
+          // fill은 높이를 고정한다 — 필터로 목록이 줄어도 시트가 들썩이지 않는다.
+          fill ? "h-[90dvh]" : "max-h-[90dvh]",
+        )}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 px-4">
@@ -73,7 +91,14 @@ export function BottomSheet({
             </button>
           </div>
         </div>
-        <div className="mt-4 min-h-0 overflow-y-auto overscroll-contain px-4">
+        <div
+          className={cn(
+            "mt-4 min-h-0 px-4",
+            fill
+              ? "flex flex-1 flex-col"
+              : "overflow-y-auto overscroll-contain",
+          )}
+        >
           {children}
         </div>
       </div>

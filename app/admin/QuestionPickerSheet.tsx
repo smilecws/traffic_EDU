@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils/cn";
  * 한 번에 그리는 문항 수 상한.
  *
  * 1136개를 전부 DOM에 올리면 시트를 열 때마다 눈에 보이게 멈춘다. 교수자는
- * 어차피 검색·분야로 좁혀서 고르므로, 앞에서 자르고 "더 좁혀 보세요"를
+ * 어차피 검색·주제로 좁혀서 고르므로, 앞에서 자르고 "더 좁혀 보세요"를
  * 안내하는 쪽이 가볍고 솔직하다.
  */
 const VISIBLE_LIMIT = 80;
@@ -108,7 +108,7 @@ export function QuestionPickerSheet({
     [onSessionExpired],
   );
 
-  /** 검색·분야·선택만 보기를 적용한 목록(번호 오름차순). */
+  /** 검색·주제·선택만 보기를 적용한 목록(번호 오름차순). */
   const filtered = useMemo(() => {
     const q = query.trim();
     const numeric = /^[0-9]+$/.test(q);
@@ -212,9 +212,15 @@ export function QuestionPickerSheet({
       onClose={onClose}
       title="출제할 문제 고르기"
       subtitle={`체크한 순서대로 출제됩니다. 최대 ${MAX_PICKS}문제.`}
+      fill
     >
-      <div className="space-y-3">
-        {/* 검색 + 분야 필터 */}
+      {/*
+        검색·필터·채우기는 위에, 세트 저장은 아래에 고정하고 가운데 목록만
+        스크롤한다. 목록을 훑는 동안에도 검색·주제·생성 버튼에 손이 닿아야 한다.
+      */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="shrink-0 space-y-3">
+        {/* 검색 + 주제 필터 */}
         <div className="relative">
           <Search
             size={16}
@@ -231,13 +237,13 @@ export function QuestionPickerSheet({
         </div>
 
         {/*
-          분야 칩이 13개여서 flex-wrap으로 쌓으면 목록이 화면 밖으로 밀린다.
-          분야 줄만 가로 스크롤로 빼고, 항상 보여야 하는 '선택만'은 아래 줄에 고정한다.
+          주제 칩이 13개여서 flex-wrap으로 쌓으면 목록이 화면 밖으로 밀린다.
+          주제 줄만 가로 스크롤로 빼고, 항상 보여야 하는 '선택만'은 아래 줄에 고정한다.
         */}
         <div className="space-y-1.5">
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterChip
-              label="전체 분야"
+              label="전체 주제"
               active={categoryValue === null}
               onClick={() => setCategoryValue(null)}
             />
@@ -304,9 +310,10 @@ export function QuestionPickerSheet({
             <p className="text-xs leading-relaxed text-muted">{topNotice}</p>
           )}
         </div>
+        </div>
 
-        {/* 문항 목록 */}
-        <div className="max-h-[42vh] space-y-1 overflow-y-auto">
+        {/* 문항 목록 — 남는 높이를 채우고 여기서만 스크롤한다. */}
+        <div className="mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain">
           {visible.length === 0 && (
             <p className="py-6 text-center text-xs text-subtle">
               조건에 맞는 문제가 없습니다.
@@ -348,11 +355,12 @@ export function QuestionPickerSheet({
 
           {hidden > 0 && (
             <p className="py-2 text-center text-xs text-subtle">
-              {hidden}문제가 더 있습니다 — 검색이나 분야로 좁혀 보세요.
+              {hidden}문제가 더 있습니다 — 검색이나 주제로 좁혀 보세요.
             </p>
           )}
         </div>
 
+        <div className="shrink-0 space-y-3 pt-3">
         {atCap && (
           <p className="text-xs text-warning-ink">
             한 회차에 지정할 수 있는 상한({MAX_PICKS}문제)에 닿았습니다.
@@ -388,13 +396,13 @@ export function QuestionPickerSheet({
             </p>
           )}
         </div>
-
+        </div>
       </div>
     </BottomSheet>
   );
 }
 
-/** 필터 칩 — 분야·선택만 보기 토글. */
+/** 필터 칩 — 주제·선택만 보기 토글. */
 function FilterChip({
   label,
   active,
