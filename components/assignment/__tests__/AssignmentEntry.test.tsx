@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { saveGroupCode, clearGroupCode } from "@/lib/services/groupCodeService";
 import {
   clearAssignment,
+  markAssignmentDone,
   setAssignmentForCode,
 } from "@/lib/services/assignmentService";
 import { AssignmentEntry } from "@/components/assignment/AssignmentEntry";
@@ -69,5 +70,16 @@ describe("AssignmentEntry", () => {
     saveGroupCode("1125-seoul-aaaaaa");
     const { container } = render(<AssignmentEntry />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("다 푼 뒤에는 다시 풀게 하지 않고 결과로 보낸다", () => {
+    enterWithAssignment(["12", "45"]);
+    markAssignmentDone("result-1");
+    render(<AssignmentEntry />);
+
+    const card = screen.getByRole("button", { name: /응시 완료/ });
+    card.click();
+    expect(push).toHaveBeenCalledWith("/result/result-1");
+    expect(push).not.toHaveBeenCalledWith("/quiz/play?mode=assigned");
   });
 });

@@ -21,6 +21,19 @@ import { normalizePicks } from "@/lib/utils/questionPicks";
 /** 지정 출제 localStorage 키. */
 const STORAGE_KEY = "quiz:assignment";
 
+/** 다 푼 회차 목록 localStorage 키. */
+const DONE_KEY = "quiz:assignmentDone";
+
+/** 완료 기록 보관 개수 — 같은 기기로 여러 교육에 와도 충분한 길이(설문과 같다). */
+const DONE_LIMIT = 20;
+
+/** 완료 기록 한 건. */
+interface AssignmentDoneEntry {
+  code: string;
+  /** 그때 결과 화면 id — 완료 카드에서 결과를 다시 열 때 쓴다. */
+  resultId: string;
+}
+
 /** 저장 형태. */
 interface AssignmentEntry {
   /** 지정 출제가 있는 회차 코드 */
@@ -95,12 +108,66 @@ export function getAssignment(): { code: string; picks: string[] } | null {
  * 위해서다 — 세션 시작은 멱등 가드가 걸려 있어 한 번만 일어난다.
  */
 export function getAssignmentPicks(): string[] {
-  return getAssignment()?.picks ?? [];
+  const assignment = getAssignment();
+  if (!assignment || isAssignmentDone(assignment.code)) return [];
+  return assignment.picks;
 }
 
-/** 지정 출제 기록을 지운다(테스트·수동 초기화용). */
+/* ------------------------------------------------------------------ *
+ * 완료 기록 — 한 회차에 한 번만 (설문과 같은 규칙)
+ *
+ * 다시 풀 수 있으면 회차 통계에 같은 사람의 응답이 두 번 들어가고, 두 번째는
+ * 정답을 본 뒤라 성적이 부풀려진다. 익명 구조라 기기 기록으로만 막는다 —
+ * 브라우저 데이터를 지우면 다시 풀 수 있고, 그건 설문과 같은 트레이드오프다.
+ * ------------------------------------------------------------------ */
+
+function getDoneEntries(): AssignmentDoneEntry[] {
+  const list = getItem<AssignmentDoneEntry[]>(DONE_KEY, []);
+  return Array.isArray(list)
+    ? list.filter(
+        (e) =>
+          e && typeof e.code === "string" && typeof e.resultId === "string",
+      )
+    : [];
+}
+
+/** 이 기기가 그 회차의 지정 문제를 이미 다 풀었는지. */
+export function isAssignmentDone(code: string): boolean {
+  return getDoneEntries().some((e) => e.code === code);
+}
+
+/** 그 회차를 풀었을 때의 결과 id. 없으면 null. */
+export function getAssignmentResultId(code: string): string | null {
+  return getDoneEntries().find((e) => e.code === code)?.resultId ?? null;
+}
+
+/** 지금 회차의 지정 문제를 이미 풀었는지 — 풀이 화면의 안내 분기용. */
+export function isCurrentAssignmentDone(): boolean {
+  const assignment = getAssignment();
+  return assignment ? isAssignmentDone(assignment.code) : false;
+}
+
+/**
+ * 지금 회차의 지정 문제를 다 풀었다고 적는다(채점 직후 한 번).
+ * 회차별이라 다음 교육에서는 다시 풀 수 있다.
+ */
+export function markAssignmentDone(resultId: string): void {
+  const assignment = getAssignment();
+  if (!assignment || isAssignmentDone(assignment.code)) return;
+  setItem<AssignmentDoneEntry[]>(
+    DONE_KEY,
+    [{ code: assignment.code, resultId }, ...getDoneEntries()].slice(
+      0,
+      DONE_LIMIT,
+    ),
+  );
+  notifyChange();
+}
+
+/** 지정 출제 기록과 완료 기록을 지운다(테스트·수동 초기화용). */
 export function clearAssignment(): void {
   removeItem(STORAGE_KEY);
+  removeItem(DONE_KEY);
   notifyChange();
 }
 
@@ -119,10 +186,16 @@ export interface AssignmentState {
   code: string | null;
   /** 지정된 문제 수. 카드에 "N문제"로 표시한다. */
   count: number;
+  /** 이 기기가 이미 다 풀었으면 그때 결과 id, 아니면 null. */
+  doneResultId: string | null;
 }
 
 /** SSR 스냅샷 — 매번 같은 참조여야 한다. */
-const SERVER_STATE: AssignmentState = Object.freeze({ code: null, count: 0 });
+const SERVER_STATE: AssignmentState = Object.freeze({
+  code: null,
+  count: 0,
+  doneResultId: null,
+});
 
 /** 직전 스냅샷. 값이 같으면 같은 참조를 돌려주기 위해 들고 있는다. */
 let cachedState: AssignmentState = SERVER_STATE;
@@ -152,8 +225,13 @@ export function getAssignmentStateSnapshot(): AssignmentState {
   const assignment = getAssignment();
   const code = assignment?.code ?? null;
   const count = assignment?.picks.length ?? 0;
-  if (cachedState.code !== code || cachedState.count !== count) {
-    cachedState = { code, count };
+  const doneResultId = code ? getAssignmentResultId(code) : null;
+  if (
+    cachedState.code !== code ||
+    cachedState.count !== count ||
+    cachedState.doneResultId !== doneResultId
+  ) {
+    cachedState = { code, count, doneResultId };
   }
   return cachedState;
 }
