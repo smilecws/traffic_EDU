@@ -8,14 +8,16 @@ import {
   getSurveyStateSnapshot,
   subscribeSurveyState,
 } from "@/lib/services/surveyService";
-import { IconTile } from "@/components/shared/IconTile";
+import { IconTile, tileSurfaceStyles } from "@/components/shared/IconTile";
 import { OptionRow } from "@/components/shared/OptionRow";
 
 const iconProps = { size: 24, strokeWidth: 1.5 } as const;
 
-/** 응답 완료 행 — 누를 수 없으니 칠한 카드가 아니라 중립 카드로 둔다. */
-const doneRowStyles =
-  "flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left";
+/**
+ * 응답 완료 행 — 다른 행들과 같은 분류 색 면(teal)으로 칠해 홈 화면에서 튀지 않게 한다.
+ * 누를 수 없다는 건 화살표(›)가 없고 글자를 흐리게 둔 것으로 드러낸다.
+ */
+const doneRowStyles = `flex w-full items-center gap-3 rounded-2xl p-4 text-left ${tileSurfaceStyles.teal}`;
 
 /**
  * 홈 화면의 만족도 조사 입구.
@@ -41,7 +43,7 @@ export function SurveyEntry() {
     return (
       <section aria-labelledby="survey-done-title">
         <div className={doneRowStyles}>
-          <IconTile color="teal">
+          <IconTile color="teal" variant="onTint">
             <CircleCheck {...iconProps} />
           </IconTile>
           <div className="flex-1">
