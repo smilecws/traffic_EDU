@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Question } from "@/lib/types";
-import type { Classifier } from "@/lib/services/questionClassifier";
+import {
+  CATEGORY_CLASSIFIER,
+  type Classifier,
+} from "@/lib/services/questionClassifier";
 import {
   AdminSessionExpiredError,
   loadAllStats,
@@ -161,6 +164,73 @@ describe("loadGroupStats", () => {
   });
 });
 
+describe("주제별 오답률(topics)", () => {
+  it("주제마다 문항 카운트를 더해 오답률을 내고, 오답률 내림차순으로 정렬한다", async () => {
+    mockStats([
+      { questionId: "q1", attempts: 10, wrong: 2 },
+      { questionId: "q2", attempts: 4, wrong: 3 },
+      { questionId: "q999", attempts: 2, wrong: 0 },
+    ]);
+
+    const stats = await loadGroupStats({
+      code: "1124-seoul-7k2",
+      from: "2026-11-24",
+      to: "2026-11-24",
+      questions,
+      classifier: CATEGORY_CLASSIFIER,
+    });
+
+    expect(
+      stats.topics.map((t) => [t.key, t.questionCount, t.attempts, t.wrong, t.wrongRate]),
+    ).toEqual([
+      ["차로/통행방법", 1, 4, 3, 0.75],
+      ["신호/교차로", 1, 10, 2, 0.2],
+      // 문제 데이터에 없는 문항은 미분류로 모인다
+      ["__none__", 1, 2, 0, 0],
+    ]);
+  });
+
+  it("같은 주제의 문항은 한 줄로 합친다", async () => {
+    mockStats([
+      { questionId: "q1", attempts: 10, wrong: 7 },
+      { questionId: "q2", attempts: 10, wrong: 3 },
+    ]);
+
+    const stats = await loadGroupStats({
+      code: "1124-seoul-7k2",
+      from: "2026-11-24",
+      to: "2026-11-24",
+      questions,
+      classifier,
+    });
+
+    expect(stats.topics).toEqual([
+      {
+        key: "all",
+        label: "전체",
+        questionCount: 2,
+        attempts: 20,
+        wrong: 10,
+        wrongRate: 0.5,
+      },
+    ]);
+  });
+
+  it("응답이 0건인 주제는 넣지 않는다", async () => {
+    mockStats([{ questionId: "q1", attempts: 0, wrong: 0 }]);
+
+    const stats = await loadGroupStats({
+      code: "1124-seoul-7k2",
+      from: "2026-11-24",
+      to: "2026-11-24",
+      questions,
+      classifier,
+    });
+
+    expect(stats.topics).toEqual([]);
+  });
+});
+
 describe("loadAllStats", () => {
   /** 호출된 URL을 기록해 두는 상자 — 질의 문자열을 검증하는 데 쓴다. */
   const requested: string[] = [];
@@ -298,6 +368,7 @@ describe("toCsv", () => {
     attempts: 20,
     wrong: 10,
     wrongRate: 0.5,
+    topics: [],
   };
 
   it("오답이 0건인 문항은 내보내지 않는다", () => {
