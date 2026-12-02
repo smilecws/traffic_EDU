@@ -35,6 +35,21 @@ FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" npm run aggregate
 
 ---
 
+# 문서 수 확인 (count-docs)
+
+`answer_logs`·`survey_responses`·`sessions`·`question_sets`의 문서 수와,
+`answer_logs`의 이번 달·오늘(KST) 건수를 출력합니다. **읽기 전용**입니다 —
+개수만 세고(count 집계, 1,000건당 읽기 1회) 아무것도 쓰거나 지우지 않습니다.
+
+관리자 화면의 조회는 범위 안의 문서를 전부 읽으므로, 이 건수가 곧 조회 한 번의
+읽기 수입니다. 예를 들어 "전체 기간" 오답 통계 = `answer_logs` 전체 건수.
+
+```bash
+FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" npm run count-docs
+```
+
+---
+
 # 답안 로그 초기화 (reset-answer-logs)
 
 문제 세트를 교체해 **같은 `questionId`가 다른 문제를 가리키게 됐을 때**,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ListChecks, MessageSquareHeart, Ticket, Trash2 } from "lucide-react";
 import {
   getAdminBranch,
@@ -22,6 +23,7 @@ import {
   type QuestionSet,
 } from "@/lib/services/adminQuestionSetService";
 import { AdminSessionExpiredError } from "@/lib/services/adminStatsService";
+import { ADMIN_QUERY_ROOT } from "@/lib/services/adminQueryCache";
 import { useQuestions } from "@/lib/hooks/useQuestions";
 import { MAX_PICKS, formatPicks, parsePickInput } from "@/lib/utils/questionPicks";
 import { Button } from "@/components/shared/Button";
@@ -112,6 +114,8 @@ export function IssueSessionCard({
 
   /** 서버에서 읽은 발급 내역. */
   const [sessions, setSessions] = useState<AdminSession[]>([]);
+  /** 발급·삭제로 달력·통계 캐시가 낡으면 무효화한다(adminQueryCache). */
+  const queryClient = useQueryClient();
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
 
@@ -259,6 +263,7 @@ export function IssueSessionCard({
     try {
       const deleted = await deleteSession(entry.code);
       setSessions((prev) => prev.filter((e) => e.code !== entry.code));
+      void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_ROOT });
       // 지운 회차의 QR이 화면에 떠 있으면 내린다.
       if (code === entry.code) setCode("");
       setDeleteNotice({ tone: "ok", text: describeDeleted(deleted) });
@@ -289,6 +294,10 @@ export function IssueSessionCard({
         ...prev.filter((e) => e.code !== issued.code),
       ]);
       setCode(issued.code);
+      // 달력에 새 회차가 바로 보이게 한다.
+      void queryClient.invalidateQueries({
+        queryKey: [...ADMIN_QUERY_ROOT, "calendar"],
+      });
       saveAdminBranch(branch);
       saveAdminSurveyFlag(survey);
       setListError(null);

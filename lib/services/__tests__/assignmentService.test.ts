@@ -4,6 +4,8 @@ import {
   getAssignment,
   getAssignmentPicks,
   getAssignmentStateSnapshot,
+  isAssignmentDone,
+  markAssignmentDone,
   setAssignmentForCode,
 } from "@/lib/services/assignmentService";
 import { saveGroupCode, clearGroupCode } from "@/lib/services/groupCodeService";
@@ -64,11 +66,38 @@ describe("assignmentService", () => {
   it("홈 화면 스냅샷은 값이 같으면 같은 참조를 돌려준다", () => {
     setAssignmentForCode(CODE, ["12", "13"]);
     const first = getAssignmentStateSnapshot();
-    expect(first).toEqual({ code: CODE, count: 2 });
+    expect(first).toEqual({ code: CODE, count: 2, doneResultId: null });
     expect(getAssignmentStateSnapshot()).toBe(first);
   });
 
   it("지정이 없으면 스냅샷이 비어 있다", () => {
-    expect(getAssignmentStateSnapshot()).toEqual({ code: null, count: 0 });
+    expect(getAssignmentStateSnapshot()).toEqual({ code: null, count: 0, doneResultId: null });
+  });
+
+  describe("한 회차에 한 번", () => {
+    it("다 풀면 출제 목록을 비워 다시 풀 수 없게 한다", () => {
+      setAssignmentForCode(CODE, ["12", "45"]);
+      markAssignmentDone("r1");
+      expect(isAssignmentDone(CODE)).toBe(true);
+      expect(getAssignmentPicks()).toEqual([]);
+      expect(getAssignmentStateSnapshot().doneResultId).toBe("r1");
+    });
+
+    it("서버가 같은 목록을 다시 내려 줘도 완료 기록은 남는다", () => {
+      setAssignmentForCode(CODE, ["12"]);
+      markAssignmentDone("r1");
+      setAssignmentForCode(CODE, ["12"]);
+      expect(getAssignmentPicks()).toEqual([]);
+    });
+
+    it("다른 회차에서는 다시 풀 수 있다", () => {
+      setAssignmentForCode(CODE, ["12"]);
+      markAssignmentDone("r1");
+      const next = "1125-aaaaaa";
+      saveGroupCode(next);
+      setAssignmentForCode(next, ["7"]);
+      expect(getAssignmentPicks()).toEqual(["7"]);
+      expect(getAssignmentStateSnapshot().doneResultId).toBeNull();
+    });
   });
 });

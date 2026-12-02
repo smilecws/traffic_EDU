@@ -21,7 +21,11 @@ import { isAnswerCorrect } from "@/lib/utils/calculateScore";
 import { defersFeedback } from "@/lib/utils/quizMode";
 import { useAppStore } from "@/lib/store/appStore";
 import { saveSessionResult } from "@/lib/services/sessionResultService";
-import { getAssignmentPicks } from "@/lib/services/assignmentService";
+import {
+  getAssignmentPicks,
+  isCurrentAssignmentDone,
+  markAssignmentDone,
+} from "@/lib/services/assignmentService";
 import { beaconAnswers, logAnswers } from "@/lib/services/answerLogService";
 import { markSolved } from "@/lib/services/solvedService";
 import { recordQuestionAttempt } from "@/lib/services/questionHistoryService";
@@ -89,7 +93,7 @@ function QuizPlayInner() {
   } = useQuizSession();
   const { data: favorites, toggleFavorite } = useFavorites();
   const { recordAnswer } = useStats();
-  const { addWrongNote } = useWrongNotes();
+  const { addWrongNote, removeWrongNote } = useWrongNotes();
   const setQuizInProgress = useAppStore((s) => s.setQuizInProgress);
 
   /** 현재 문제에서 고른 선택지 목록 (복수 선택). */
@@ -98,6 +102,8 @@ function QuizPlayInner() {
   const [submitted, setSubmitted] = useState(false);
   const startedRef = useRef(false);
   const finishedRef = useRef(false);
+  /** 지정 출제를 이미 다 푼 회차로 들어왔는지 — 세션 시작 때 한 번 정한다. */
+  const [assignmentDone, setAssignmentDone] = useState(false);
 
   /**
    * 중간 이탈 시 익명 집계(`answer_logs`).
@@ -178,6 +184,11 @@ function QuizPlayInner() {
     if (startedRef.current) return;
     startedRef.current = true;
     setQuizInProgress(true);
+    if (mode === "assigned" && !questionIds && isCurrentAssignmentDone()) {
+      // 한 회차에 한 번 — 이미 푼 기기는 빈 목록으로 시작해 안내만 띄운다.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입 시 1회 판정
+      setAssignmentDone(true);
+    }
     const ids =
       questionIds ?? (mode === "assigned" ? getAssignmentPicks() : undefined);
     void startSession({
@@ -225,6 +236,8 @@ function QuizPlayInner() {
       }
       // finish()가 반환한 results(미응답 채움 포함)를 저장 → 오답노트/집계 누락 방지.
       saveSessionResult({ result, results, meta });
+      // 지정 출제는 회차당 한 번 — 채점이 끝나면 이 기기를 완료로 적는다.
+      if (mode === "assigned") markAssignmentDone(result.id);
       // replace로 진입 — 끝난 퀴즈는 히스토리에 남기지 않아, 결과에서 뒤로가기 시
       // 풀이 화면으로 되돌아가지 않고 그 이전(허브/오답노트 등)으로 간다.
       // leaveWith로 감싸 가드 항목까지 걷어낸다(남겨 두면 결과→뒤로가기가 풀이 화면으로 감).
@@ -275,6 +288,21 @@ function QuizPlayInner() {
   }
 
   // 빈 소스(오답/즐겨찾기 없음) — 채점/이동 시도하지 않고 안내만.
+  if (total === 0 && assignmentDone) {
+    return (
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-32 text-center">
+        <p className="text-base font-semibold text-foreground">
+          이번 교육 문제를 이미 풀었습니다
+        </p>
+        <p className="text-sm text-muted">
+          지정 문제는 한 번만 풀 수 있습니다. 결과는 홈 화면에서 다시 볼 수
+          있습니다.
+        </p>
+        <Button onClick={() => router.replace("/")}>홈으로</Button>
+      </main>
+    );
+  }
+
   if (total === 0) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-32 text-center">
@@ -330,7 +358,10 @@ function QuizPlayInner() {
     markSolved(currentQuestion.id);
     // 문제별 시도/정답 누적 — 분야별 정답률을 시도 기준으로 내는 근거.
     recordQuestionAttempt(currentQuestion.id, correct);
-    if (!correct) {
+    if (correct) {
+      // 다시 풀어 맞혔으면 오답노트에서 뺀다(어느 모드에서 맞혔든).
+      removeWrongNote(currentQuestion.id);
+    } else {
       addWrongNote({
         questionId: currentQuestion.id,
         selectedIds: selected,
