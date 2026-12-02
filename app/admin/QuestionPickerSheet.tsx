@@ -17,6 +17,7 @@ import {
 } from "@/lib/services/adminQuestionSetService";
 import { BottomSheet } from "@/components/shared/BottomSheet";
 import { Button } from "@/components/shared/Button";
+import { ChipScroller } from "@/components/shared/ChipScroller";
 import { Spinner } from "@/components/shared/Spinner";
 import { cn } from "@/lib/utils/cn";
 
@@ -238,10 +239,10 @@ export function QuestionPickerSheet({
 
         {/*
           주제 칩이 13개여서 flex-wrap으로 쌓으면 목록이 화면 밖으로 밀린다.
-          주제 줄만 가로 스크롤로 빼고, 항상 보여야 하는 '선택만'은 아래 줄에 고정한다.
+          주제 줄만 가로 스크롤로 빼고(PC 마우스로도 밀리게 ChipScroller), 항상 보여야 하는 '선택만'은 아래 줄에 고정한다.
         */}
         <div className="space-y-1.5">
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ChipScroller ariaLabel="주제 필터">
             <FilterChip
               label="전체 주제"
               active={categoryValue === null}
@@ -255,7 +256,7 @@ export function QuestionPickerSheet({
                 onClick={() => setCategoryValue(c.value)}
               />
             ))}
-          </div>
+          </ChipScroller>
           {/* 선택 상태 옆에 액션을 둬서, 목록 맨 아래까지 스크롤하지 않아도 되게 한다. */}
           <div className="flex items-center gap-1.5">
             <FilterChip
