@@ -40,6 +40,7 @@ import { AdminLogin } from "./AdminLogin";
 import { IssueSessionCard } from "./IssueSessionCard";
 import { SessionCalendar } from "./SessionCalendar";
 import { SurveyResultCard } from "./SurveyResultCard";
+import { TopicStatsCard } from "./TopicStatsCard";
 import { WrongQuestionList } from "./WrongQuestionList";
 
 /** 진입 단계. */
@@ -750,6 +751,9 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
               {stats.sessions > 0 && (
                 <>
+                  {/* 주제별 */}
+                  <TopicStatsCard topics={stats.topics} scope={stats.scope} />
+
                   {/* 문항별 */}
                   <section className="space-y-2">
                     <div className="flex items-center justify-between">

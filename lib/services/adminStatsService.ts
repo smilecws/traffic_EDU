@@ -45,6 +45,18 @@ export interface GroupQuestionStat {
   wrongRate: number;
 }
 
+/** 주제 1개의 묶음 성적 — 그 주제에 속한 문항들의 시도·오답을 더한 값. */
+export interface TopicStat {
+  key: string;
+  label: string;
+  /** 응답이 있었던 문항 수 */
+  questionCount: number;
+  attempts: number;
+  wrong: number;
+  /** 0..1 */
+  wrongRate: number;
+}
+
 /** 집계 결과 전체. 회차 하나일 수도, 전체 범위일 수도 있다. */
 export interface GroupStats {
   /**
@@ -63,6 +75,11 @@ export interface GroupStats {
   wrongRate: number;
   /** 오답률 내림차순 정렬된 전체 문항 (minAttempts 필터 적용 전) */
   questions: GroupQuestionStat[];
+  /**
+   * 주제별 오답률 — 응답이 1건 이상인 주제만, 오답률 내림차순.
+   * "이 반은 어느 주제가 약한가"를 보는 용도라 문항 필터와 무관하게 전체 응답으로 낸다.
+   */
+  topics: TopicStat[];
 }
 
 /** 범위와 무관하게 필요한 조인 재료. */
@@ -199,6 +216,7 @@ function buildStats(
   const questionStats: GroupQuestionStat[] = [];
   let totalAttempts = 0;
   let totalWrong = 0;
+  const topicByKey = new Map<string, TopicStat>();
 
   for (const row of body.counts ?? []) {
     const { questionId, attempts, wrong } = row;
@@ -209,6 +227,19 @@ function buildStats(
 
     const question = questionById.get(questionId);
     const bucket = question ? classifier.classify(question) : UNCLASSIFIED;
+
+    const topic = topicByKey.get(bucket.key) ?? {
+      key: bucket.key,
+      label: bucket.label,
+      questionCount: 0,
+      attempts: 0,
+      wrong: 0,
+      wrongRate: 0,
+    };
+    topic.questionCount += 1;
+    topic.attempts += attempts;
+    topic.wrong += wrong;
+    topicByKey.set(bucket.key, topic);
 
     questionStats.push({
       questionId,
@@ -231,6 +262,17 @@ function buildStats(
       (a.number ?? 0) - (b.number ?? 0),
   );
 
+  const topics = [...topicByKey.values()]
+    .filter((t) => t.attempts > 0)
+    .map((t) => ({ ...t, wrongRate: rate(t.wrong, t.attempts) }))
+    // 오답률 내림차순 → 응답수 내림차순 → 이름순(결정적 정렬)
+    .sort(
+      (a, b) =>
+        b.wrongRate - a.wrongRate ||
+        b.attempts - a.attempts ||
+        a.label.localeCompare(b.label, "ko"),
+    );
+
   return {
     scope,
     code: body.code ?? "",
@@ -241,6 +283,7 @@ function buildStats(
     wrong: totalWrong,
     wrongRate: rate(totalWrong, totalAttempts),
     questions: questionStats,
+    topics,
   };
 }
 
