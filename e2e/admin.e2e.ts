@@ -6,6 +6,7 @@ import {
   issueSession,
   kstToday,
 } from "./support/app";
+import { ALL_SCOPE_STATS_ENABLED } from "../lib/utils/adminFeatures";
 
 /**
  * 관리자 화면 — 교육 전 발급, 교육 후 조회, 그리고 삭제.
@@ -284,6 +285,10 @@ test.describe("통계 조회", () => {
   });
 
   test("회차 무관 전체 기간 조회는 회차 코드 없는 응답까지 센다", async ({ page, request }) => {
+    test.skip(
+      !ALL_SCOPE_STATS_ENABLED,
+      "회차 무관 기간 조회를 읽기 한도 때문에 꺼 두었다(lib/utils/adminFeatures.ts).",
+    );
     // 회차 코드 없이 들어온 응답 — 교육장 밖 개인 학습.
     await request.post("/api/answer-log", {
       data: { items: [{ q: "7", c: false }] },

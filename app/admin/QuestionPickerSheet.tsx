@@ -20,6 +20,7 @@ import { Button } from "@/components/shared/Button";
 import { ChipScroller } from "@/components/shared/ChipScroller";
 import { Spinner } from "@/components/shared/Spinner";
 import { cn } from "@/lib/utils/cn";
+import { ALL_SCOPE_STATS_ENABLED } from "@/lib/utils/adminFeatures";
 
 /**
  * 한 번에 그리는 문항 수 상한.
@@ -287,7 +288,8 @@ export function QuestionPickerSheet({
           </div>
         </div>
 
-        {/* 오답률 상위 자동 선택 */}
+        {/* 오답률 상위 자동 선택 — 회차 무관 전체 집계를 읽으므로 스위치를 따른다. */}
+        {ALL_SCOPE_STATS_ENABLED && (
         <div className="space-y-1.5 rounded-xl border border-border p-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <TrendingUp size={14} strokeWidth={1.5} />
@@ -311,6 +313,7 @@ export function QuestionPickerSheet({
             <p className="text-xs leading-relaxed text-muted">{topNotice}</p>
           )}
         </div>
+        )}
         </div>
 
         {/* 문항 목록 — 남는 높이를 채우고 여기서만 스크롤한다. */}
