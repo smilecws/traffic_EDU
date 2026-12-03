@@ -58,6 +58,31 @@ test.describe("접근 통제", () => {
 });
 
 test.describe("교육반 생성", () => {
+  test("QR을 누르면 전체 화면으로 크게 뜨고 ESC로 닫힌다", async ({ page, request }) => {
+    await signIn(page);
+    await page.getByPlaceholder("예: 음주반 / 홍길동 교수자").fill("E2E 확대반");
+    await page.getByRole("button", { name: /교육반 생성/ }).click();
+
+    const qr = page.locator("canvas[aria-label$='회차 참여 QR']");
+    await expect(qr).toBeVisible();
+    const code = ((await qr.getAttribute("aria-label")) ?? "").replace(" 회차 참여 QR", "");
+
+    try {
+      await page.getByRole("button", { name: `${code} 회차 참여 QR 크게 보기` }).click();
+      const dialog = page.getByRole("dialog", { name: `${code} 회차 참여 QR 전체 화면` });
+      await expect(dialog).toBeVisible();
+
+      // 작은 카드 QR(200px)보다 훨씬 크게 그려진다.
+      const box = await dialog.locator("canvas").boundingBox();
+      expect(box?.width ?? 0).toBeGreaterThan(300);
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      await deleteSession(request, code);
+    }
+  });
+
   test("발급하면 QR과 최근 발급 목록에 올라온다", async ({ page, request }) => {
     await signIn(page);
     await page.getByPlaceholder("예: 음주반 / 홍길동 교수자").fill("E2E 발급반");
