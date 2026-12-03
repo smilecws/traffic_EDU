@@ -3,6 +3,10 @@ import { Timestamp, type Query } from "firebase-admin/firestore";
 import { ADMIN_COOKIE, verifySessionValue } from "@/lib/server/adminAuth";
 import { getAdminDb } from "@/lib/server/firebaseAdmin";
 import { isValidDate, kstDayBoundary } from "@/lib/utils/kstDate";
+import {
+  ALL_SCOPE_DISABLED_MESSAGE,
+  ALL_SCOPE_STATS_ENABLED,
+} from "@/lib/utils/adminFeatures";
 
 /**
  * 관리자 전용 — 교육 만족도 응답 집계.
@@ -35,6 +39,14 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const scope = params.get("scope") === "all" ? "all" : "group";
+
+  // 회차 무관 집계는 컬렉션 전체를 읽는다 — 읽기 한도 때문에 잠시 막아 둔다.
+  if (scope === "all" && !ALL_SCOPE_STATS_ENABLED) {
+    return NextResponse.json(
+      { error: ALL_SCOPE_DISABLED_MESSAGE },
+      { status: 403 },
+    );
+  }
   const code = (params.get("code") ?? "").trim().toLowerCase();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";

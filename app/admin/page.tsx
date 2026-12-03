@@ -42,6 +42,7 @@ import { SessionCalendar } from "./SessionCalendar";
 import { SurveyResultCard } from "./SurveyResultCard";
 import { TopicStatsCard } from "./TopicStatsCard";
 import { WrongQuestionList } from "./WrongQuestionList";
+import { ALL_SCOPE_STATS_ENABLED } from "@/lib/utils/adminFeatures";
 
 /** 진입 단계. */
 type Phase = "loading" | "unconfigured" | "locked" | "ready";
@@ -503,7 +504,9 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
 
       {tab === "stats" && (
         <>
-          {/* 회차 비교가 아니라 문제은행 난이도를 볼 때 쓰는 회차 무관 조회. */}
+          {/* 회차 비교가 아니라 문제은행 난이도를 볼 때 쓰는 회차 무관 조회.
+              컬렉션 전체를 읽어 읽기 한도를 크게 쓰므로 스위치로 잠시 숨긴다. */}
+          {ALL_SCOPE_STATS_ENABLED && (
           <Card className="space-y-3">
             <div className="space-y-0.5">
               <p className="text-sm font-medium text-foreground">
@@ -582,6 +585,7 @@ function AdminConsole({ onSessionExpired }: { onSessionExpired: () => void }) {
               </>
             )}
           </Card>
+          )}
 
           <SessionCalendar
             selectedCode={stats?.scope === "group" ? stats.code : null}
