@@ -1,53 +1,45 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { Timestamp } from "firebase-admin/firestore";
 import { ADMIN_COOKIE, verifySessionValue } from "@/lib/server/adminAuth";
 import { getAdminDb } from "@/lib/server/firebaseAdmin";
 import {
   listSessionsInRange,
   type SessionRecord,
 } from "@/lib/server/sessionRegistry";
-import {
-  isValidMonth,
-  kstMonthBoundary,
-  toKstDateString,
-} from "@/lib/utils/kstDate";
+import { isValidMonth, kstMonthBoundary } from "@/lib/utils/kstDate";
 
 /**
  * 관리자 전용 — 한 달치 "회차가 있었던 날" 달력.
  *
- * 두 가지를 겹쳐서 만든다.
+ * **회차 등록부**(`sessions`)에서 그 달에 발급된 회차를 읽고, 회차마다
+ * `answer_logs`의 응답 수를 **count() 집계**로 센다. 발급만 되고 응답이 0건인
+ * 회차도 0건으로 뜬다. 교육반 이름(한글)도 등록부에만 있다.
  *
- *  1) **회차 등록부**(`sessions`) — 발급된 회차. 응답이 0건이어도 달력에 뜬다.
- *     예전에는 등록부가 없어서, 교육은 했는데 아무도 문제를 안 풀면 그 회차는
- *     달력에서 아예 보이지 않았다. 교육반 이름(한글)도 여기에만 있다.
- *  2) **쌓인 로그에서 역산** — 그 달의 `answer_logs`를 훑어 KST 날짜별로 어떤
- *     `g`가 몇 건 들어왔는지 센다. 등록부에 없는 코드(옛 회차, 또는 주소에
- *     임의로 붙여 넣은 값)도 여기서 드러나며, `registered: false`로 표시된다.
+ * 예전에는 그 달의 `answer_logs`를 문서째 전부 읽어 날짜·회차별로 셌다.
+ * Firestore는 돌려받은 문서 1개를 읽기 1회로 세므로, 11월처럼 기록이 2천 건이면
+ * 달을 넘길 때마다 읽기 2천 회가 들었다. count()는 일치하는 색인 항목 1,000개당
+ * 읽기 1회라서 이제 **회차 수만큼**(회차당 보통 1회)만 든다. 기록이 쌓여도
+ * 늘지 않는다.
  *
- * 관리자는 달력에서 날짜를 눌러 그날의 회차를 고르면 되고, 코드를 외우거나
- * 적어 둘 필요가 없다.
+ * 대신 두 가지는 더 보이지 않는다.
+ *  - 회차 코드 없이 들어온 응답 수(`untagged`는 항상 0)
+ *  - 등록부에 없는 코드(옛 회차·주소에 임의로 붙인 값) — 회차는 모두 등록부로
+ *    발급되므로 실제 교육 회차가 빠지지는 않는다.
  *
- * `.select('g', 'createdAt')`로 **필드 마스크**를 걸어 `items` 배열(최대 200개)을
- * 내려받지 않는다 — 전송량과 응답 시간이 크게 줄어든다. 단, Firestore 네이티브
- * 모드에서 필드 마스크는 **문서 읽기 과금을 줄이지 않는다**(문서 수만큼 과금).
- * 한 달치 세션이 수천 건 수준이면 무료 한도(일 5만 읽기) 안에서 충분하지만,
- * 규모가 커지면 일자별 롤업 문서를 두는 쪽으로 바꿔야 한다.
- *
- * `createdAt` 범위 쿼리는 자동 단일 필드 색인으로 처리되어 추가 색인이 필요 없다.
+ * `g` 단일 필드 자동 색인으로 처리되어 추가 색인이 필요 없다.
  *
  * GET /api/admin/calendar?month=2026-11
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** 한 달에 집계할 문서 상한 — 예상 밖으로 커져도 응답 시간을 묶어 둔다. */
-const MAX_DOCS = 20000;
-
 /** 하루치 집계. */
 interface DayAccumulator {
-  /** 회차 코드 → 세션 수 */
-  groups: Map<string, number>;
-  /** 회차 코드가 없는 세션 수(교육장 밖에서 혼자 푼 응답) */
+  /** 회차 코드 → 응답 세션 수와 교육반 이름 */
+  groups: Map<string, { sessions: number; branch: string }>;
+  /**
+   * 회차 코드가 없는 세션 수. 로그를 훑지 않으므로 더는 세지 않는다(항상 0).
+   * 응답 형태를 유지하려고 필드만 남긴다.
+   */
   untagged: number;
 }
 
@@ -75,32 +67,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  let snapshot;
-  try {
-    snapshot = await db
-      .collection("answer_logs")
-      .where(
-        "createdAt",
-        ">=",
-        Timestamp.fromDate(kstMonthBoundary(month, "start")),
-      )
-      .where(
-        "createdAt",
-        "<=",
-        Timestamp.fromDate(kstMonthBoundary(month, "end")),
-      )
-      .select("g", "createdAt")
-      .limit(MAX_DOCS)
-      .get();
-  } catch {
-    return NextResponse.json(
-      { error: "달력을 불러오지 못했습니다." },
-      { status: 500 },
-    );
-  }
-
-  // 등록부 조회가 실패해도 달력 자체는 띄운다 — 역산 결과만으로도 쓸 수 있다.
-  let registered: SessionRecord[] = [];
+  // 1) 그 달에 발급된 회차 — 달력에 뜨는 날짜와 반 이름은 여기서 나온다.
+  let registered: SessionRecord[];
   try {
     registered = await listSessionsInRange(
       db,
@@ -108,58 +76,59 @@ export async function GET(request: NextRequest) {
       kstMonthBoundary(month, "end"),
     );
   } catch {
-    registered = [];
+    return NextResponse.json(
+      { error: "달력을 불러오지 못했습니다." },
+      { status: 500 },
+    );
   }
+
+  // 2) 회차별 응답 수 — 문서를 내려받지 않고 count() 집계로만 센다.
+  //    집계 쿼리는 일치하는 색인 항목 1,000개당 읽기 1회(최소 1회)라서,
+  //    한 회차 수십 건이면 회차마다 읽기 1회다. 실패한 회차는 0건으로 둔다.
+  const counts = await Promise.all(
+    registered.map(async (session) => {
+      try {
+        const agg = await db
+          .collection("answer_logs")
+          .where("g", "==", session.code)
+          .count()
+          .get();
+        return agg.data().count;
+      } catch {
+        return 0;
+      }
+    }),
+  );
 
   const byDate = new Map<string, DayAccumulator>();
-
-  snapshot.forEach((doc) => {
-    const createdAt = doc.get("createdAt");
-    // serverTimestamp가 아직 확정되지 않은 문서는 건너뛴다(쓰기 직후 극히 짧은 구간).
-    if (!(createdAt instanceof Timestamp)) return;
-
-    const date = toKstDateString(createdAt.toMillis());
-    const acc = byDate.get(date) ?? { groups: new Map(), untagged: 0 };
-
-    const g = doc.get("g");
-    if (typeof g === "string" && g.length > 0) {
-      acc.groups.set(g, (acc.groups.get(g) ?? 0) + 1);
-    } else {
-      acc.untagged += 1;
-    }
-
-    byDate.set(date, acc);
-  });
-
-  // 발급은 됐는데 응답이 0건인 회차도 달력에 올린다(0건으로).
-  const branchByCode = new Map<string, string>();
-  for (const session of registered) {
-    branchByCode.set(session.code, session.branch);
+  registered.forEach((session, index) => {
     const acc = byDate.get(session.date) ?? { groups: new Map(), untagged: 0 };
-    if (!acc.groups.has(session.code)) acc.groups.set(session.code, 0);
+    acc.groups.set(session.code, {
+      sessions: counts[index],
+      branch: session.branch,
+    });
     byDate.set(session.date, acc);
-  }
+  });
 
   const days = [...byDate.entries()]
     .map(([date, acc]) => ({
       date,
-      sessions:
-        acc.untagged + [...acc.groups.values()].reduce((a, b) => a + b, 0),
+      sessions: [...acc.groups.values()].reduce((a, g) => a + g.sessions, 0),
       untagged: acc.untagged,
       // 세션 수 많은 회차부터 — 교육 회차가 위로 오고 자잘한 건 아래로
       groups: [...acc.groups.entries()]
-        .map(([code, sessions]) => ({
+        .map(([code, g]) => ({
           code,
-          sessions,
-          branch: branchByCode.get(code) ?? "",
-          registered: branchByCode.has(code),
+          sessions: g.sessions,
+          branch: g.branch,
+          registered: true,
         }))
         .sort((a, b) => b.sessions - a.sessions || a.code.localeCompare(b.code)),
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   return NextResponse.json(
-    { month, days, truncated: snapshot.size >= MAX_DOCS },
+    { month, days, truncated: false },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
