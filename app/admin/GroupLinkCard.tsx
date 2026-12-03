@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Maximize2, X } from "lucide-react";
 import { buildGroupLink, normalizeGroupCode } from "@/lib/services/groupCodeService";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
@@ -32,6 +32,7 @@ export function GroupLinkCard({
 }: GroupLinkCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
 
   // SSR에서는 빈 문자열, 클라이언트에서만 실제 origin을 읽는다(하이드레이션 안전).
   const origin = useSyncExternalStore(
@@ -93,8 +94,25 @@ export function GroupLinkCard({
       </h2>
 
       <div className="flex justify-center rounded-xl bg-surface py-2">
-        <canvas ref={canvasRef} aria-label={`${normalized} 회차 참여 QR`} />
+        <button
+          type="button"
+          onClick={() => setZoomed(true)}
+          disabled={!link}
+          aria-label={`${normalized} 회차 참여 QR 크게 보기`}
+          className="block cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label={`${normalized} 회차 참여 QR`}
+            className="block"
+          />
+        </button>
       </div>
+      {/* 아이콘을 QR 위에 겹치면 모듈을 가려 스캔을 방해하므로 아래 문구에 둔다. */}
+      <p className="-mt-1 flex items-center justify-center gap-1 text-xs text-subtle">
+        <Maximize2 size={12} strokeWidth={2} aria-hidden="true" />
+        QR을 누르면 전체 화면으로 크게 띄웁니다
+      </p>
 
       <div className="flex items-center gap-2">
         <code className="min-w-0 flex-1 truncate rounded-lg bg-surface-alt px-3 py-2 text-xs text-foreground-soft">
@@ -113,6 +131,95 @@ export function GroupLinkCard({
         {pickCount > 0 &&
           ` 홈 맨 위에 지정 문제 ${pickCount}문제 카드가 뜹니다.`}
       </p>
+
+      {zoomed && link && (
+        <QrFullscreen
+          link={link}
+          code={normalized}
+          onClose={() => setZoomed(false)}
+        />
+      )}
     </Card>
+  );
+}
+
+/**
+ * 교육장 스크린에 띄우는 전체 화면 QR.
+ *
+ * 뒷줄에서도 스캔되도록 화면 짧은 변에 맞춰 최대한 크게 보여준다. 작은 캔버스를
+ * CSS로 늘리면 흐려지므로 큰 해상도로 새로 그리고, 스캐너가 모듈 경계를 잘 잡도록
+ * 바탕은 흰색·여백(quiet zone)은 넉넉히 둔다.
+ */
+function QrFullscreen({
+  link,
+  code,
+  onClose,
+}: {
+  link: string;
+  code: string;
+  onClose: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let cancelled = false;
+    void (async () => {
+      const QRCode = (await import("qrcode")).default;
+      if (cancelled) return;
+      await QRCode.toCanvas(canvas, link, { width: 1024, margin: 2 });
+      // toCanvas가 style.width/height를 픽셀로 박아 넣으므로 CSS 크기로 되돌린다.
+      canvas.style.width = "";
+      canvas.style.height = "";
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [link]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${code} 회차 참여 QR 전체 화면`}
+      className="fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-white p-4 animate-[fade-in_0.2s_ease-in]"
+      onClick={onClose}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="block aspect-square h-auto w-[min(92vw,calc(100dvh-8rem))]"
+      />
+      <p className="font-mono text-2xl font-semibold tracking-wide text-foreground">
+        {code}
+      </p>
+      <p className="text-xs text-subtle">화면을 누르거나 ESC로 닫습니다</p>
+
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="전체 화면 닫기"
+        className="absolute right-3 top-3 rounded-full bg-surface-alt p-2 text-foreground-soft transition-colors hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      >
+        <X size={20} strokeWidth={2} />
+      </button>
+    </div>
   );
 }
