@@ -1,3 +1,4 @@
+import type { SurveyRatings } from "@/lib/utils/survey";
 import {
   FieldValue,
   Timestamp,
@@ -209,7 +210,9 @@ export type SurveyRejection = "unknown" | "closed" | "expired" | "full";
 
 /** 만족도 응답 1건의 내용(검증은 호출부에서 끝낸 상태로 들어온다). */
 export interface SurveyPayload {
-  ratings: { overall: number; useful: number; instructor: number };
+  ratings: SurveyRatings;
+  /** 추가문항(향후 이용 빈도) 보기 번호 1~5 */
+  frequency: number;
   /** 빈 문자열이면 필드를 넣지 않는다. */
   comment: string;
 }
@@ -255,6 +258,7 @@ export async function recordSurveyResponse(
     tx.create(responseRef, {
       g: code,
       ratings: payload.ratings,
+      frequency: payload.frequency,
       createdAt: FieldValue.serverTimestamp(),
       ...(payload.comment ? { comment: payload.comment } : {}),
     });

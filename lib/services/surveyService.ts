@@ -1,8 +1,9 @@
 import { getItem, setItem, removeItem } from "@/lib/utils/storage";
 import { endOfToday, getGroupCode } from "@/lib/services/groupCodeService";
 import {
-  SURVEY_QUESTIONS,
   normalizeComment,
+  parseFrequency,
+  parseRatings,
   type SurveyRatings,
 } from "@/lib/utils/survey";
 
@@ -27,6 +28,9 @@ import {
 
 export {
   COMMENT_MAX_LENGTH,
+  FREQUENCY_OPTIONS,
+  FREQUENCY_QUESTION,
+  OPTIONAL_QUESTION_NOTE,
   RATING_SCALE,
   SURVEY_QUESTIONS,
   normalizeComment,
@@ -133,6 +137,8 @@ export interface SubmitSurveyOptions {
   /** 설문을 받는 회차 코드 */
   code: string;
   ratings: SurveyRatings;
+  /** 추가문항(향후 이용 빈도) 보기 번호 1~5 */
+  frequency: number;
   /** 주관식(선택) */
   comment?: string;
 }
@@ -150,13 +156,12 @@ export interface SubmitSurveyOptions {
 export async function submitSurvey({
   code,
   ratings,
+  frequency,
   comment,
 }: SubmitSurveyOptions): Promise<void> {
-  for (const { id } of SURVEY_QUESTIONS) {
-    const value = ratings[id];
-    if (!Number.isInteger(value) || value < 1 || value > 5) {
-      throw new SurveySubmitError("모든 문항에 답해 주세요.");
-    }
+  // 서버와 같은 관문으로 미리 걸러, 왕복 없이 바로 알려 준다.
+  if (!parseRatings(ratings) || parseFrequency(frequency) === null) {
+    throw new SurveySubmitError("모든 문항에 답해 주세요.");
   }
 
   let res: Response;
@@ -168,6 +173,7 @@ export async function submitSurvey({
       body: JSON.stringify({
         code,
         ratings,
+        frequency,
         comment: normalizeComment(comment ?? ""),
       }),
     });

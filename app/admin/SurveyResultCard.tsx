@@ -10,7 +10,7 @@ import { Card } from "@/components/shared/Card";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 
 /** 척도 양끝 설명 — 설문 화면과 같은 문구. */
-const SCALE_HINT = "1 전혀 아니다 ~ 5 매우 그렇다";
+const SCALE_HINT = "1 전혀 그렇지 않다 ~ 5 매우 그렇다";
 
 /**
  * 만족도 집계 카드 — 오답률 조회와 같은 조건(회차·기간)으로 함께 불러온다.
@@ -87,7 +87,15 @@ export function SurveyResultCard({
         <Card key={item.id} className="space-y-2">
           <div className="flex items-start justify-between gap-3">
             <p className="min-w-0 flex-1 text-sm text-foreground-soft">
+              {item.legacy && (
+                <span className="mr-1 rounded bg-surface-alt px-1.5 py-0.5 text-[10px] text-subtle">
+                  이전 문항
+                </span>
+              )}
               {item.label}
+              <span className="ml-1 text-xs tabular-nums text-subtle">
+                ({item.answered}명)
+              </span>
             </p>
             <span className="shrink-0 font-mono text-lg font-semibold tabular-nums text-foreground">
               {item.average?.toFixed(2) ?? "–"}
@@ -112,6 +120,31 @@ export function SurveyResultCard({
           </ul>
         </Card>
       ))}
+
+      {/* 추가문항 — 척도가 아니라 보기별 응답 수로 본다. */}
+      {survey.frequency.answered > 0 && (
+        <Card className="space-y-2">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 flex-1 text-sm text-foreground-soft">
+              {survey.frequency.question}
+            </p>
+            <span className="shrink-0 text-xs tabular-nums text-subtle">
+              {survey.frequency.answered}명
+            </span>
+          </div>
+          <ul className="space-y-1.5">
+            {survey.frequency.options.map((opt) => (
+              <li key={opt.label} className="space-y-1">
+                <div className="flex justify-between text-xs tabular-nums">
+                  <span className="text-muted">{opt.label}</span>
+                  <span className="text-foreground">{opt.count}</span>
+                </div>
+                <ProgressBar value={opt.count} max={survey.frequency.answered} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* 주관식 */}
       <Card className="space-y-2">
