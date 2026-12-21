@@ -5,7 +5,11 @@ import {
   type SurveyRejection,
 } from "@/lib/server/sessionRegistry";
 import { normalizeGroupCode } from "@/lib/utils/groupCode";
-import { normalizeComment, parseRatings } from "@/lib/utils/survey";
+import {
+  normalizeComment,
+  parseFrequency,
+  parseRatings,
+} from "@/lib/utils/survey";
 
 /**
  * 공개 — 교육 만족도 응답 제출.
@@ -18,7 +22,7 @@ import { normalizeComment, parseRatings } from "@/lib/utils/survey";
  * 그래서 쓰기를 서버로 옮겼다. 이제 `survey_responses`는 보안 규칙에서 클라이언트
  * 쓰기가 막혀 있고, 서비스 계정을 쓰는 이 라우트만이 기록할 수 있다.
  *
- * POST /api/survey  { code, ratings, comment? }
+ * POST /api/survey  { code, ratings, frequency, comment? }
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +36,12 @@ const REJECTION_MESSAGE: Record<SurveyRejection, string> = {
 };
 
 export async function POST(request: NextRequest) {
-  let body: { code?: unknown; ratings?: unknown; comment?: unknown };
+  let body: {
+    code?: unknown;
+    ratings?: unknown;
+    frequency?: unknown;
+    comment?: unknown;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -50,7 +59,8 @@ export async function POST(request: NextRequest) {
   }
 
   const ratings = parseRatings(body.ratings);
-  if (!ratings) {
+  const frequency = parseFrequency(body.frequency);
+  if (!ratings || frequency === null) {
     return NextResponse.json(
       { error: "모든 문항에 답해 주세요." },
       { status: 400 },
@@ -71,7 +81,7 @@ export async function POST(request: NextRequest) {
 
   let result;
   try {
-    result = await recordSurveyResponse(db, code, { ratings, comment });
+    result = await recordSurveyResponse(db, code, { ratings, frequency, comment });
   } catch {
     return NextResponse.json(
       { error: "응답을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." },

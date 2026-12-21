@@ -7,6 +7,10 @@ import {
   ALL_SCOPE_DISABLED_MESSAGE,
   ALL_SCOPE_STATS_ENABLED,
 } from "@/lib/utils/adminFeatures";
+import {
+  LEGACY_SURVEY_QUESTIONS,
+  SURVEY_QUESTIONS,
+} from "@/lib/utils/survey";
 
 /**
  * 관리자 전용 — 교육 만족도 응답 집계.
@@ -26,8 +30,14 @@ export const dynamic = "force-dynamic";
 /** groupCodeService.ts·보안 규칙과 동일한 형식 제한. */
 const CODE_PATTERN = /^[a-z0-9-]{1,24}$/;
 
-/** 집계하는 척도 문항 id — surveyService의 SURVEY_QUESTIONS와 같게 유지할 것. */
-const RATING_IDS = ["overall", "useful", "instructor"] as const;
+/**
+ * 집계하는 척도 문항 id — 지금 문항 + 예전 문항.
+ * 예전 문항을 빼면 시범운영 기간에 쌓인 응답이 관리자 화면에서 사라진다.
+ */
+const RATING_IDS = [
+  ...SURVEY_QUESTIONS.map((q) => q.id),
+  ...LEGACY_SURVEY_QUESTIONS.map((q) => q.id),
+];
 
 /** 내려줄 주관식 상한. 한 회차 수십 명 규모라 넉넉하다. */
 const MAX_COMMENTS = 500;
@@ -121,8 +131,13 @@ export async function GET(request: NextRequest) {
   const distributions: Record<string, number[]> = {};
   for (const id of RATING_IDS) distributions[id] = [0, 0, 0, 0, 0];
   const comments: string[] = [];
+  // 추가문항(이용 빈도) 보기 1~5별 응답 수. 예전 응답에는 이 필드가 없다.
+  const frequency = [0, 0, 0, 0, 0];
 
   snapshot.forEach((doc) => {
+    const freq = doc.get("frequency");
+    if (Number.isInteger(freq) && freq >= 1 && freq <= 5) frequency[freq - 1] += 1;
+
     const ratings = doc.get("ratings");
     if (ratings && typeof ratings === "object") {
       for (const id of RATING_IDS) {
@@ -148,6 +163,7 @@ export async function GET(request: NextRequest) {
       to: scope === "group" || hasRange ? to : "",
       responses: snapshot.size,
       distributions,
+      frequency,
       comments,
     },
     { headers: { "Cache-Control": "no-store" } },

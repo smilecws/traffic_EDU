@@ -42,12 +42,17 @@ describe("loadSurveyStats", () => {
       responses: 4,
       distributions: {
         // 5,5,4,2 → 평균 4.00
-        overall: [0, 1, 0, 1, 2],
+        ease: [0, 1, 0, 1, 2],
         // 5,5,5,5 → 평균 5.00
-        useful: [0, 0, 0, 0, 4],
+        recall: [0, 0, 0, 0, 4],
         // 3,3,4,4 → 평균 3.50
-        instructor: [0, 0, 2, 2, 0],
+        law: [0, 0, 2, 2, 0],
+        // 재취득 예정자 2명만: 4,4 → 4.00
+        relicense: [0, 0, 0, 2, 0],
+        // 4,4,4,4 → 4.00
+        reuse: [0, 0, 0, 4, 0],
       },
+      frequency: [1, 2, 0, 1, 0],
       comments: ["실습 시간이 길면 좋겠습니다"],
     }) as unknown as typeof fetch;
   });
@@ -59,8 +64,10 @@ describe("loadSurveyStats", () => {
       to: "2026-11-24",
     });
 
-    expect(stats.items.map((i) => i.average)).toEqual([4, 5, 3.5]);
+    expect(stats.items.map((i) => i.average)).toEqual([4, 5, 3.5, 4, 4]);
     expect(stats.items[0].answered).toBe(4);
+    // 선택 문항은 답한 사람만 센다.
+    expect(stats.items[3].answered).toBe(2);
     expect(stats.responses).toBe(4);
   });
 
@@ -70,8 +77,8 @@ describe("loadSurveyStats", () => {
       from: "2026-11-24",
       to: "2026-11-24",
     });
-    // (4 + 5 + 3.5) / 3 = 4.1666… → 4.17
-    expect(stats.overallAverage).toBe(4.17);
+    // (4 + 5 + 3.5 + 4 + 4) / 5 = 4.1
+    expect(stats.overallAverage).toBe(4.1);
   });
 
   it("문항 라벨을 붙여 준다", async () => {
@@ -80,7 +87,65 @@ describe("loadSurveyStats", () => {
       from: "2026-11-24",
       to: "2026-11-24",
     });
-    expect(stats.items[0].label).toBe("전반적으로 만족하셨나요?");
+    expect(stats.items[0].label).toBe("앱은 사용방법이 쉽고 편리하다.");
+  });
+
+  it("추가문항은 평균 없이 보기별 응답 수로 낸다", async () => {
+    const stats = await loadSurveyStats({
+      code: "1124a",
+      from: "2026-11-24",
+      to: "2026-11-24",
+    });
+    expect(stats.frequency.answered).toBe(4);
+    expect(stats.frequency.options.map((o) => o.count)).toEqual([1, 2, 0, 1, 0]);
+    expect(stats.frequency.options[0].label).toBe("거의 매일");
+  });
+});
+
+describe("예전 문항 응답", () => {
+  it("예전 문항은 응답이 있을 때만 이전 문항으로 붙고, 새 응답이 없으면 그걸로 평균을 낸다", async () => {
+    globalThis.fetch = mockSurveyFetch({
+      code: "1124a",
+      from: "2026-11-24",
+      to: "2026-11-24",
+      responses: 2,
+      distributions: {
+        overall: [0, 0, 0, 0, 2],
+        useful: [0, 0, 0, 2, 0],
+        instructor: [0, 0, 0, 0, 0],
+      },
+      comments: [],
+    }) as unknown as typeof fetch;
+
+    const stats = await loadSurveyStats({
+      code: "1124a",
+      from: "2026-11-24",
+      to: "2026-11-24",
+    });
+    const legacy = stats.items.filter((i) => i.legacy);
+    expect(legacy.map((i) => i.id)).toEqual(["overall", "useful"]);
+    // (5 + 4) / 2
+    expect(stats.overallAverage).toBe(4.5);
+    // 예전 서버 응답에는 frequency가 없다 — 0으로 둔다.
+    expect(stats.frequency.answered).toBe(0);
+  });
+
+  it("새 응답이 섞이면 전체 평균은 새 문항 기준이다", async () => {
+    globalThis.fetch = mockSurveyFetch({
+      code: "1124a",
+      from: "2026-11-24",
+      to: "2026-11-24",
+      responses: 2,
+      distributions: { ease: [0, 0, 1, 0, 0], overall: [0, 0, 0, 0, 1] },
+      comments: [],
+    }) as unknown as typeof fetch;
+
+    const stats = await loadSurveyStats({
+      code: "1124a",
+      from: "2026-11-24",
+      to: "2026-11-24",
+    });
+    expect(stats.overallAverage).toBe(3);
   });
 });
 
@@ -92,9 +157,8 @@ describe("빈 응답", () => {
       to: "2026-11-24",
       responses: 0,
       distributions: {
+        ease: [0, 0, 0, 0, 0],
         overall: [0, 0, 0, 0, 0],
-        useful: [0, 0, 0, 0, 0],
-        instructor: [0, 0, 0, 0, 0],
       },
       comments: [],
     }) as unknown as typeof fetch;
@@ -106,6 +170,8 @@ describe("빈 응답", () => {
     });
     expect(stats.overallAverage).toBeNull();
     expect(stats.items.every((i) => i.average === null)).toBe(true);
+    // 응답 없는 예전 문항은 목록에 끼지 않는다.
+    expect(stats.items.some((i) => i.legacy)).toBe(false);
   });
 });
 
@@ -166,10 +232,11 @@ describe("toSurveyCsv", () => {
       to: "2026-11-24",
       responses: 2,
       distributions: {
-        overall: [0, 0, 0, 1, 1],
-        useful: [0, 0, 0, 0, 2],
-        instructor: [0, 0, 1, 1, 0],
+        ease: [0, 0, 0, 1, 1],
+        recall: [0, 0, 0, 0, 2],
+        overall: [0, 0, 1, 1, 0],
       },
+      frequency: [0, 1, 1, 0, 0],
       comments: ['따옴표 "포함" 의견'],
     }) as unknown as typeof fetch;
 
@@ -182,7 +249,9 @@ describe("toSurveyCsv", () => {
     );
 
     expect(csv.startsWith("﻿")).toBe(true);
-    expect(csv).toContain("전반적으로 만족하셨나요?");
+    expect(csv).toContain("앱은 사용방법이 쉽고 편리하다.");
+    expect(csv).toContain("(이전 문항) 전반적으로 만족하셨나요?");
+    expect(csv).toContain('"주 1~3회","1"');
     expect(csv).toContain("주관식 의견");
     // 큰따옴표는 두 번 겹쳐 escape 한다.
     expect(csv).toContain('"따옴표 ""포함"" 의견"');

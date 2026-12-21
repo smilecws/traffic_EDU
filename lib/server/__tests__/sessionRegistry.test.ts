@@ -80,7 +80,8 @@ function makeDb(doc: Record<string, unknown> | null) {
 }
 
 const payload = {
-  ratings: { overall: 5, useful: 4, instructor: 5 },
+  ratings: { ease: 5, recall: 4, law: 5, reuse: 4 },
+  frequency: 2,
   comment: "",
 };
 
@@ -134,7 +135,8 @@ describe("recordSurveyResponse", () => {
     expect(created).toHaveLength(1);
     expect(created[0].data).toMatchObject({
       g: "1124-eumju-7k2",
-      ratings: { overall: 5, useful: 4, instructor: 5 },
+      ratings: { ease: 5, recall: 4, law: 5, reuse: 4 },
+      frequency: 2,
       createdAt: "SERVER_TS",
     });
     // 카운트 증가는 같은 트랜잭션에서 — 동시 제출이 상한을 함께 넘지 않게 한다.

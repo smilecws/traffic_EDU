@@ -66,7 +66,7 @@ export function SurveyEntry() {
         icon={<MessageSquareHeart {...iconProps} />}
         color="rose"
         title="교육 만족도 조사"
-        subtitle="세 문항 · 1분이면 끝납니다"
+        subtitle="여섯 문항 · 1분이면 끝납니다"
         onClick={() => router.push("/survey")}
       />
     </section>

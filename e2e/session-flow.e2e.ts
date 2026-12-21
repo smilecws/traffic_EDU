@@ -192,22 +192,29 @@ test.describe("만족도 조사", () => {
       await page.goto(`/?g=${session.code}`);
       const entry = page.getByText("교육 만족도 조사");
       await expect(entry).toBeVisible();
-      await expect(page.getByText("세 문항 · 1분이면 끝납니다")).toBeVisible();
+      await expect(page.getByText("여섯 문항 · 1분이면 끝납니다")).toBeVisible();
 
       await entry.click();
       await expect(page).toHaveURL(/\/survey$/);
 
       const submitButton = page.getByRole("button", { name: /제출하기|제출 중/ });
       await expect(submitButton).toBeDisabled();
-      await expect(page.getByText("세 문항 모두 답하면 제출할 수 있습니다.")).toBeVisible();
+      await expect(
+        page.getByText("4번(선택)을 뺀 모든 문항에 답하면 제출할 수 있습니다."),
+      ).toBeVisible();
 
+      // 4번(재취득 예정자만)은 비워 둔다 — 선택 문항이라 제출을 막지 않아야 한다.
       for (const [name, score] of [
-        ["overall", 5],
-        ["useful", 4],
-        ["instructor", 5],
+        ["ease", 5],
+        ["recall", 4],
+        ["law", 5],
+        ["reuse", 4],
       ] as const) {
         await page.locator(`input[name="${name}"][value="${score}"]`).check({ force: true });
       }
+      // 추가문항(이용 빈도)을 고르기 전에는 제출할 수 없다.
+      await expect(submitButton).toBeDisabled();
+      await page.locator('input[name="frequency"][value="2"]').check({ force: true });
       await page.getByPlaceholder("예: 실습 시간이 조금 더 길면 좋겠습니다").fill("E2E 의견");
 
       await expect(submitButton).toBeEnabled();
@@ -235,12 +242,15 @@ test.describe("만족도 조사", () => {
       await page.goto(`/?g=${session.code}`);
       await page.getByText("교육 만족도 조사").click();
       for (const [name, score] of [
-        ["overall", 4],
-        ["useful", 4],
-        ["instructor", 3],
+        ["ease", 4],
+        ["recall", 4],
+        ["law", 3],
+        ["relicense", 5],
+        ["reuse", 4],
       ] as const) {
         await page.locator(`input[name="${name}"][value="${score}"]`).check({ force: true });
       }
+      await page.locator('input[name="frequency"][value="4"]').check({ force: true });
       await page.getByRole("button", { name: "제출하기" }).click();
       await expect(page.getByText("응답이 제출되었습니다")).toBeVisible();
 
@@ -252,11 +262,15 @@ test.describe("만족도 조사", () => {
       const json = (await res.json()) as {
         responses: number;
         distributions: Record<string, number[]>;
+        frequency: number[];
       };
       expect(json.responses).toBe(1);
-      // 인덱스 0이 1점 — overall 4점이면 네 번째 칸.
-      expect(json.distributions.overall).toEqual([0, 0, 0, 1, 0]);
-      expect(json.distributions.instructor).toEqual([0, 0, 1, 0, 0]);
+      // 인덱스 0이 1점 — ease 4점이면 네 번째 칸.
+      expect(json.distributions.ease).toEqual([0, 0, 0, 1, 0]);
+      expect(json.distributions.law).toEqual([0, 0, 1, 0, 0]);
+      expect(json.distributions.relicense).toEqual([0, 0, 0, 0, 1]);
+      // 4번 보기(필요한 경우에만).
+      expect(json.frequency).toEqual([0, 0, 0, 1, 0]);
     } finally {
       await deleteSession(request, session.code);
     }

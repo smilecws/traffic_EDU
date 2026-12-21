@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, Send, TriangleAlert } from "lucide-react";
 import {
   COMMENT_MAX_LENGTH,
+  FREQUENCY_OPTIONS,
+  FREQUENCY_QUESTION,
+  OPTIONAL_QUESTION_NOTE,
   RATING_SCALE,
   SURVEY_QUESTIONS,
   SurveySubmitError,
@@ -14,6 +17,7 @@ import {
   submitSurvey,
   subscribeSurveyState,
   type SurveyRatingId,
+  type SurveyRatings,
 } from "@/lib/services/surveyService";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
@@ -21,8 +25,14 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { Spinner } from "@/components/shared/Spinner";
 import { cn } from "@/lib/utils/cn";
 
-/** 척도 양끝 설명 — 숫자만 있으면 1이 좋은 쪽인지 헷갈린다. */
-const SCALE_ENDS = ["전혀 아니다", "매우 그렇다"] as const;
+/** 척도 보기 이름 — 지면 설문과 같은 다섯 단계. 인덱스 0이 1점이다. */
+const SCALE_LABELS = [
+  "전혀 그렇지 않다",
+  "그렇지 않다",
+  "보통이다",
+  "그렇다",
+  "매우 그렇다",
+] as const;
 
 /**
  * 교육 만족도 조사 화면.
@@ -55,26 +65,27 @@ export default function SurveyPage() {
   const [ratings, setRatings] = useState<Partial<Record<SurveyRatingId, number>>>(
     {},
   );
+  const [frequency, setFrequency] = useState<number | null>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** 제출 성공 — `done`보다 우선해서 감사 화면을 보여 준다. */
   const [submitted, setSubmitted] = useState(false);
 
-  const allAnswered = SURVEY_QUESTIONS.every(({ id }) => ratings[id] != null);
+  // 선택 문항(재취득 예정자만)은 비워 둬도 제출할 수 있다.
+  const allAnswered =
+    SURVEY_QUESTIONS.every(({ id, optional }) => optional || ratings[id] != null) &&
+    frequency !== null;
 
   async function handleSubmit() {
-    if (!code || !allAnswered) return;
+    if (!code || !allAnswered || frequency === null) return;
     setBusy(true);
     setError(null);
     try {
       await submitSurvey({
         code,
-        ratings: {
-          overall: ratings.overall as number,
-          useful: ratings.useful as number,
-          instructor: ratings.instructor as number,
-        },
+        ratings: ratings as SurveyRatings,
+        frequency,
         comment,
       });
       setSubmitted(true);
@@ -154,18 +165,33 @@ export default function SurveyPage() {
 
       {mounted && !submitted && code && !done && (
         <>
-          <p className="text-xs leading-relaxed text-subtle">
-            응답은 익명으로 처리되며, 누가 답했는지는 기록되지 않습니다.
-          </p>
+          <Card className="space-y-2">
+            <p className="text-sm leading-relaxed text-foreground-soft">
+              교통안전 모의학습 앱에 대한 교육생 여러분의 의견을 수렴하고, 보다
+              편리하고 효과적인 학습서비스를 제공하기 위해 실시합니다.
+            </p>
+            <p className="text-xs leading-relaxed text-subtle">
+              응답 내용은 교육서비스 개선을 위한 통계자료로만 활용되며, 개인을
+              식별할 수 있는 정보는 수집하지 않습니다.
+            </p>
+          </Card>
 
-          {SURVEY_QUESTIONS.map(({ id, label }) => (
+          {SURVEY_QUESTIONS.map(({ id, label, optional }, index) => (
             <Card key={id} className="space-y-3">
               <fieldset>
-                <legend className="text-sm font-medium text-foreground">
-                  {label}
+                <legend className="text-sm font-medium leading-relaxed text-foreground">
+                  {index + 1}. {label}
+                  {optional && (
+                    <span className="font-normal text-subtle"> (선택)</span>
+                  )}
                 </legend>
+                {optional && (
+                  <p className="mt-1 text-xs leading-relaxed text-subtle">
+                    ※ {OPTIONAL_QUESTION_NOTE} 해당하지 않으면 비워 두세요.
+                  </p>
+                )}
 
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex gap-1.5">
                   {RATING_SCALE.map((n) => (
                     <label key={n} className="flex-1">
                       <input
@@ -177,35 +203,82 @@ export default function SurveyPage() {
                           setRatings((prev) => ({ ...prev, [id]: n }));
                           setError(null);
                         }}
+                        // 선택 문항은 같은 보기를 다시 누르면 비운다(잘못 눌렀을 때).
+                        onClick={() => {
+                          if (optional && ratings[id] === n) {
+                            setRatings((prev) => {
+                              const next = { ...prev };
+                              delete next[id];
+                              return next;
+                            });
+                          }
+                        }}
                         className="peer sr-only"
                       />
                       <span
                         className={cn(
-                          "block cursor-pointer rounded-xl border border-border py-3 text-center",
-                          "font-mono text-base tabular-nums text-muted transition-colors",
-                          "hover:bg-surface-alt",
-                          "peer-checked:border-brand-strong peer-checked:bg-brand-tint peer-checked:font-semibold peer-checked:text-brand-deep",
+                          "flex h-full cursor-pointer flex-col items-center gap-1 rounded-xl border border-border px-0.5 py-2.5 text-center transition-colors",
+                          "text-muted hover:bg-surface-alt",
+                          "peer-checked:border-brand-strong peer-checked:bg-brand-tint peer-checked:text-brand-deep",
                           "peer-focus-visible:ring-2 peer-focus-visible:ring-brand",
                         )}
                       >
-                        {n}
+                        <span className="font-mono text-base font-semibold tabular-nums">
+                          {n}
+                        </span>
+                        <span className="break-keep text-[11px] leading-tight">
+                          {SCALE_LABELS[n - 1]}
+                        </span>
                       </span>
                     </label>
                   ))}
-                </div>
-
-                <div className="mt-1.5 flex justify-between text-xs text-subtle">
-                  <span>{SCALE_ENDS[0]}</span>
-                  <span>{SCALE_ENDS[1]}</span>
                 </div>
               </fieldset>
             </Card>
           ))}
 
+          <Card className="space-y-3">
+            <fieldset>
+              <legend className="text-sm font-medium leading-relaxed text-foreground">
+                추가문항. {FREQUENCY_QUESTION}
+              </legend>
+              <div className="mt-3 space-y-2">
+                {FREQUENCY_OPTIONS.map(({ value, label }) => (
+                  <label key={value} className="block">
+                    <input
+                      type="radio"
+                      name="frequency"
+                      value={value}
+                      checked={frequency === value}
+                      onChange={() => {
+                        setFrequency(value);
+                        setError(null);
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className={cn(
+                        "flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm transition-colors",
+                        "text-foreground hover:bg-surface-alt",
+                        "peer-checked:border-brand-strong peer-checked:bg-brand-tint peer-checked:font-semibold peer-checked:text-brand-deep",
+                        "peer-focus-visible:ring-2 peer-focus-visible:ring-brand",
+                      )}
+                    >
+                      <span className="font-mono tabular-nums text-subtle">
+                        {value}
+                      </span>
+                      {label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </Card>
+
           <Card className="space-y-2">
             <label className="block space-y-2">
               <span className="text-sm font-medium text-foreground">
-                개선할 점이 있다면 적어 주세요{" "}
+                그 밖에 의견이 있다면 적어 주세요{" "}
                 <span className="font-normal text-subtle">(선택)</span>
               </span>
               <textarea
@@ -248,7 +321,7 @@ export default function SurveyPage() {
 
           {!allAnswered && (
             <p className="text-center text-xs text-subtle">
-              세 문항 모두 답하면 제출할 수 있습니다.
+              4번(선택)을 뺀 모든 문항에 답하면 제출할 수 있습니다.
             </p>
           )}
 

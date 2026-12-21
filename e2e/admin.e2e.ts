@@ -241,7 +241,8 @@ test.describe("통계 조회", () => {
     await request.post("/api/survey", {
       data: {
         code: session.code,
-        ratings: { overall: 5, useful: 4, instructor: 5 },
+        ratings: { ease: 5, recall: 4, law: 5, reuse: 5 },
+        frequency: 1,
         comment: "E2E 주관식",
       },
     });

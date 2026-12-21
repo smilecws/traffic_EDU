@@ -1,5 +1,10 @@
 import { AdminSessionExpiredError } from "@/lib/services/adminStatsService";
-import { SURVEY_QUESTIONS } from "@/lib/services/surveyService";
+import {
+  FREQUENCY_OPTIONS,
+  FREQUENCY_QUESTION,
+  LEGACY_SURVEY_QUESTIONS,
+  SURVEY_QUESTIONS,
+} from "@/lib/utils/survey";
 import type { StatsScope } from "@/lib/services/adminStatsService";
 
 /**
@@ -18,6 +23,8 @@ interface SurveyResponse {
   responses: number;
   /** 문항 id → 1~5 분포(인덱스 0이 1점) */
   distributions: Record<string, number[]>;
+  /** 추가문항 보기 1~5별 응답 수(인덱스 0이 1번 보기). 예전 서버는 주지 않는다. */
+  frequency?: number[];
   comments: string[];
 }
 
@@ -31,6 +38,16 @@ export interface SurveyItemStat {
   answered: number;
   /** 1~5 분포(인덱스 0이 1점) */
   distribution: number[];
+  /** 지금은 묻지 않는 예전 문항인지 — 예전 응답이 있을 때만 목록에 들어온다. */
+  legacy: boolean;
+}
+
+/** 추가문항(이용 빈도) 집계 — 평균이 아니라 보기별 응답 수. */
+export interface SurveyFrequencyStat {
+  question: string;
+  /** 이 문항에 답한 수 */
+  answered: number;
+  options: { label: string; count: number }[];
 }
 
 /** 만족도 집계 결과. */
@@ -42,6 +59,7 @@ export interface SurveyStats {
   /** 집계에 포함된 응답(문서) 수 */
   responses: number;
   items: SurveyItemStat[];
+  frequency: SurveyFrequencyStat;
   /** 주관식 의견 — 응답자가 적은 그대로다. */
   comments: string[];
   /** 전체 문항 평균(문항 평균의 평균). 응답이 없으면 null */
@@ -122,7 +140,7 @@ function buildSurveyStats(
   body: SurveyResponse,
   scope: StatsScope,
 ): SurveyStats {
-  const items: SurveyItemStat[] = SURVEY_QUESTIONS.map(({ id, label }) => {
+  const toItem = (id: string, label: string, legacy: boolean) => {
     const raw = body.distributions?.[id];
     const distribution =
       Array.isArray(raw) && raw.length === 5
@@ -134,12 +152,35 @@ function buildSurveyStats(
       average: averageOf(distribution),
       answered: distribution.reduce((sum, n) => sum + n, 0),
       distribution,
+      legacy,
     };
-  });
+  };
 
-  const averages = items
-    .map((item) => item.average)
-    .filter((avg): avg is number => avg !== null);
+  const current = SURVEY_QUESTIONS.map(({ id, label }) => toItem(id, label, false));
+  // 예전 문항은 응답이 있을 때만 보인다 — 새 회차 조회에서 빈 카드가 늘어서지 않게.
+  const legacy = LEGACY_SURVEY_QUESTIONS.map(({ id, label }) =>
+    toItem(id, label, true),
+  ).filter((item) => item.answered > 0);
+  const items: SurveyItemStat[] = [...current, ...legacy];
+
+  // 전체 평균은 지금 문항 기준. 예전 응답만 있는 조회라면 예전 문항으로 낸다.
+  const pick = (list: SurveyItemStat[]) =>
+    list.map((item) => item.average).filter((avg): avg is number => avg !== null);
+  const averages = pick(current).length > 0 ? pick(current) : pick(legacy);
+
+  const rawFreq = body.frequency;
+  const freqCounts =
+    Array.isArray(rawFreq) && rawFreq.length === 5
+      ? rawFreq.map((n) => (Number.isFinite(n) ? n : 0))
+      : [0, 0, 0, 0, 0];
+  const frequency: SurveyFrequencyStat = {
+    question: FREQUENCY_QUESTION,
+    answered: freqCounts.reduce((sum, n) => sum + n, 0),
+    options: FREQUENCY_OPTIONS.map((opt, i) => ({
+      label: opt.label,
+      count: freqCounts[i],
+    })),
+  };
 
   return {
     scope,
@@ -148,6 +189,7 @@ function buildSurveyStats(
     to: body.to ?? "",
     responses: body.responses ?? 0,
     items,
+    frequency,
     comments: Array.isArray(body.comments)
       ? body.comments.filter((c): c is string => typeof c === "string")
       : [],
@@ -174,7 +216,7 @@ export function toSurveyCsv(survey: SurveyStats): string {
       .join(","),
     ...survey.items.map((item) =>
       [
-        item.label,
+        item.legacy ? `(이전 문항) ${item.label}` : item.label,
         item.average ?? "",
         item.answered,
         ...item.distribution,
@@ -182,6 +224,9 @@ export function toSurveyCsv(survey: SurveyStats): string {
         .map(esc)
         .join(","),
     ),
+    "",
+    [esc(`추가문항: ${survey.frequency.question}`), esc("응답수")].join(","),
+    ...survey.frequency.options.map((opt) => [esc(opt.label), esc(opt.count)].join(",")),
     "",
     [esc("주관식 의견")].join(","),
     ...survey.comments.map((c) => esc(c)),
