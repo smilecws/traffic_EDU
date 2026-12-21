@@ -12,6 +12,8 @@
 //
 //   --set=extra 를 붙이면 "추가분"(11월 나머지 평일 + 12월 1~3일)을 다룬다.
 //   --set=bulk 는 "대량분"(11월 평일 + 12월 1~3일, 하루 4~5회차, 100회차)이다.
+//   --set=prepost 는 "사전·사후"(12월 춘천·원주, 교육 하루에 13:00 사전 +
+//   16:30 사후 2회차, 14회차)다.
 //   기본 세트(base)와 따로 넣고 따로 지운다 — 각 세트에 기본 시드가 따로 있다.
 //
 // ──────────────────────────────────────────────────────────────────────────
@@ -190,11 +192,74 @@ function buildBulkPlan() {
   return plan;
 }
 
+/** 사전·사후(--set=prepost)의 기본 시드. */
+const PREPOST_DEFAULT_SEED = 20261221;
+
+/**
+ * 사전·사후 평가 세트 — 2026년 12월 춘천·원주 교육.
+ *
+ * 교육 하루에 **회차 2건**이 생긴다. 강의 전 13:00에 사전 평가, 강의 후 16:30에
+ * 사후 평가를 본다. 앱에는 사전/사후라는 개념이 없으므로(회차를 식별하는 것은
+ * 코드뿐이다) 등록부 이름 끝에 `· 사전` / `· 사후`를 붙여 구분한다.
+ *
+ * 세 가지가 이 세트에만 있다.
+ *
+ * - `phase` — 풀이 시각을 정한다(`PHASE_WINDOW`). 다른 세트는 교육 시간 전체에
+ *   흩뿌리지만, 사전·사후는 시각 자체가 데이터의 일부다.
+ * - `pair` — 같은 교육의 사전·사후를 묶는다. 두 회차가 **같은 40문항**을 풀어야
+ *   문항별 향상도를 비교할 수 있으므로, `buildPlan`이 짝의 `picks`를 공유한다.
+ * - 사후의 `cohort` — 사전의 0.5~0.6배로 둔다. 교육을 받고 나면 덜 틀리는 것이
+ *   이 데이터가 보여줄 내용이고, 그 차이가 없으면 사전·사후를 나눈 의미가 없다.
+ *
+ * 인원은 josh가 교육별로 준 값이다(사전 기준). 사후는 중도 이탈·미응시를 반영해
+ * 90~97% 수준으로 줄여 적었다 — 실제로도 사후 응시자가 사전보다 적다.
+ * 만족도 설문은 교육이 끝난 뒤 받으므로 **사후 회차에서만** 켠다.
+ */
+const PREPOST_SESSION_PLAN = [
+  // 춘천 음주 공통 — 12/8, 12/22
+  { month: 12, day: 8, branch: "춘천 음주 공통 · 사전", students: 57, survey: false, assigned: true, cohort: 1.14, phase: "pre", pair: "cc-eum-1208" },
+  { month: 12, day: 8, branch: "춘천 음주 공통 · 사후", students: 53, survey: true, assigned: true, cohort: 0.62, phase: "post", pair: "cc-eum-1208" },
+  { month: 12, day: 22, branch: "춘천 음주 공통 · 사전", students: 45, survey: false, assigned: true, cohort: 1.08, phase: "pre", pair: "cc-eum-1222" },
+  { month: 12, day: 22, branch: "춘천 음주 공통 · 사후", students: 43, survey: true, assigned: true, cohort: 0.61, phase: "post", pair: "cc-eum-1222" },
+
+  // 춘천 법준 — 12/14, 12/28
+  { month: 12, day: 14, branch: "춘천 법준 · 사전", students: 37, survey: false, assigned: true, cohort: 1.21, phase: "pre", pair: "cc-bj-1214" },
+  { month: 12, day: 14, branch: "춘천 법준 · 사후", students: 34, survey: true, assigned: true, cohort: 0.63, phase: "post", pair: "cc-bj-1214" },
+  { month: 12, day: 28, branch: "춘천 법준 · 사전", students: 18, survey: false, assigned: true, cohort: 1.16, phase: "pre", pair: "cc-bj-1228" },
+  { month: 12, day: 28, branch: "춘천 법준 · 사후", students: 17, survey: true, assigned: true, cohort: 0.6, phase: "post", pair: "cc-bj-1228" },
+
+  // 원주 공통 — 12/8, 12/22
+  { month: 12, day: 8, branch: "원주 공통 · 사전", students: 53, survey: false, assigned: true, cohort: 1.05, phase: "pre", pair: "wj-gt-1208" },
+  { month: 12, day: 8, branch: "원주 공통 · 사후", students: 48, survey: true, assigned: true, cohort: 0.58, phase: "post", pair: "wj-gt-1208" },
+  { month: 12, day: 22, branch: "원주 공통 · 사전", students: 50, survey: false, assigned: true, cohort: 1.11, phase: "pre", pair: "wj-gt-1222" },
+  { month: 12, day: 22, branch: "원주 공통 · 사후", students: 48, survey: true, assigned: true, cohort: 0.6, phase: "post", pair: "wj-gt-1222" },
+
+  // 원주 법준 — 12/3
+  { month: 12, day: 3, branch: "원주 법준 · 사전", students: 25, survey: false, assigned: true, cohort: 1.18, phase: "pre", pair: "wj-bj-1203" },
+  { month: 12, day: 3, branch: "원주 법준 · 사후", students: 23, survey: true, assigned: true, cohort: 0.64, phase: "post", pair: "wj-bj-1203" },
+];
+
+/**
+ * 사전·사후의 풀이 시각 창 (KST).
+ *
+ * `[시, 분, 분산]` — 그 시각부터 분산 범위 안에 흩어진다. 한 교육반이 동시에
+ * 시작해 각자 속도로 끝내므로, 사전은 13:00~13:40, 사후는 16:30~17:10에 몰린다.
+ */
+const PHASE_WINDOW = {
+  pre: { hour: 13, minute: 0, spanMin: 40 },
+  post: { hour: 16, minute: 30, spanMin: 40 },
+};
+
 /** 세트 이름 → 회차 계획·기본 시드. */
 const SETS = {
   base: { plan: SESSION_PLAN, defaultSeed: DEFAULT_SEED, label: "기본 세트 (2026-11)" },
   extra: { plan: EXTRA_SESSION_PLAN, defaultSeed: EXTRA_DEFAULT_SEED, label: "추가분 (2026-11 빈 평일 + 12-01~03)" },
   bulk: { plan: null, defaultSeed: BULK_DEFAULT_SEED, label: "대량분 100회차 (2026-11 평일 + 12-01~03, 전국)" },
+  prepost: {
+    plan: PREPOST_SESSION_PLAN,
+    defaultSeed: PREPOST_DEFAULT_SEED,
+    label: "사전·사후 14회차 (2026-12 춘천·원주, 13:00/16:30)",
+  },
 };
 
 /** 한 회차에서 출제되는 문항 수 — 앱의 SESSION_SIZE와 같다. */
@@ -204,12 +269,17 @@ const SESSION_SIZE = 40;
  * 분야별 난이도 가산치(오답 확률에 더한다).
  *
  * 전부 같은 난이도로 두면 분야 차트가 평평해져서 "어느 분야가 약한가"를 보여
- * 주는 화면의 의미가 사라진다. 그림·영상을 봐야 답하는 출제 형식과 수치를
- * 외워야 하는 분야를 어렵게, 상식에 가까운 분야를 쉽게 잡았다.
+ * 주는 화면의 의미가 사라진다. 수치를 외워야 하는 분야를 어렵게, 상식에 가까운
+ * 분야를 쉽게 잡았다.
+ *
+ * **`사진 및 상황문제`와 `동영상문제`는 일부러 가장 낮게 둔다.** 원래는 출제
+ * 형식이 까다롭다고 보아 가장 높게(+0.13 / +0.11) 잡았으나, josh가 두 분야를
+ * 10~15%로 낮추라고 했다(2026-12-21). 그림·영상을 보고 판단하는 문제는 실제로
+ * 글로만 된 문제보다 잘 맞힌다는 쪽이다. 값은 전체 집계가 그 범위에 들어오도록
+ * 맞췄다 — 사진 13.9%, 동영상 12.2%. 되돌리면 두 분야가 다시 차트 1·2위가 되니
+ * "값이 거꾸로 됐다"고 보고 고치지 말 것.
  */
 const CATEGORY_BIAS = {
-  "사진 및 상황문제": 0.13,
-  "동영상문제": 0.11,
   "속도/과속": 0.07,
   "친환경/전기수소차": 0.07,
   "면허/행정처분/처벌": 0.05,
@@ -221,6 +291,9 @@ const CATEGORY_BIAS = {
   "신호/교차로": -0.03,
   "보행자/교통약자": -0.05,
   "음주/약물/과로": -0.09,
+  // josh 지시로 낮춘 두 분야 — 위 주석 참고.
+  "동영상문제": -0.1,
+  "사진 및 상황문제": -0.12,
 };
 
 /** 문항 난이도의 기준선(오답 확률). */
@@ -403,13 +476,29 @@ function buildPlan(seed, questions, sessionPlan) {
   const rng = mulberry32(seed);
   const ids = questions.map((q) => q.id);
 
+  // 짝(`pair`)이 같은 회차끼리 지정 출제 문항을 공유한다 — 사전·사후가 같은
+  // 40문항을 풀어야 문항별 향상도를 읽을 수 있다. 먼저 나온 쪽이 뽑고 뒤쪽은
+  // 그대로 쓴다(난수를 더 꺼내지 않으므로 뒤 회차의 코드도 흔들리지 않는다).
+  const pairPicks = new Map();
+
   return sessionPlan.map((planEntry) => {
     const entry = { month: MONTH, ...planEntry };
     const code = makeCode(rng, entry.month, entry.day);
+
     // 지정 출제 회차는 전원이 같은 40문항을 푼다.
-    const picks = entry.assigned
-      ? shuffle(rng, [...ids]).slice(0, SESSION_SIZE).sort((a, b) => Number(a) - Number(b))
-      : [];
+    let picks = [];
+    if (entry.assigned) {
+      const shared = entry.pair ? pairPicks.get(entry.pair) : undefined;
+      if (shared) {
+        picks = shared;
+      } else {
+        picks = shuffle(rng, [...ids])
+          .slice(0, SESSION_SIZE)
+          .sort((a, b) => Number(a) - Number(b));
+        if (entry.pair) pairPicks.set(entry.pair, picks);
+      }
+    }
+
     return {
       ...entry,
       code,
@@ -461,13 +550,21 @@ function buildSessionDocs(session, questions, difficulty, seed) {
       items.push({ q, c: rng() >= p });
     }
 
-    // 풀이 종료 시각 — 교육 시간(10:00~16:30 KST) 안에 흩뿌린다.
-    const finishedAt = kstTime(
-      session.month,
-      session.day,
-      randInt(rng, 10, 16),
-      randInt(rng, 0, 59),
-    );
+    // 풀이 종료 시각.
+    //
+    // 사전·사후 회차는 시각 자체가 데이터의 일부다 — 강의 전 13:00, 강의 후
+    // 16:30에 다 같이 시작해 각자 속도로 끝낸다. `phase`가 없는 회차(기본·추가·
+    // 대량 세트)는 종전대로 교육 시간(10:00~16:59 KST) 전체에 흩뿌린다.
+    const window = session.phase ? PHASE_WINDOW[session.phase] : undefined;
+    const finishedAt = window
+      ? // 분에 더하면 시간 경계를 넘겨도 Date.UTC가 알아서 넘긴다(16:30 + 40분 → 17:10).
+        kstTime(
+          session.month,
+          session.day,
+          window.hour,
+          window.minute + randInt(rng, 0, window.spanMin),
+        )
+      : kstTime(session.month, session.day, randInt(rng, 10, 16), randInt(rng, 0, 59));
 
     answerLogs.push({
       items,
@@ -492,8 +589,16 @@ function buildSessionDocs(session, questions, difficulty, seed) {
       surveys.push({
         g: session.code,
         ratings,
-        // 설문은 교육 끝 무렵에 받는다.
-        createdAt: kstTime(session.month, session.day, randInt(rng, 15, 16), randInt(rng, 0, 59)),
+        // 설문은 교육 끝 무렵에 받는다 — 사전·사후 회차는 사후 평가를 마친
+        // 뒤이므로 그 창(16:30~17:10)이 끝나고서 받는다.
+        createdAt: window
+          ? kstTime(
+              session.month,
+              session.day,
+              window.hour,
+              window.minute + window.spanMin + randInt(rng, 0, 40),
+            )
+          : kstTime(session.month, session.day, randInt(rng, 15, 16), randInt(rng, 0, 59)),
         ...(comment ? { comment } : {}),
       });
     }
