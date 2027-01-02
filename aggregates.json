@@ -1,0 +1,388 @@
+{
+  "updatedAt": "2027-01-02T01:52:30.899Z",
+  "totalSessions": 619,
+  "minAttempts": 10,
+  "categoryMinAttempts": 3,
+  "categories": [
+    {
+      "category": "친환경/전기수소차",
+      "attempts": 369,
+      "wrong": 115,
+      "wrongRate": 0.3117
+    },
+    {
+      "category": "속도/과속",
+      "attempts": 921,
+      "wrong": 278,
+      "wrongRate": 0.3018
+    },
+    {
+      "category": "면허/행정처분/처벌",
+      "attempts": 3059,
+      "wrong": 903,
+      "wrongRate": 0.2952
+    },
+    {
+      "category": "안전표지/노면표시",
+      "attempts": 1489,
+      "wrong": 408,
+      "wrongRate": 0.274
+    },
+    {
+      "category": "자동차 구조/장치",
+      "attempts": 1473,
+      "wrong": 381,
+      "wrongRate": 0.2587
+    },
+    {
+      "category": "사고/응급조치/보험",
+      "attempts": 1128,
+      "wrong": 272,
+      "wrongRate": 0.2411
+    },
+    {
+      "category": "차로/통행방법",
+      "attempts": 4854,
+      "wrong": 1117,
+      "wrongRate": 0.2301
+    },
+    {
+      "category": "음주/약물/과로",
+      "attempts": 837,
+      "wrong": 181,
+      "wrongRate": 0.2162
+    },
+    {
+      "category": "신호/교차로",
+      "attempts": 1207,
+      "wrong": 253,
+      "wrongRate": 0.2096
+    },
+    {
+      "category": "이륜차/자전거/PM",
+      "attempts": 702,
+      "wrong": 147,
+      "wrongRate": 0.2094
+    },
+    {
+      "category": "보행자/교통약자",
+      "attempts": 1113,
+      "wrong": 210,
+      "wrongRate": 0.1887
+    },
+    {
+      "category": "사진 및 상황문제",
+      "attempts": 3338,
+      "wrong": 499,
+      "wrongRate": 0.1495
+    },
+    {
+      "category": "동영상문제",
+      "attempts": 891,
+      "wrong": 110,
+      "wrongRate": 0.1235
+    }
+  ],
+  "top": [
+    {
+      "questionId": "124",
+      "attempts": 17,
+      "wrong": 9,
+      "wrongRate": 0.5294
+    },
+    {
+      "questionId": "413",
+      "attempts": 54,
+      "wrong": 28,
+      "wrongRate": 0.5185
+    },
+    {
+      "questionId": "133",
+      "attempts": 11,
+      "wrong": 5,
+      "wrongRate": 0.4545
+    },
+    {
+      "questionId": "122",
+      "attempts": 72,
+      "wrong": 32,
+      "wrongRate": 0.4444
+    },
+    {
+      "questionId": "1015",
+      "attempts": 98,
+      "wrong": 42,
+      "wrongRate": 0.4286
+    },
+    {
+      "questionId": "978",
+      "attempts": 28,
+      "wrong": 12,
+      "wrongRate": 0.4286
+    },
+    {
+      "questionId": "248",
+      "attempts": 48,
+      "wrong": 20,
+      "wrongRate": 0.4167
+    },
+    {
+      "questionId": "672",
+      "attempts": 32,
+      "wrong": 13,
+      "wrongRate": 0.4063
+    },
+    {
+      "questionId": "337",
+      "attempts": 35,
+      "wrong": 14,
+      "wrongRate": 0.4
+    },
+    {
+      "questionId": "603",
+      "attempts": 71,
+      "wrong": 28,
+      "wrongRate": 0.3944
+    },
+    {
+      "questionId": "1082",
+      "attempts": 34,
+      "wrong": 13,
+      "wrongRate": 0.3824
+    },
+    {
+      "questionId": "33",
+      "attempts": 110,
+      "wrong": 42,
+      "wrongRate": 0.3818
+    },
+    {
+      "questionId": "913",
+      "attempts": 84,
+      "wrong": 32,
+      "wrongRate": 0.381
+    },
+    {
+      "questionId": "82",
+      "attempts": 110,
+      "wrong": 41,
+      "wrongRate": 0.3727
+    },
+    {
+      "questionId": "501",
+      "attempts": 49,
+      "wrong": 18,
+      "wrongRate": 0.3673
+    },
+    {
+      "questionId": "908",
+      "attempts": 63,
+      "wrong": 23,
+      "wrongRate": 0.3651
+    },
+    {
+      "questionId": "127",
+      "attempts": 11,
+      "wrong": 4,
+      "wrongRate": 0.3636
+    },
+    {
+      "questionId": "120",
+      "attempts": 83,
+      "wrong": 30,
+      "wrongRate": 0.3614
+    },
+    {
+      "questionId": "153",
+      "attempts": 111,
+      "wrong": 40,
+      "wrongRate": 0.3604
+    },
+    {
+      "questionId": "1104",
+      "attempts": 95,
+      "wrong": 34,
+      "wrongRate": 0.3579
+    },
+    {
+      "questionId": "1102",
+      "attempts": 28,
+      "wrong": 10,
+      "wrongRate": 0.3571
+    },
+    {
+      "questionId": "515",
+      "attempts": 110,
+      "wrong": 39,
+      "wrongRate": 0.3545
+    },
+    {
+      "questionId": "263",
+      "attempts": 48,
+      "wrong": 17,
+      "wrongRate": 0.3542
+    },
+    {
+      "questionId": "510",
+      "attempts": 71,
+      "wrong": 25,
+      "wrongRate": 0.3521
+    },
+    {
+      "questionId": "1030",
+      "attempts": 61,
+      "wrong": 21,
+      "wrongRate": 0.3443
+    },
+    {
+      "questionId": "663",
+      "attempts": 32,
+      "wrong": 11,
+      "wrongRate": 0.3438
+    },
+    {
+      "questionId": "674",
+      "attempts": 32,
+      "wrong": 11,
+      "wrongRate": 0.3438
+    },
+    {
+      "questionId": "64",
+      "attempts": 88,
+      "wrong": 30,
+      "wrongRate": 0.3409
+    },
+    {
+      "questionId": "937",
+      "attempts": 100,
+      "wrong": 34,
+      "wrongRate": 0.34
+    },
+    {
+      "questionId": "921",
+      "attempts": 62,
+      "wrong": 21,
+      "wrongRate": 0.3387
+    },
+    {
+      "questionId": "920",
+      "attempts": 72,
+      "wrong": 24,
+      "wrongRate": 0.3333
+    },
+    {
+      "questionId": "1047",
+      "attempts": 60,
+      "wrong": 20,
+      "wrongRate": 0.3333
+    },
+    {
+      "questionId": "276",
+      "attempts": 48,
+      "wrong": 16,
+      "wrongRate": 0.3333
+    },
+    {
+      "questionId": "445",
+      "attempts": 55,
+      "wrong": 18,
+      "wrongRate": 0.3273
+    },
+    {
+      "questionId": "320",
+      "attempts": 101,
+      "wrong": 33,
+      "wrongRate": 0.3267
+    },
+    {
+      "questionId": "1101",
+      "attempts": 97,
+      "wrong": 31,
+      "wrongRate": 0.3196
+    },
+    {
+      "questionId": "558",
+      "attempts": 88,
+      "wrong": 28,
+      "wrongRate": 0.3182
+    },
+    {
+      "questionId": "657",
+      "attempts": 44,
+      "wrong": 14,
+      "wrongRate": 0.3182
+    },
+    {
+      "questionId": "1045",
+      "attempts": 98,
+      "wrong": 31,
+      "wrongRate": 0.3163
+    },
+    {
+      "questionId": "492",
+      "attempts": 35,
+      "wrong": 11,
+      "wrongRate": 0.3143
+    },
+    {
+      "questionId": "422",
+      "attempts": 224,
+      "wrong": 70,
+      "wrongRate": 0.3125
+    },
+    {
+      "questionId": "151",
+      "attempts": 48,
+      "wrong": 15,
+      "wrongRate": 0.3125
+    },
+    {
+      "questionId": "1092",
+      "attempts": 58,
+      "wrong": 18,
+      "wrongRate": 0.3103
+    },
+    {
+      "questionId": "1111",
+      "attempts": 29,
+      "wrong": 9,
+      "wrongRate": 0.3103
+    },
+    {
+      "questionId": "185",
+      "attempts": 71,
+      "wrong": 22,
+      "wrongRate": 0.3099
+    },
+    {
+      "questionId": "140",
+      "attempts": 110,
+      "wrong": 34,
+      "wrongRate": 0.3091
+    },
+    {
+      "questionId": "224",
+      "attempts": 98,
+      "wrong": 30,
+      "wrongRate": 0.3061
+    },
+    {
+      "questionId": "217",
+      "attempts": 72,
+      "wrong": 22,
+      "wrongRate": 0.3056
+    },
+    {
+      "questionId": "1132",
+      "attempts": 79,
+      "wrong": 24,
+      "wrongRate": 0.3038
+    },
+    {
+      "questionId": "60",
+      "attempts": 99,
+      "wrong": 30,
+      "wrongRate": 0.303
+    }
+  ]
+}
